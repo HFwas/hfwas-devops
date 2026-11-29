@@ -321,6 +321,66 @@ tbody tr[data-row-go]{cursor:pointer}
 .flow-legend span{display:inline-flex;align-items:center;gap:6px}
 .flow-legend i{width:14px;height:8px;border-radius:2px;display:inline-block}
 
+/* ---------- module overview ---------- */
+.ov-board{display:flex;flex-direction:column;gap:12px;min-height:0;height:100%;overflow:auto}
+.ov-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.ov-title{margin:0;font-size:22px;line-height:30px;font-weight:700;letter-spacing:-.02em}
+.ov-sub{margin-top:3px;font-size:12px;color:var(--muted-foreground)}
+.ov-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ov-pill{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border:1px solid var(--border);border-radius:99px;background:var(--card);font-size:10.5px;color:var(--muted-foreground);white-space:nowrap}
+.ov-pill b{color:var(--foreground);font-weight:600}
+.ov-stages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ov-stage{border:1px solid var(--border);border-radius:9px;background:var(--card);padding:8px 11px;position:relative;overflow:hidden}
+.ov-stage::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary);opacity:.65}
+.ov-stage .num{font-family:var(--font-mono);font-size:9.5px;color:var(--primary);font-weight:600}
+.ov-stage h3{margin:1px 0 0;font-size:12.5px;font-weight:650}
+.ov-stage p{margin:2px 0 0;font-size:10.5px;color:var(--muted-foreground);line-height:1.45}
+.ov-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;min-height:0}
+.ov-panel{border:1px solid var(--border);border-radius:10px;background:var(--card);padding:12px 14px;min-width:0}
+.ov-panel h2{margin:0;font-size:13px;font-weight:650;display:flex;align-items:center;gap:7px}
+.ov-panel h2 .hint{font-size:10.5px;font-weight:400;color:var(--muted-foreground);margin-left:auto}
+.ov-lanes{display:flex;flex-direction:column;gap:11px;margin-top:12px}
+.ov-lane{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ov-lane-label{width:72px;flex:none;font-size:10.5px;color:var(--muted-foreground);line-height:1.3}
+.ov-lane-label b{display:block;color:var(--foreground);font-size:11px;font-weight:600}
+.ov-node{display:flex;flex-direction:column;gap:1px;min-width:112px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--background);cursor:pointer;text-decoration:none;color:inherit}
+.ov-node:hover{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in oklch,var(--ring) 14%,transparent)}
+.ov-node strong{font-size:11.5px;font-weight:600;white-space:nowrap}
+.ov-node span{font-family:var(--font-mono);font-size:9.5px;color:var(--muted-foreground);white-space:nowrap}
+.ov-node em{font-style:normal;font-size:9.5px;color:var(--muted-foreground);white-space:nowrap}
+.ov-node.todo{border-style:dashed;opacity:.72;cursor:default}
+.ov-node.todo:hover{border-color:var(--border);box-shadow:none}
+.ov-arrow{color:var(--border);font-size:13px;line-height:1}
+.ov-split{font-size:10px;color:var(--muted-foreground);padding:0 1px}
+.ov-states{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:2px 0 0 79px}
+.ov-state-link{display:inline-flex;align-items:center;height:20px;padding:0 7px;border:1px solid var(--border);border-radius:99px;font-size:9.5px;color:var(--muted-foreground);background:var(--card);text-decoration:none}
+.ov-state-link:hover{border-color:var(--primary);color:var(--foreground)}
+.ov-state-link.todo{border-style:dashed;opacity:.7}
+.ov-side{display:flex;flex-direction:column;gap:12px;min-height:0}
+.ov-stat{display:flex;align-items:center;gap:9px;margin-top:9px;font-size:11px}
+.ov-stat .k{width:74px;color:var(--muted-foreground);flex:none}
+.ov-stat .v{font-family:var(--font-mono);font-size:10.5px;color:var(--foreground);width:44px;text-align:right;flex:none}
+.ov-bar{flex:1;height:5px;border-radius:99px;background:var(--muted);overflow:hidden}
+.ov-bar i{display:block;height:100%;border-radius:99px;background:var(--primary)}
+.ov-bar i.green{background:var(--success)}
+.ov-bar i.amber{background:var(--warning)}
+.ov-assets{display:flex;flex-direction:column;gap:1px;margin-top:8px}
+.ov-assets a{display:flex;align-items:center;gap:7px;padding:5px 4px;border-radius:5px;font-size:10.5px;color:var(--muted-foreground);text-decoration:none}
+.ov-assets a:hover{background:var(--accent);color:var(--foreground)}
+.ov-assets a .ico{width:12px;height:12px;flex:none}
+.ov-assets a span{margin-left:auto;font-family:var(--font-mono);font-size:9px;opacity:.7}
+.ov-note{font-size:9.5px;color:var(--muted-foreground);line-height:1.5;margin-top:7px}
+.ov-lists{display:grid;grid-template-columns:1.15fr .95fr 1.15fr;gap:12px}
+.ov-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.ov-chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border:1px solid var(--border);border-radius:6px;background:var(--background);font-size:10.5px;color:var(--foreground);text-decoration:none}
+.ov-chip:hover{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in oklch,var(--ring) 12%,transparent)}
+.ov-chip .id{font-family:var(--font-mono);font-size:9px;color:var(--muted-foreground)}
+.ov-chip.todo{border-style:dashed;color:var(--muted-foreground)}
+.ov-chip.todo:hover{border-color:var(--border);box-shadow:none}
+.ov-legend{display:flex;gap:10px;font-size:9.5px;color:var(--muted-foreground)}
+.ov-legend span{display:inline-flex;align-items:center;gap:4px}
+.ov-legend i{width:7px;height:7px;border-radius:99px;background:var(--primary)}
+.ov-legend i.todo{background:transparent;border:1px dashed var(--muted-foreground)}
 /* ---------- proto tools ---------- */
 .proto-tools{position:fixed;right:16px;bottom:16px;z-index:100;background:#111827;color:#e5e7eb;border-radius:10px;padding:10px;font-size:11px;display:flex;flex-wrap:wrap;gap:5px;max-width:560px;box-shadow:0 12px 30px rgba(0,0,0,.3);font-family:var(--font-sans)}
 .proto-tools strong{width:100%;font-size:11px;letter-spacing:.04em;color:#9ca3af;text-transform:uppercase}
@@ -333,7 +393,7 @@ body.capture .proto-badge{display:none}
 </head>
 <body>
 <div id="app"></div>
-<div class="proto-badge">原型 v0.11 · 非生产环境</div>
+<div class="proto-badge">原型 v0.13 · 非生产环境</div>
 <script>
 /* ============================================================
    图标（Lucide 风格，MIT）
@@ -474,13 +534,18 @@ if (ui.capture) document.body.classList.add('capture');
    通用片段
    ============================================================ */
 function sidebar(){
-  const onCredentials = (location.hash||'').indexOf('#/credentials')===0;
+  const h = location.hash || '';
+  const onCredentials = h.indexOf('#/credentials')===0;
+  const onOverview = h.indexOf('#/overview')===0 || h.indexOf('#/flow')===0;
   return '<aside class="sidebar">'
     +'<div class="product"><div class="product-icon">'+icon('branch')+'</div><div class="product-text"><strong>流水线</strong><span>持续集成与持续交付</span></div>'+icon('chevronD','chev')+'</div>'
     +'<nav class="nav">'
-    +'<a class="nav-item '+(onCredentials?'':'active')+'" data-go="#/list">'+icon('branch')+'<span>流水线</span></a>'
+    +'<a class="nav-item '+(onOverview?'active':'')+'" data-go="#/overview">'+icon('workflow')+'<span>原型总览</span></a>'
+    +'<a class="nav-item '+(!onOverview&&!onCredentials?'active':'')+'" data-go="#/list">'+icon('branch')+'<span>流水线</span></a>'
     +'<div class="nav-label">配置</div>'
-    +'<a class="nav-item" data-toast="任务市场页面不在本次原型范围">'+icon('package')+'<span>任务市场</span></a>'
+    +'<a class="nav-item" data-toast="任务市场设计已定，原型待建；请在总览查看覆盖情况">'+icon('package')+'<span>任务市场</span></a>'
+    +'<a class="nav-item" data-toast="依赖分析设计已定，原型待建；请在总览查看覆盖情况">'+icon('scan')+'<span>依赖分析</span></a>'
+    +'<a class="nav-item" data-toast="Pod 终端设计已定，原型待建；请在总览查看覆盖情况">'+icon('terminal')+'<span>Pod 终端</span></a>'
     +'<a class="nav-item '+(onCredentials?'active':'')+'" data-go="#/credentials">'+icon('key')+'<span>凭证</span></a>'
     +'</nav>'
     +'<div class="sidebar-foot"><span class="tenant-dot"></span>默认租户</div>'
@@ -890,72 +955,111 @@ function overlay(){
 /* ============================================================
    流程总览
    ============================================================ */
-function renderFlow(){
-  return '<div class="flow-board">'
-    +'<div><h1>流水线管理 · 页面与交互流程</h1><div class="sub">基于 pipeline-management-prototype-spec.json · 1440×900</div></div>'
-    +'<div class="flow-legend"><span><i style="background:oklch(0.55 0.22 235)"></i>页面</span><span><i style="background:oklch(0.62 0.14 80)"></i>弹层</span><span><i style="background:oklch(0.55 0.15 150)"></i>动作结果</span></div>'
-    +'<svg viewBox="0 0 1376 760" style="width:100%;flex:1" xmlns="http://www.w3.org/2000/svg">'
-    + '<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7c8798"/></marker></defs>'
-    + box(390,30,220,72,'P01 流水线列表','/pipeline/pipelines','#eef5ff','#b8cdf0')
-    + box(30,170,170,72,'P03 新建流水线','/pipelines/new','#eef5ff','#b8cdf0')
-    + box(220,170,170,72,'P03B 编辑流水线','/.../:id/edit','#eef5ff','#b8cdf0')
-    + box(410,170,180,72,'P02 流水线详情','/.../:id','#eef5ff','#b8cdf0')
-    + box(610,170,180,72,'P04 运行历史','/.../:id/history','#eef5ff','#b8cdf0')
-    + box(810,170,190,72,'P05 运行详情','/.../runs/:runId','#eef5ff','#b8cdf0')
-    + box(410,360,180,72,'O01 运行参数弹窗','default-params 非空','#fff8e6','#ecd9a4')
-    + box(410,520,180,60,'POST /runs','创建运行 → P05','#eaf7ef','#b8e0c4')
-    + line(500,102,115,170)+line(500,102,305,170)+line(500,102,500,170)+line(500,102,700,170)+line(500,102,905,170)
-    + label(100,160,'新建')+label(288,160,'编辑')+label(486,160,'名称')+label(686,160,'历史')+label(864,160,'运行 / 查看')
-    + line(200,206,220,206)
-    + line(590,206,610,206)
-    + line(790,206,810,206)
-    + label(30,745,'相邻页面：P03 → P03B 保存 · P02 → P04 运行历史页签 · P04 → P05 查看详情')
-    + line(305,242,470,360)+label(330,300,'运行 / 保存并运行')
-    + line(500,242,500,360)+label(506,300,'运行')
-    + line(500,432,500,520)+label(506,480,'确认')
-    + panel(1030,30,346,720)
-    + '</svg></div>';
-  function box(x,y,w,h,title,sub,fill,stroke){
-    return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10" fill="'+fill+'" stroke="'+stroke+'"/>'
-      + '<text x="'+(x+w/2)+'" y="'+(y+30)+'" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2937">'+title+'</text>'
-      + '<text x="'+(x+w/2)+'" y="'+(y+50)+'" text-anchor="middle" font-size="11" fill="#64748b">'+sub+'</text></g>';
+function renderOverview(){
+  function linkAttr(href){
+    return (href.indexOf('?')>=0 || href.indexOf('..')===0 || href.indexOf('actual/')===0) ? 'href="'+href+'"' : 'data-go="'+href+'"';
   }
-  function line(x1,y1,x2,y2){
-    return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#9aa6b6" stroke-width="1.4" marker-end="url(#a)"/>';
+  function node(id,title,route,sub,go,cls){
+    const attr = cls==='todo' ? '' : linkAttr(go||hashFor(id));
+    return '<a class="ov-node '+(cls||'')+'" '+attr+'>'
+      +'<strong>'+id+' '+title+'</strong><span>'+route+'</span><em>'+sub+'</em></a>';
   }
-  function label(x,y,text){
-    return '<text x="'+x+'" y="'+y+'" font-size="11" fill="#64748b">'+text+'</text>';
+  function hashFor(id){ return '#/overview'; }
+  function arrow(){ return '<span class="ov-arrow">→</span>'; }
+  function stage(n,t,p){ return '<div class="ov-stage"><span class="num">STAGE '+n+'</span><h3>'+t+'</h3><p>'+p+'</p></div>'; }
+  function lane(label,sub,nodes){
+    return '<div class="ov-lane"><div class="ov-lane-label"><b>'+label+'</b>'+sub+'</div>'+nodes+'</div>';
   }
-  function panel(x,y,w,h){
-    const rows=[
-      ['O01','运行参数','入口：列表 / 详情 / 编辑 · 运行','条件：default-params 非空','确认：POST /runs → P05'],
-      ['O03','删除确认','入口：列表 · 删除','确认：DELETE /pipelines/{id} → 刷新列表'],
-      ['O04','取消运行','入口：运行详情 · 取消','确认：POST cancel → 刷新运行'],
-      ['O05','放弃修改','入口：编辑 · 取消（有改动）','确认：返回列表'],
-      ['O02','日志抽屉','入口：运行详情 · 全程 / 阶段 / 任务','关闭：X / 遮罩 / Esc']
-    ];
-    let out='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="12" fill="#ffffff" stroke="#d7dee8"/>'
-      +'<text x="'+(x+20)+'" y="'+(y+32)+'" font-size="15" font-weight="600" fill="#1f2937">弹窗触发逻辑</text>'
-      +'<text x="'+(x+20)+'" y="'+(y+52)+'" font-size="11" fill="#94a3b8">入口 / 条件 / 确认后的行为</text>';
-    rows.forEach(function(r,i){
-      const ry=y+80+i*116;
-      out+='<rect x="'+(x+20)+'" y="'+(ry-14)+'" width="42" height="20" rx="4" fill="#fff8e6" stroke="#ecd9a4"/>'
-        +'<text x="'+(x+26)+'" y="'+ry+'" font-size="10" fill="#8a6d1f">'+r[0]+'</text>'
-        +'<text x="'+(x+72)+'" y="'+ry+'" font-size="13" font-weight="600" fill="#1f2937">'+r[1]+'</text>'
-        +'<text x="'+(x+20)+'" y="'+(ry+24)+'" font-size="11" fill="#64748b">'+r[2]+'</text>'
-        +'<text x="'+(x+20)+'" y="'+(ry+44)+'" font-size="11" fill="#64748b">'+r[3]+'</text>'
-        +'<text x="'+(x+20)+'" y="'+(ry+64)+'" font-size="11" fill="#64748b">'+(r[4]||'')+'</text>';
-    });
-    out+='<text x="'+(x+20)+'" y="'+(y+h-20)+'" font-size="11" fill="#94a3b8">点击页面上对应控件可验证弹窗</text>';
-    return out;
+  function stat(k,v,pct,tone){
+    return '<div class="ov-stat"><span class="k">'+k+'</span><span class="v">'+v+'</span><span class="ov-bar"><i class="'+tone+'" style="width:'+pct+'%"></i></span></div>';
   }
+  function asset(name,href){
+    return '<a href="'+href+'">'+icon('chevronR')+name+'<span>↗</span></a>';
+  }
+  function chip(id,title,href,cls){
+    return '<a class="ov-chip '+(cls||'')+'" '+linkAttr(href)+'><span class="id">'+id+'</span>'+title+'</a>';
+  }
+  function state(label,href,cls){
+    return '<a class="ov-state-link '+(cls||'')+'" '+linkAttr(href)+'>'+label+'</a>';
+  }
+  function listPanel(title,count,items){
+    return '<section class="ov-panel"><h2>'+title+'<span class="hint">'+count+'</span></h2><div class="ov-chips">'+items.join('')+'</div></section>';
+  }
+  const content = '<div class="ov-board">'
+    +'<div class="ov-head"><div><h1 class="ov-title">流水线原型总览</h1><div class="ov-sub">模块唯一的原型入口：定义、运行、观测与平台能力的页面和状态都在这里收敛；功能目录只引用，不再复制。</div></div>'
+    +'<div class="ov-meta"><span class="ov-pill">原型 <b>v0.13</b></span><span class="ov-pill"><b>8</b> 个页面</span><span class="ov-pill"><b>7</b> 个弹层</span><span class="ov-pill">A2 对齐 · 1440×900</span></div></div>'
+    +'<div class="ov-stages">'
+    +stage('01','定义与配置','列表、详情、阶段与任务编排')
+    +stage('02','触发与运行','手动、Webhook、定时与人工审批')
+    +stage('03','观测与排障','运行历史、日志、失败定位与重跑')
+    +stage('04','平台能力','凭证、任务市场、依赖分析与终端')
+    +'</div>'
+    +'<div class="ov-grid">'
+    +'<section class="ov-panel"><h2>核心流程<span class="hint">点击节点进入对应页面</span></h2><div class="ov-lanes">'
+    +lane('定义与配置','列表 → 详情 → 编辑',
+      node('P01','流水线列表','#/list','列表 / 空态 / 行菜单','#/list')
+      +arrow()
+      +node('P02','流水线详情','#/detail/1','概览 / 只读定义','#/detail/1')
+      +arrow()
+      +node('P03B','编辑流水线','#/editor/1','含校验失败与放弃确认','#/editor/1')
+      +'<span class="ov-split">/</span>'
+      +node('P03','新建流水线','#/editor/new','克隆仓库配置','#/editor/new'))
+    +lane('触发与运行','参数 → 运行 → 日志',
+      node('O01','运行参数','?overlay=run-params#/list','默认值可覆盖','?overlay=run-params#/list')
+      +arrow()
+      +node('P05','运行详情','#/run/1/128','阶段 / 任务状态','#/run/1/128')
+      +arrow()
+      +node('O02','日志抽屉','?overlay=log#/run/1/128','全程 / 阶段 / 任务','?overlay=log&focus=overall#/run/1/128'))
+    +'<div class="ov-states">'+state('运行中','#/run/1/128')+state('待审批','?state=waiting#/run/1/128')+state('失败','?state=failed#/run/1/128')+state('成功','?state=succeeded#/run/1/128')+'</div>'
+    +lane('观测与治理','历史 → 凭证 → 扩展能力',
+      node('P04','运行历史','#/history/1','含空态','#/history/1')
+      +arrow()
+      +node('P06','凭证管理','#/credentials','含新建校验失败','#/credentials')
+      +arrow()
+      +node('X01','任务市场','设计已定','原型待建','../pipeline-task-marketplace-design.md','todo'))
+    +'</div></section>'
+    +'<aside class="ov-side">'
+    +'<section class="ov-panel"><h2>覆盖情况</h2>'
+    +stat('核心页面','8 / 8',100,'green')
+    +stat('交互弹层','7 / 7',100,'green')
+    +stat('设计待建','5 项',55,'amber')
+    +'<div class="ov-note">待建项来自已定稿的设计文档，不阻塞现有核心流程；原型补齐后在这里挂入口。</div></section>'
+    +'<section class="ov-panel"><h2>原型资产</h2><div class="ov-assets">'
+    +asset('原型规格 JSON','../pipeline-management-prototype-spec.json')
+    +asset('规格说明','../pipeline-management-prototype-spec.md')
+    +asset('原型契约','prototype-contract.md')
+    +asset('画板与评审记录','README.md')
+    +asset('真实应用截图','actual/03-detail.png')
+    +asset('编辑器重构引用','../../superpowers/features/20261018-pipeline-editor-refactor/prototype/README.md')
+    +asset('UX 第 1 批引用','../../superpowers/features/20261018-pipeline-ux-batch1/prototype/README.md')
+    +'</div></section>'
+    +'</aside></div>'
+    +'<div class="ov-lists">'
+    +listPanel('页面','8 个',[
+      chip('P00','原型总览','#/overview'),chip('P01','流水线列表','#/list'),chip('P02','流水线详情','#/detail/1'),
+      chip('P03','新建流水线','#/editor/new'),chip('P03B','编辑流水线','#/editor/1'),chip('P04','运行历史','#/history/1'),
+      chip('P05','运行详情','#/run/1/128'),chip('P06','凭证管理','#/credentials')])
+    +listPanel('弹层','7 个',[
+      chip('O01','运行参数','?overlay=run-params#/list'),chip('O02','日志抽屉','?overlay=log#/run/1/128'),
+      chip('O03','删除确认','?overlay=delete#/list'),chip('O04','取消运行','?overlay=cancel#/run/1/128'),
+      chip('O05','放弃修改','?overlay=discard#/editor/1'),chip('O06','行内菜单','?overlay=row-menu#/list'),
+      chip('O07','新建凭证','?overlay=credential-new&state=invalid#/credentials')])
+    +listPanel('设计已定 · 原型待建','5 项',[
+      chip('X01','任务市场','../pipeline-task-marketplace-design.md','todo'),
+      chip('X02','依赖分析','../dependency-analysis-design.md','todo'),
+      chip('X03','Pod 终端','../pod-exec-terminal-design.md','todo'),
+      chip('X04','Kubectl 任务','../kubectl-task-design.md','todo'),
+      chip('X05','运行参数与资源规格','../runtime-param-design.md','todo')])
+    +'</div>'
+    +'</div>';
+  return shell(content,{crumbs:['流水线','原型总览'],flush:true});
 }
 
 /* ============================================================
    路由与绑定
    ============================================================ */
 function render(){
-  const hash = location.hash.replace(/^#\/?/,'') || 'list';
+  const hash = location.hash.replace(/^#\/?/,'') || 'overview';
   const parts = hash.split('/');
   const screen = parts[0];
   let html;
@@ -964,7 +1068,7 @@ function render(){
   else if (screen==='history') html = renderHistory(parts[1]);
   else if (screen==='run') html = renderRun(parts[1], parts[2]);
   else if (screen==='credentials') html = renderCredentials();
-  else if (screen==='flow') html = renderFlow();
+  else if (screen==='flow'||screen==='overview') html = renderOverview();
   else html = renderList();
   document.getElementById('app').innerHTML = html;
   bind();

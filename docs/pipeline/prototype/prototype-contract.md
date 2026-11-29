@@ -1,11 +1,11 @@
 # 流水线模块原型契约（Prototype Contract）
 
-> 日期：2026-10-18
-> 版本：v0.2
+> 日期：2026-10-19
+> 版本：v0.3
 > 模块：`pipeline`
 > 关联：[prototype-first-standard.md](../../frontend/prototype-first-standard.md) v0.2、[prototype-contract-template.md](../../frontend/prototype-contract-template.md) v0.1
-> 原型版本：`docs/pipeline/prototype` v0.11（画面基线；README 文档索引 v0.12）
-> 冻结状态：v0.2、v0.8 已冻结；v0.9–v0.11 待评审
+> 原型版本：`docs/pipeline/prototype` v0.13（新增总览入口；核心画面基线仍为 v0.11）
+> 冻结状态：v0.2、v0.8 已冻结；v0.9–v0.13 待评审
 > 实现基线：`dev` 分支工作区（基于 `c5d9b7a`，含 2026-10-18 未提交改动）
 
 ### 变更记录
@@ -14,6 +14,7 @@
 |------|------|----------|
 | v0.1 | 2026-10-18 | 初版：记录流水线模块对齐等级 A2、权责边界、数据 profile、共享组件对账与 20 条实际差异分类；附真实应用截图证据 |
 | v0.2 | 2026-10-18 | 关闭 D05、D06、D07、D17；D13 复核为与原型一致（非偏差）；更新修复后截图与测试验证 |
+| v0.3 | 2026-10-19 | 新增模块总原型 `#/overview` 作为模块唯一入口；登记 8 页面、7 弹层、5 项待建能力；核心页面画面不变 |
 
 ---
 
@@ -22,11 +23,11 @@
 | 项 | 值 |
 |----|----|
 | 功能目录 | [20261018-pipeline-ux-batch1](../../superpowers/features/20261018-pipeline-ux-batch1/)、[20261018-pipeline-editor-refactor](../../superpowers/features/20261018-pipeline-editor-refactor/) |
-| 原型入口 | [`index.html`](./index.html) |
+| 原型入口 | [`index.html#/overview`](./index.html)（默认总览；`#/list` 直达列表） |
 | 原型规格 | [`pipeline-management-prototype-spec.json`](../pipeline-management-prototype-spec.json) / [`.md`](../pipeline-management-prototype-spec.md) |
-| 原型版本 | `v0.11`（画面基线） |
-| 文档索引 | [`README.md`](./README.md) v0.12（仅索引与契约引用，不改变画面） |
-| 冻结状态 | v0.2、v0.8 已冻结；v0.9–v0.11 仍为「待评审」，本契约以 v0.11 为参考基线，不等同于冻结评审 |
+| 原型版本 | `v0.13`（新增总览入口；核心画面基线仍为 `v0.11`） |
+| 文档索引 | [`README.md`](./README.md) v0.13 |
+| 冻结状态 | v0.2、v0.8 已冻结；v0.9–v0.13 仍为「待评审」，本契约以 v0.11 核心画面 + v0.13 总览为参考基线，不等同于冻结评审 |
 | 对齐等级 | **A2**（布局对齐：1440×900 下结构、间距、列宽、字号一致；允许字体渲染差异） |
 | 参考视口 | 1440×900 @2x |
 | 验收环境 | Chrome / Playwright，`http://localhost:8000`，`admin` / 默认租户 |

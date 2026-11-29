@@ -1,7 +1,7 @@
 # 流水线管理高保真可点击原型
 
-> 日期：2026-10-18
-> 版本：v0.12
+> 日期：2026-10-19
+> 版本：v0.13
 
 ### 变更记录
 
@@ -19,6 +19,7 @@
 | v0.10 | 2026-10-18 | 详情指标移除“阶段”卡；原型角标同步版本 |
 | v0.11 | 2026-10-18 | 运行历史页签移除指标行，只在详情页签显示 |
 | v0.12 | 2026-10-18 | 仅文档索引：新增 `prototype-contract.md`（A2 对齐、权责边界、共享组件对账、20 条差异分类与真实应用截图证据）；画板数量修正为 21 张；不改变原型画面，画面基线仍为 v0.11 |
+| v0.13 | 2026-10-19 | 新增模块总原型 `#/overview`（默认入口）：收敛 8 个页面、7 个弹层、5 项待建能力与原型资产索引；侧栏增加「原型总览」及扩展能力入口；新增 `shots/00-overview.png`；`#/flow` 保留为别名，不改核心页面画面 |
 
 ---
 
@@ -29,8 +30,9 @@
 | [`index.html`](index.html) | 单文件可点击原型，无外部依赖，直接打开即可操作 |
 | [`prototype-contract.md`](prototype-contract.md) | 原型契约：A2 对齐、权责边界、差异分类、数据 profile 与验收状态 |
 | [`actual/`](actual/) | 2026-10-18 真实应用截图证据（列表、详情、历史、编辑器、新建、运行详情） |
-| `shots/01-list.png` ～ `shots/21-editor-new.png` | 21 张高保真画板，2880×1800（1440×900 @2x），可直接拖入 Figma |
-| `shots/15-flow-map.svg` | 交互流程矢量图，拖入 Figma 后文字和图形可编辑 |
+| `shots/00-overview.png` | 模块总原型图（默认入口）：生命周期、核心流程、覆盖情况、页面/弹层/待建清单与资产索引 |
+| `shots/01-list.png` ～ `shots/21-editor-new.png` | 21 张核心页面高保真画板，2880×1800（1440×900 @2x），可直接拖入 Figma |
+| `shots/15-flow-map.svg` | 早期交互流程矢量图，保留作历史参考；总入口以 `#/overview` 为准 |
 | [`../pipeline-management-prototype-spec.json`](../pipeline-management-prototype-spec.json) | 机器可读规格，供 Figma Make / 脚本 / MCP 使用 |
 | [`../pipeline-management-prototype-spec.md`](../pipeline-management-prototype-spec.md) | 字段、组件、状态、交互说明 |
 
@@ -39,6 +41,8 @@
 ```bash
 open docs/pipeline/prototype/index.html
 ```
+
+默认打开模块总览 `#/overview`；直接访问 `index.html#/list` 仍进入流水线列表。
 
 或起一个本地静态服务（推荐给 html.to.design 等插件使用）：
 
@@ -52,6 +56,7 @@ python3 -m http.server 8099
 
 | 页面 | Hash |
 |------|------|
+| 模块总原型 / 总览（默认） | `#/overview`（`#/flow` 为别名） |
 | 流水线列表 | `#/list` |
 | 流水线详情 | `#/detail/1` |
 | 新建流水线 | `#/editor/new` |
@@ -86,6 +91,7 @@ index.html?panel=add&zoom=75#/editor/1
 
 | 文件 | Frame | 内容 |
 |------|-------|------|
+| `00-overview.png` | `P00_PipelineModuleOverview` | 模块总原型：生命周期、核心流程、覆盖情况、页面/弹层/待建清单与资产索引 |
 | `01-list.png` | `P01_PipelineList_Desktop` | 列表正常态 |
 | `02-list-empty.png` | `P01_PipelineList_Empty` | 列表空态 |
 | `03-detail.png` | `P02_PipelineDetail_Desktop` | 详情 + 只读定义画布 |
@@ -195,7 +201,8 @@ BASE="file://$PWD/index.html"
 
 - 数据是静态示例，搜索、状态筛选、分页只在当前页做客户端演示。
 - 编辑器的拖拽排序、表单双向绑定只做了可点击演示，没有真实持久化。
-- 任务市场、任务类型详情不在本次原型范围；凭证页自 v0.2 起纳入原型。
+- 任务市场、依赖分析、Pod 终端、Kubectl 任务与运行资源规格设计已定稿，原型待建；已在总览 `#/overview` 的「设计已定 · 原型待建」中登记，不阻塞核心流程。
+- 总览页是模块唯一入口；功能目录只引用该原型，不复制页面，避免出现多份基线。
 - 图片方式导入 Figma 得到的是位图，不是可编辑组件；需要图层级编辑请走 4.2 的 html.to.design。
 - Figma 原生不支持 Markdown 原型；规格文档用于 AI 原型工具或手工搭建，图片和 HTML 才是可直接使用的交付物。
 
@@ -213,7 +220,10 @@ BASE="file://$PWD/index.html"
 | v0.9 | 2026-10-18 | 待产品 / 前端 / 测试 | **待评审** | 详情头部扁平化；纯样式修复，附前后截图即可 |
 | v0.10 | 2026-10-18 | 待产品 / 前端 / 测试 | **待评审** | 移除详情“阶段”指标 |
 | v0.11 | 2026-10-18 | 待产品 / 前端 / 测试 | **待评审** | 历史页签隐藏指标行 |
+| v0.13 | 2026-10-19 | 待产品 / 前端 / 测试 | **待评审** | 新增模块总原型 `#/overview` 作为默认入口；不改核心页面画面 |
 
 当前实现与原型之间的差异、分类与处理见 [`prototype-contract.md`](prototype-contract.md)。v0.9–v0.11 正式冻结前，契约中标记为「待确认」的项不得视为已关闭。
 
 v0.12 仅新增契约与索引，不涉及原型画面，不触发原型评审；画面基线仍为 v0.11。
+
+v0.13 新增总览页并调整默认入口，核心页面画面不变；总览页需随任一页面或状态变更同步维护，新增页面必须先登记到 `#/overview` 的页面、弹层或待建清单。
