@@ -162,6 +162,10 @@ describe('WorkItemDetailDialog', () => {
     expect(dialog.textContent).toContain('人员与时间')
     expect(dialog.textContent).toContain('故事点')
     expect(dialog.textContent).toContain('登录模块')
+    expect(dialog.textContent).toContain('悬停可编辑字段显示入口')
+    expect(dialog.textContent).not.toContain('所属迭代')
+    expect(dialog.textContent).not.toContain('修复版本')
+    expect(dialog.textContent).not.toContain('环境信息')
     expect(dialog.querySelector('strong')?.textContent).toBe('重连')
   })
 
@@ -296,19 +300,23 @@ describe('WorkItemDetailDialog', () => {
     expect(dialog.textContent).toContain('故事点')
   })
 
-  it('右栏渲染完整属性且空值显示未设置', async () => {
+  it('右栏展示有值属性并隐藏不可编辑的空可选字段', async () => {
     const view = mountDialog({ tab: 'detail', readOnly: true })
     root = view.root
     container = view.container
     await waitFor(() => expect(document.body.textContent).toContain('登录页超时'))
 
     const dialog = document.querySelector('[data-slot="dialog-content"]') as HTMLElement
-    for (const label of ['所属迭代', '故事点', '风险等级', '修复版本', '父事项', '标签', '关注者', '环境']) {
+    for (const label of ['故事点', '风险等级']) {
       expect(dialog.textContent).toContain(label)
+    }
+    for (const label of ['所属迭代', '修复版本', '父事项', '标签', '关注者', '环境信息']) {
+      expect(dialog.textContent).not.toContain(label)
     }
     expect(dialog.textContent).toContain('5')
     expect(dialog.textContent).toContain('高')
-    expect(dialog.textContent).toContain('未设置')
+    // 空但可编辑的字段仍保留设置入口。
+    expect(dialog.textContent).toContain('未分配')
     // 「所属模块」只出现一次（属性行），不再有重复的人员与时间卡片。
     expect((dialog.textContent?.match(/所属模块/g) ?? []).length).toBe(1)
   })

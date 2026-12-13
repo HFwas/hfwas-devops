@@ -290,7 +290,9 @@ export function WorkItemListPage() {
     () => rows.filter((row) => state.selectedIds.includes(asId(row.id))),
     [rows, state.selectedIds],
   )
-  const forbidden = isApiError(itemsQuery.error) && FORBIDDEN_CODES.has(itemsQuery.error.code)
+  const forbiddenError = [projectQuery.error, typesQuery.error, fieldsQuery.error, itemsQuery.error]
+    .find((error) => isApiError(error) && FORBIDDEN_CODES.has(error.code))
+  const forbidden = Boolean(forbiddenError)
   const metaError = typesQuery.isError ? (typesQuery.error as Error).message || '事项类型加载失败' : undefined
 
   useEffect(() => {
@@ -634,7 +636,7 @@ export function WorkItemListPage() {
             onClear={() => url.patch({ selectedIds: [] })}
           />
         ) : undefined}
-        loading={itemsQuery.isPending && !metaError}
+        loading={!forbidden && itemsQuery.isPending && !metaError}
         error={!forbidden ? metaError ?? (itemsQuery.isError ? (itemsQuery.error as Error).message || '工作项加载失败' : undefined) : undefined}
         errorRequestId={isApiError(itemsQuery.error) ? itemsQuery.error.requestId : undefined}
         onRetry={() => { void typesQuery.refetch(); void itemsQuery.refetch() }}

@@ -449,6 +449,29 @@ describe('WorkItemListPage', () => {
     expect(buttonByText(view.container, '新建')).toBeUndefined()
   })
 
+  it('usesProjectMetadataPermissionFailureWithoutRenderingListSkeleton', async () => {
+    vi.mocked(pmProjectApi.getById).mockRejectedValue(toApiError(20002))
+    const view = mountPage('/pm/projects/10/items/all')
+    root = view.root
+    container = view.container
+    await waitFor(() => expect(view.container.textContent).toContain('无权访问'))
+    expect(view.container.querySelector('[aria-busy]')).toBeNull()
+    expect(view.container.querySelector('table')).toBeNull()
+  })
+
+  it.each([
+    ['事项类型', () => vi.mocked(pmProjectIssueTypeApi.list).mockRejectedValue(toApiError(20002))],
+    ['字段定义', () => vi.mocked(pmFieldApi.catalog).mockRejectedValue(toApiError(20002))],
+  ])('%s元数据无权限时直接进入统一无权限态', async (_label, rejectRequest) => {
+    rejectRequest()
+    const view = mountPage('/pm/projects/10/items/all')
+    root = view.root
+    container = view.container
+    await waitFor(() => expect(view.container.textContent).toContain('无权访问'))
+    expect(view.container.querySelector('[aria-busy]')).toBeNull()
+    expect(view.container.querySelector('table')).toBeNull()
+  })
+
   it('emptyAndErrorStates', async () => {
     vi.mocked(pmWorkItemApi.page).mockResolvedValue({ records: [], total: 0, size: 10, current: 1, pages: 0 } as never)
     const view = mountPage('/pm/projects/10/items/all')

@@ -304,6 +304,7 @@ export function WorkItemDetailDialog({
     .map((key) => item?.customFields?.[key])
     .find((value) => value !== null && value !== undefined && value !== '')
   const displayCustom = (value: unknown) => (value === null || value === undefined || value === '' ? '未设置' : renderValue(value))
+  const hasCustomValue = (value: unknown) => value !== null && value !== undefined && value !== ''
   const storyPoints = customValue('storyPoints', 'story_points')
   const risk = customValue('risk')
   const fixVersion = customValue('fixVersion', 'fix_version')
@@ -397,8 +398,8 @@ export function WorkItemDetailDialog({
     const mutable = !readOnly && !editing && !!field
     const active = !!field && inline === field
     return (
-      <div key={label} className="flex min-h-8 items-center gap-2 border-b py-1 last:border-b-0">
-        <span className="w-20 shrink-0 text-xs text-muted-foreground">{label}</span>
+      <div key={label} className="flex min-h-7 items-center gap-2 border-b py-0.5 last:border-b-0">
+        <span className="w-[4.5rem] shrink-0 text-xs text-muted-foreground">{label}</span>
         <div className="min-w-0 flex-1 text-sm">
           {editingField && editControl ? editControl : active && control ? control : <span className="flex items-center gap-1 truncate">{value}</span>}
         </div>
@@ -650,7 +651,7 @@ export function WorkItemDetailDialog({
         </div>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section className="self-start rounded-lg border">
           <header className="flex items-center justify-between border-b px-3 py-2 text-xs text-muted-foreground">
             <span className="uppercase tracking-wide">
@@ -674,7 +675,7 @@ export function WorkItemDetailDialog({
           <section className="rounded-lg border">
             <header className="flex items-center justify-between border-b px-3 py-2 text-xs text-muted-foreground">
               <span className="uppercase tracking-wide">属性</span>
-              <span>{readOnly ? '只读' : '点击字段直接更新'}</span>
+              <span>{readOnly ? '只读' : '悬停可编辑字段显示入口'}</span>
             </header>
             <div className="group/row px-3 py-1">
               <div className="pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">基本信息</div>
@@ -745,10 +746,10 @@ export function WorkItemDetailDialog({
                   onChange={(event) => setDraft((prev) => ({ ...prev, endTime: event.target.value }))}
                 />,
               )}
-              {propRow('所属迭代', null, item.sprintId != null ? `#${item.sprintId}` : '未设置')}
-              {propRow('故事点', null, displayCustom(storyPoints))}
-              {propRow('风险等级', null, displayCustom(risk))}
-              {propRow('修复版本', null, displayCustom(fixVersion))}
+              {item.sprintId != null ? propRow('所属迭代', null, `#${item.sprintId}`) : null}
+              {hasCustomValue(storyPoints) ? propRow('故事点', null, displayCustom(storyPoints)) : null}
+              {hasCustomValue(risk) ? propRow('风险等级', null, displayCustom(risk)) : null}
+              {hasCustomValue(fixVersion) ? propRow('修复版本', null, displayCustom(fixVersion)) : null}
 
               <div className="pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">归属与协作</div>
               {propRow(
@@ -765,12 +766,16 @@ export function WorkItemDetailDialog({
                   ))}
                 </select>,
               )}
-              {propRow('父事项', null, item.parentId != null ? `#${item.parentId}` : '无父事项')}
-              {propRow('标签', null, displayCustom(labels))}
-              {propRow('关注者', null, displayCustom(watchers))}
+              {item.parentId != null ? propRow('父事项', null, `#${item.parentId}`) : null}
+              {hasCustomValue(labels) ? propRow('标签', null, displayCustom(labels)) : null}
+              {hasCustomValue(watchers) ? propRow('关注者', null, displayCustom(watchers)) : null}
 
-              <div className="pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">环境</div>
-              {propRow('环境', null, displayCustom(environment))}
+              {hasCustomValue(environment) ? (
+                <>
+                  <div className="pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">环境信息</div>
+                  {propRow('运行环境', null, displayCustom(environment))}
+                </>
+              ) : null}
 
               {grouped.other.length ? (
                 <>
