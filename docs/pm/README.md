@@ -1,7 +1,7 @@
 # 项目管理（PM）文档索引
 
 > 日期：2026-12-13
-> 版本：v1.6
+> 版本：v1.7
 > 状态：现有列表与详情第一批已交付；PM-R1～R6 深化路线待评审
 > 适用范围：`docs/pm/`、PM 功能目录与 PM 原型的阅读入口
 
@@ -16,12 +16,13 @@
 | v1.4 | 2026-10-20 | 第三次独立验证通过，4 个阻断项关闭；等待产品 / 前端 / 测试签字冻结 |
 | v1.5 | 2026-10-21 | 角色复评通过，4 项 P1 关闭；原型可冻结，等待用户确认冻结提交 |
 | v1.6 | 2026-12-13 | 增加当前功能深化总设计与 PM-R1～R6 小版本演进路线入口 |
+| v1.7 | 2026-12-13 | 新增工作项引擎架构评估、增量 SPEC、回归清单及实验复核入口 |
 
 ---
 
 ## 1. 这份索引解决什么问题
 
-PM 的设计内容分布在 `docs/pm/`、三个功能目录和原型目录中。本索引回答三件事：
+PM 的设计内容分布在 `docs/pm/`、各功能目录和原型目录中。本索引回答三件事：
 
 1. **读哪份**：按角色和问题找到唯一权威文档；
 2. **什么状态**：哪些已冻结、哪些待评审、哪些未开始；
@@ -48,6 +49,7 @@ PM 的设计内容分布在 `docs/pm/`、三个功能目录和原型目录中。
 | [pm-api.postman_collection.json](./pm-api.postman_collection.json) | — | 已完成 | Postman 调试与回归 |
 | [pm-jira-comparison.md](./pm-jira-comparison.md) | — | 历史参考 | 竞品对比，不作为验收依据 |
 | [pm-evolution-roadmap.md](./pm-evolution-roadmap.md) | v2.0 | 待评审 | 当前能力深化的 PM-R1～R6 小版本实施顺序与发布门禁 |
+| [工作项引擎架构评估](../superpowers/features/20261213-pm-engine-assessment/design.md) | v1.0 | 评估完成，方案待评审 | 十二项能力、执行链路、配置和性能实测 · [增量 SPEC](../superpowers/features/20261213-pm-engine-assessment/changes.md) · [验证清单](../superpowers/features/20261213-pm-engine-assessment/test-cases.md) · [复核附录](../superpowers/features/20261213-pm-engine-assessment/evidence.md) · [进度](../superpowers/features/20261213-pm-engine-assessment/progress.md) |
 | [当前功能深化设计](../superpowers/features/20261213-pm-current-experience-deepening/design.md) | v0.1 | 待评审 | PM-R1～R6 的功能范围、规则、数据影响与验收出口 |
 | [PM 模块总原型](../product/06-prototype/pm/README.md) | v1.11 | **评审通过，可冻结** | 视觉与交互基线、画板、状态参数 |
 | [prototype-spec.md](../product/06-prototype/pm/prototype-spec.md) | v1.9 | 评审通过 | 页面/弹层、交互规则、验收标准 |
