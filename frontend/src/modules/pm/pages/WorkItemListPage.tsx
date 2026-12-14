@@ -44,7 +44,7 @@ import { effectiveConfig, pruneSelection } from '@/modules/pm/utils/listUrlState
 import { buildQuerySpec, estimateCountSpec } from '@/modules/pm/utils/querySpec'
 import { defaultViewConfig, builtInView, configToSavedColumns, isBuiltInView, isViewDirty, normalizeSavedView } from '@/modules/pm/utils/viewConfig'
 import { resolveRouteProjectId } from '@/modules/pm/utils/projectRoute'
-import { userAuthApi } from '@/modules/user/api'
+import { useWorkItemPeople } from '@/modules/pm/hooks/useWorkItemPeople'
 import { useAuthStore } from '@/stores/auth'
 import { isApiError } from '@/shared/errors/apiError'
 
@@ -127,10 +127,7 @@ export function WorkItemListPage() {
     queryFn: () => pmViewApi.list(projectId!, typeCode),
     enabled: Boolean(projectId),
   })
-  const usersQuery = useQuery({
-    queryKey: ['pm-list-users'],
-    queryFn: () => userAuthApi.userOptions(),
-  })
+  const { users, usersById } = useWorkItemPeople(projectId)
   const modulesQuery = useQuery({
     queryKey: ['pm-modules', projectId],
     queryFn: () => pmModuleApi.flat(projectId!),
@@ -236,11 +233,6 @@ export function WorkItemListPage() {
     return [...map.values()]
   }, [statusesQuery.data])
 
-  const users = usersQuery.data ?? []
-  const usersById = useMemo(
-    () => new Map(users.map((user) => [String(user.id), user])),
-    [users],
-  )
   const optionLabels = useMemo(() => {
     const map = new Map<string, Map<string, string>>()
     map.set('status', new Map(allStatuses.map((status) => [status.statusCode, status.statusName])))
@@ -498,6 +490,7 @@ export function WorkItemListPage() {
     return <p className="text-sm text-destructive">项目地址无效</p>
   }
 
+  const showTotals = !forbidden && !metaError && itemsQuery.isSuccess
   const cellContext: CellContext = {
     projectId,
     detailHref: (row) => {
@@ -624,7 +617,7 @@ export function WorkItemListPage() {
                 </button>
               ))}
             </div>
-            <span className="ml-auto text-sm text-muted-foreground">共 {total} 条</span>
+            {showTotals && <span className="ml-auto text-sm text-muted-foreground">共 {total} 条</span>}
           </div>
         )}
         filters={forbidden || chips.length === 0 ? undefined : (
@@ -634,7 +627,7 @@ export function WorkItemListPage() {
             resetLabel="清空全部"
             showLabel={false}
             className="rounded-none border-0 bg-transparent px-0 py-0"
-            extra={<span className="text-xs text-muted-foreground">筛后 {total} 条</span>}
+            extra={showTotals ? <span className="text-xs text-muted-foreground">筛后 {total} 条</span> : undefined}
           />
         )}
         batchBar={!forbidden ? (
@@ -653,7 +646,7 @@ export function WorkItemListPage() {
         forbidden={forbidden ? '当前账号没有该项目的访问权限。' : undefined}
         empty={false}
         emptyTitle="没有匹配的工作项"
-        footer={!forbidden ? (
+        footer={showTotals && total > 0 ? (
           <Pagination
             page={Math.min(state.page, pageCount)}
             pageCount={pageCount}
@@ -715,6 +708,7 @@ export function WorkItemListPage() {
       {detailId ? (
         <WorkItemDetailDialog
           key={detailId}
+          types={enabledTypes}
           projectId={projectId}
           typeCode={typeParam}
           itemId={detailId}

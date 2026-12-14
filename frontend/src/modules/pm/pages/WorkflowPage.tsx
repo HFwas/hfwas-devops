@@ -1,19 +1,16 @@
+import { WorkItemStatus } from '@/modules/pm/components/work-item'
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
 import { DataTable } from '@/components/console/DataTable'
 import { PageHeader } from '@/components/console/PageHeader'
-import { StatusIcon } from '@/components/console/StatusIcon'
 import { pmProjectApi, pmProjectIssueTypeApi, pmStatusApi } from '@/modules/pm/api'
-import { workflowStatusTone } from '@/modules/pm/statusTone'
 import { typeLabel, type StatusDefinition } from '@/modules/pm/types'
 import { resolveRouteProjectId } from '@/modules/pm/utils/projectRoute'
 
 interface TransitionRow {
   id: string
-  from: string
   fromCode: string
   name: string
-  to: string
   toCode: string
 }
 
@@ -40,14 +37,12 @@ export function WorkflowPage() {
 
   const types = (typesQuery.data ?? []).filter((item) => item.enabled !== 0)
   const statuses = [...(workflowQuery.data?.statuses ?? [])].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-  const names = new Map(statuses.map((item) => [item.statusCode, item.statusName || item.statusCode]))
+  const definitions = new Map(statuses.map(item => [item.statusCode, item]))
   const transitions: TransitionRow[] = statuses.flatMap((status) =>
     (status.transitions ?? []).map((transition) => ({
       id: `${status.statusCode}:${transition.id}`,
-      from: status.statusName || status.statusCode,
       fromCode: status.statusCode,
       name: transition.name,
-      to: names.get(transition.toStatus) || transition.toStatus,
       toCode: transition.toStatus,
     })),
   )
@@ -66,11 +61,7 @@ export function WorkflowPage() {
               id: 'name',
               header: '名称',
               cell: (row) => (
-                <StatusIcon
-                  status={row.statusCode}
-                  tone={workflowStatusTone(row)}
-                  label={row.statusName || row.statusCode}
-                />
+                <WorkItemStatus definition={row} />
               ),
             },
             { id: 'code', header: '编码', className: 'font-mono text-xs', cell: (row) => row.statusCode },
@@ -89,9 +80,9 @@ export function WorkflowPage() {
         <h2 className="text-sm font-medium">流转</h2>
         <DataTable<TransitionRow>
           columns={[
-            { id: 'from', header: '从', cell: (row) => row.from },
+            { id: 'from', header: '从', cell: (row) => <WorkItemStatus code={row.fromCode} definition={definitions.get(row.fromCode)} /> },
             { id: 'name', header: '动作', cell: (row) => row.name },
-            { id: 'to', header: '到', cell: (row) => row.to },
+            { id: 'to', header: '到', cell: (row) => <WorkItemStatus code={row.toCode} definition={definitions.get(row.toCode)} /> },
           ]}
           data={transitions}
           getRowId={(row) => row.id}

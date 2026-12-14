@@ -486,6 +486,8 @@ describe('WorkItemListPage', () => {
     root = second.root
     container = second.container
     await waitFor(() => expect(second.container.textContent).toContain('加载失败'))
+    expect(second.container.textContent).not.toContain('共 0 条')
+    expect(second.container.textContent).not.toContain('每页')
   })
 
   it('应用筛选后写入 URL 并重新查询', async () => {

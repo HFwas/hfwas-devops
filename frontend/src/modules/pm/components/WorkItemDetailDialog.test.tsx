@@ -280,7 +280,8 @@ describe('WorkItemDetailDialog', () => {
     const dialog = document.querySelector('[data-slot="dialog-content"]') as HTMLElement
     expect(dialog.querySelector('h1')?.textContent).toBe('登录页超时')
     expect(dialog.querySelectorAll('[role="tab"]').length).toBe(3)
-    expect(dialog.querySelector('h1')?.className).toContain('text-3xl')
+    expect(dialog.querySelector('h1')?.className).toContain('sm:text-[22px]')
+    expect(dialog.querySelector('h1')?.className).toContain('[overflow-wrap:anywhere]')
     expect(dialog.textContent).toContain('操作记录')
     expect(dialog.textContent).toContain('属性')
     expect(dialog.textContent).toContain('基本信息')

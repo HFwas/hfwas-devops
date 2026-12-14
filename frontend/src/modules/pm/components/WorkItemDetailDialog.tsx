@@ -1,9 +1,10 @@
+import { WorkItemDueDate, WorkItemKey, WorkItemPerson, WorkItemPriority, WorkItemStatus, WorkItemType } from '@/modules/pm/components/work-item'
+import { useWorkItemPeople } from '@/modules/pm/hooks/useWorkItemPeople'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Copy, Pencil, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/console/ConfirmDialog'
-import { StatusIcon } from '@/components/console/StatusIcon'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import {
@@ -14,12 +15,10 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Textarea } from '@/components/ui/textarea'
 import { pmFieldApi, pmModuleApi, pmStatusApi, pmWorkItemApi } from '@/modules/pm/api'
-import { priorityLabel, workflowStatusTone } from '@/modules/pm/statusTone'
-import { PRIORITY_OPTIONS, typeLabel, type PmWorkItem } from '@/modules/pm/types'
+import { PRIORITY_OPTIONS, type PmWorkItemType, type PmWorkItem } from '@/modules/pm/types'
 import { formatDateTime } from '@/modules/pm/utils/format'
 import { asId } from '@/modules/pm/utils/id'
 import { renderMarkdown } from '@/modules/pm/utils/markdown'
-import { userAuthApi } from '@/modules/user/api'
 import { isApiError } from '@/shared/errors/apiError'
 import { ResultCode } from '@/shared/errors/resultCode'
 
@@ -70,6 +69,7 @@ export function WorkItemDetailDialog({
   open,
   onOpenChange,
   onTabChange,
+  types,
   readOnly = false,
 }: {
   projectId: string
@@ -79,6 +79,7 @@ export function WorkItemDetailDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
   onTabChange: (tab: WorkItemDetailTab) => void
+  types?: PmWorkItemType[]
   readOnly?: boolean
 }) {
   const queryClient = useQueryClient()
@@ -111,11 +112,7 @@ export function WorkItemDetailDialog({
     queryFn: () => pmStatusApi.allowed(projectId, itemTypeCode, item?.status ?? '', itemId!),
     enabled: enabled && !!projectId && !!item,
   })
-  const usersQuery = useQuery({
-    queryKey: ['pm-list-users'],
-    queryFn: () => userAuthApi.userOptions(),
-    enabled,
-  })
+  const { users, usersById } = useWorkItemPeople(projectId, enabled)
   const modulesQuery = useQuery({
     queryKey: ['pm-modules', projectId],
     queryFn: () => pmModuleApi.flat(projectId),
@@ -159,15 +156,8 @@ export function WorkItemDetailDialog({
   const statusOptions = statusQuery.data ?? []
   const definition = statusOptions.find((entry) => entry.statusCode === item?.status)
   const transitions = transitionsQuery.data?.transitions ?? []
-  const users = usersQuery.data ?? []
   const modules = modulesQuery.data ?? []
   const fields = fieldsQuery.data ?? []
-
-  const userLabel = useMemo(() => {
-    const map = new Map<string, string>()
-    for (const user of users) map.set(String(user.id), user.displayName || user.username)
-    return (id?: number) => (id == null ? '未分配' : map.get(String(id)) ?? `#${id}`)
-  }, [users])
 
   const moduleLabel = useMemo(() => {
     const map = new Map<string, string>()
@@ -370,9 +360,8 @@ export function WorkItemDetailDialog({
                   transition.mutate([['status', entry.statusCode]])
                 }}
               >
-                <StatusIcon status={entry.statusCode} label={entry.statusName} tone={workflowStatusTone(entry)} />
-                <span className="flex-1 truncate">{entry.statusName}</span>
-                <span className="text-xs text-muted-foreground">
+                <WorkItemStatus definition={entry} />
+                <span className="ml-auto shrink-0 text-xs text-muted-foreground">
                   {current ? '当前' : allowed ? '' : '工作流不允许'}
                 </span>
               </DropdownMenuItem>
@@ -562,19 +551,19 @@ export function WorkItemDetailDialog({
   // 用函数延迟到所有面板定义之后再求值：页签切换时仍保留标题/页签/右栏。
   const renderDetailPane = () => (item ? (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-start gap-3">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap">
         {editing ? (
-          <div className="min-w-0 flex-1">
+          <div className="w-full min-w-0 sm:flex-1">
             <input
               aria-label="标题"
-              className={`w-full rounded-md border bg-background px-2 py-1 text-3xl font-bold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring ${invalid ? 'border-destructive' : ''}`}
+              className={`w-full rounded-md border bg-background px-2 py-1 text-xl font-semibold sm:text-[22px] tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring ${invalid ? 'border-destructive' : ''}`}
               value={draft.title}
               onChange={(event) => setDraft((prev) => ({ ...prev, title: event.target.value }))}
             />
             {invalid ? <p className="mt-1 text-xs text-destructive">标题不能为空，且不超过 120 个字符</p> : null}
           </div>
         ) : (
-          <h1 className="min-w-0 flex-1 text-3xl font-bold leading-tight tracking-tight">{item.title}</h1>
+          <h1 className="w-full min-w-0 [overflow-wrap:anywhere] sm:flex-1 text-xl font-semibold sm:text-[22px] leading-tight tracking-tight">{item.title}</h1>
         )}
         {readOnly ? <span className="rounded border px-2 py-0.5 text-xs text-muted-foreground">只读</span> : null}
         {!readOnly && !editing ? (
@@ -600,12 +589,8 @@ export function WorkItemDetailDialog({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <StatusIcon
-          status={item.status}
-          label={definition?.statusName || item.status || '未设置'}
-          tone={workflowStatusTone(definition)}
-        />
-        <span>优先级 {priorityLabel(item.priority)}</span>
+        <WorkItemStatus code={item.status} definition={definition} />
+        <span>优先级 <WorkItemPriority value={item.priority} /></span>
         {risk != null ? <span>风险 {String(risk)}</span> : null}
         <span>·</span>
         <span>更新于 {formatDateTime(item.updateTime)}</span>
@@ -616,7 +601,7 @@ export function WorkItemDetailDialog({
           </>
         ) : null}
         <span>·</span>
-        <span>{typeLabel(item.typeCode)}</span>
+        <WorkItemType code={item.typeCode} types={types} />
       </div>
 
       <div role="tablist" aria-label="事项详情页签" className="flex gap-1 border-b">
@@ -688,11 +673,11 @@ export function WorkItemDetailDialog({
                 '状态', null,
                 readOnly || editing ? (
                   <span className="flex items-center gap-1">
-                    <StatusIcon status={item.status} label={definition?.statusName || item.status || '未设置'} tone={workflowStatusTone(definition)} />
+                    <WorkItemStatus code={item.status} definition={definition} />
                   </span>
                 ) : statusMenu(
                   <button type="button" aria-label="状态" className="flex items-center gap-1 hover:text-foreground">
-                    <StatusIcon status={item.status} label={definition?.statusName || item.status || '未设置'} tone={workflowStatusTone(definition)} />
+                    <WorkItemStatus code={item.status} definition={definition} />
                   </button>,
                 ),
                 undefined,
@@ -709,7 +694,7 @@ export function WorkItemDetailDialog({
                 </select>,
               )}
               {propRow(
-                '优先级', 'priority', priorityLabel(item.priority), inlineControl(),
+                '优先级', 'priority', <WorkItemPriority value={item.priority} />, inlineControl(),
                 <select
                   aria-label="优先级"
                   className={selectClass}
@@ -723,9 +708,9 @@ export function WorkItemDetailDialog({
                 </select>,
                 true,
               )}
-              {propRow('类型', null, typeLabel(item.typeCode))}
+              {propRow('类型', null, <WorkItemType code={item.typeCode} types={types} />)}
               {propRow(
-                '负责人', 'assignee', userLabel(item.assigneeId), inlineControl(),
+                '负责人', 'assignee', <WorkItemPerson id={item.assigneeId} people={usersById} />, inlineControl(),
                 <select
                   aria-label="负责人"
                   className={selectClass}
@@ -738,11 +723,11 @@ export function WorkItemDetailDialog({
                   ))}
                 </select>,
               )}
-              {propRow('报告人', null, userLabel(item.reporterId))}
+              {propRow('报告人', null, <WorkItemPerson id={item.reporterId} people={usersById} />)}
 
               <div className="pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">计划</div>
               {propRow(
-                '截止时间', 'endTime', item.endTime ? formatDateTime(item.endTime) : '未设置', inlineControl(),
+                '截止时间', 'endTime', <WorkItemDueDate value={item.endTime} withTime />, inlineControl(),
                 <input
                   aria-label="截止时间"
                   type="date"
@@ -790,7 +775,7 @@ export function WorkItemDetailDialog({
               ) : null}
 
               <div className="pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">人员与时间</div>
-              {propRow('创建人', null, item.createBy != null ? userLabel(item.createBy) : '—')}
+              {propRow('创建人', null, item.createBy != null ? <WorkItemPerson id={item.createBy} people={usersById} /> : '—')}
               {propRow('创建时间', null, formatDateTime(item.createTime))}
               {propRow('更新时间', null, formatDateTime(item.updateTime))}
             </div>
@@ -911,11 +896,11 @@ export function WorkItemDetailDialog({
       >
         <DialogTitle className="sr-only">{item?.title || '事项详情'}</DialogTitle>
         <div className="flex shrink-0 items-center gap-2 border-b bg-card px-4 py-2.5 pr-12 text-xs text-muted-foreground">
-          <span className="font-mono text-[11px] text-foreground">{item?.itemKey || '—'}</span>
+          <WorkItemKey value={item?.itemKey} />
           {item?.typeCode ? (
             <>
               <span className="size-[3px] rounded-full bg-muted-foreground/50" />
-              <span>{typeLabel(item.typeCode)}</span>
+              <WorkItemType code={item.typeCode} types={types} />
             </>
           ) : null}
           {readOnly ? <span className="rounded border px-1.5 py-0.5">只读</span> : null}

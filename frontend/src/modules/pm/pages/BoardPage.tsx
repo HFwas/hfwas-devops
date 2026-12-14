@@ -1,18 +1,20 @@
+import { useMemo } from 'react'
+import { WorkItemCard, WorkItemStatus, type WorkItemPeople } from '@/modules/pm/components/work-item'
+import { useWorkItemPeople } from '@/modules/pm/hooks/useWorkItemPeople'
 import { boardStatuses } from './boardStatuses'
 import { Button } from '@/components/ui/button'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { PageHeader } from '@/components/console/PageHeader'
-import { StatusIcon } from '@/components/console/StatusIcon'
 import { pmMetaApi, pmProjectApi, pmProjectIssueTypeApi, pmStatusApi } from '@/modules/pm/api'
-import { workflowStatusTone } from '@/modules/pm/statusTone'
-import { typeLabel, type PmWorkItem, type StatusDefinition } from '@/modules/pm/types'
+import { typeLabel, type StatusDefinition } from '@/modules/pm/types'
 import { asId } from '@/modules/pm/utils/id'
 import { resolveRouteProjectId } from '@/modules/pm/utils/projectRoute'
 
 export function BoardPage() {
   const { projectId: projectParam = '', typeCode = 'task' } = useParams()
   const projectId = resolveRouteProjectId(projectParam)
+  const { usersById } = useWorkItemPeople(projectId)
   const projectQuery = useQuery({
     queryKey: ['pm-project', projectId],
     queryFn: () => pmProjectApi.getById(projectId!),
@@ -48,7 +50,7 @@ export function BoardPage() {
       {statusQuery.isLoading && <p className="text-sm text-muted-foreground">加载中…</p>}
       <div className="flex gap-3 overflow-x-auto pb-2">
         {statuses.map(status => (
-          <BoardColumn key={status.statusCode} projectId={projectId} typeCode={typeCode} status={status} total={counts.data?.[status.statusCode]} />
+          <BoardColumn people={usersById} key={status.statusCode} projectId={projectId} typeCode={typeCode} status={status} total={counts.data?.[status.statusCode]} />
         ))}
         {statusQuery.isSuccess && counts.isSuccess && !statuses.length && <p className="text-sm text-muted-foreground">还没有状态列</p>}
       </div>
@@ -56,7 +58,8 @@ export function BoardPage() {
   )
 }
 
-function BoardColumn({ projectId, typeCode, status, total }: {
+function BoardColumn({ projectId, typeCode, status, total, people }: {
+  people: WorkItemPeople
   total?: number | string
   projectId: string
   typeCode: string
@@ -68,41 +71,31 @@ function BoardColumn({ projectId, typeCode, status, total }: {
     queryFn: ({ pageParam }) => pmMetaApi.boardColumn(projectId, typeCode, status.statusCode, pageParam),
     getNextPageParam: page => page.hasMore ? page.nextCursor : undefined,
   })
-  const items = [...new Map(column.data?.pages.flatMap(p => p.records.map(item => [asId(item.id), item] as const))).values()]
+  const items = useMemo(() => {
+    const pairs = column.data?.pages.flatMap(page => page.records.map(item => [asId(item.id), item] as const))
+    return [...new Map(pairs).values()]
+  }, [column.data])
   return (
-    <section className="flex w-72 shrink-0 flex-col rounded-lg border bg-background">
-      <header className="flex h-10 items-center justify-between gap-2 border-b bg-muted px-2">
-        <StatusIcon status={status.statusCode} tone={workflowStatusTone(status)} label={status.statusName || status.statusCode} />
+    <section className="flex w-72 shrink-0 flex-col rounded-lg border bg-muted/40">
+      <header className="flex h-10 items-center justify-between gap-2 border-b bg-card px-2">
+        <WorkItemStatus definition={status} />
         <span className="text-xs text-muted-foreground">{total ?? items.length}</span>
       </header>
       <div className="flex min-h-40 flex-col gap-2 p-2">
         {column.isLoading && <p className="text-sm text-muted-foreground">加载中…</p>}
         {column.isError && <Button variant="outline" onClick={() => void column.refetch()}>重试</Button>}
         {column.isSuccess && !items.length && <p className="px-1 py-6 text-center text-xs text-muted-foreground">空列</p>}
-        {items.map(item => <BoardCard key={asId(item.id)} projectId={projectId} typeCode={typeCode} item={item} />)}
+        {items.map(item => (
+          <WorkItemCard
+            key={asId(item.id)}
+            item={item}
+            people={people}
+            to={`/pm/projects/${projectId}/items/${typeCode}?detail=${asId(item.id)}`}
+          />
+        ))}
         {column.hasNextPage && <Button variant="ghost" disabled={column.isFetching}
           onClick={() => void column.fetchNextPage()}>加载更多</Button>}
       </div>
     </section>
-  )
-}
-
-function BoardCard({
-  projectId,
-  typeCode,
-  item,
-}: {
-  projectId: string
-  typeCode: string
-  item: PmWorkItem
-}) {
-  return (
-    <Link
-      to={`/pm/projects/${projectId}/items/${typeCode}?detail=${asId(item.id)}`}
-      className="block rounded-md border bg-card p-3 hover:bg-muted/50"
-    >
-      <div className="font-mono text-xs text-muted-foreground">{item.itemKey || '—'}</div>
-      <div className="mt-1 text-sm font-medium">{item.title}</div>
-    </Link>
   )
 }

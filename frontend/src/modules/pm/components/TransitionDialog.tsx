@@ -1,3 +1,4 @@
+import { WorkItemStatus } from '@/modules/pm/components/work-item'
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -89,7 +90,7 @@ export function TransitionDialog({
               <SelectContent>
                 {targetStatuses.map((status) => (
                   <SelectItem key={status.statusCode} value={status.statusCode}>
-                    {status.statusName}
+                    <WorkItemStatus definition={status} />
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -1,7 +1,7 @@
 # 项目管理（PM）文档索引
 
 > 日期：2026-12-14
-> 版本：v1.8
+> 版本：v1.9
 > 状态：现有列表与详情第一批已交付；PM-R1～R6 深化路线待评审
 > 适用范围：`docs/pm/`、PM 功能目录与 PM 原型的阅读入口
 
@@ -18,6 +18,7 @@
 | v1.6 | 2026-12-13 | 增加当前功能深化总设计与 PM-R1～R6 小版本演进路线入口 |
 | v1.7 | 2026-12-13 | 新增工作项引擎架构评估、增量 SPEC、回归清单及实验复核入口 |
 | v1.8 | 2026-12-14 | 同步工作项 A–F 实施进度、API 和验证边界 |
+| v1.9 | 2026-12-14 | 新增工作项业务组件规范、可运行示例入口和浏览器验收样本 |
 
 ---
 
@@ -36,7 +37,7 @@ PM 的设计内容分布在 `docs/pm/`、各功能目录和原型目录中。本
 | 角色 | 建议顺序 |
 |------|----------|
 | 产品 / 设计 | [pm-design.md](./pm-design.md) §1–§6 → [原型入口](../product/06-prototype/pm/index.html#/overview) → [原型契约](../product/06-prototype/pm/prototype-contract.md) |
-| 前端 | [pm-design.md](./pm-design.md) §3–§6、§9 → [列表配置设计](../superpowers/features/20261019-pm-list-config-bulk/design.md) → [工作台组件模型](../superpowers/features/20261019-pm-workbench-redesign/design.md) → 原型截图 `shots/` |
+| 前端 | [PM 业务组件规范](./pm-components.md) → [pm-design.md](./pm-design.md) §3–§6、§9 → [列表配置设计](../superpowers/features/20261019-pm-list-config-bulk/design.md) → [工作台组件模型](../superpowers/features/20261019-pm-workbench-redesign/design.md) → 原型截图 `shots/` |
 | 后端 | [pm-design.md](./pm-design.md) §2、§7、§8 → [pm-api.md](./pm-api.md) → `pm-schema.sql` |
 | 测试 | [pm-design.md](./pm-design.md) §10–§13 → 三份功能设计的验收标准 → [产品测试用例](../product/05-testing/cases/pm.md) |
 | 新人 | [产品功能概览](../product/02-features/modules/pm.md) → [pm-design.md](./pm-design.md) §1–§3 → 原型总览 |

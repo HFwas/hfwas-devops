@@ -1,5 +1,5 @@
 import type { StatusTone } from '@/components/console/status'
-import type { StatusDefinition } from '@/modules/pm/types'
+import { PRIORITY_OPTIONS, type StatusDefinition } from '@/modules/pm/types'
 
 /**
  * 自定义工作流不在全站字典里时：起始态视为进行中，终态视为成功。
@@ -12,14 +12,9 @@ export function workflowStatusTone(definition?: StatusDefinition | null): Status
   return undefined
 }
 
-const PRIORITY_LABEL: Record<string, string> = {
-  critical: '紧急',
-  high: '高',
-  medium: '中',
-  low: '低',
-}
+const priorityLabels = new Map(PRIORITY_OPTIONS.map(({ value, label }) => [value, label]))
 
 export function priorityLabel(priority?: string | null): string {
   if (!priority?.trim()) return '—'
-  return PRIORITY_LABEL[priority.trim().toLowerCase()] ?? priority
+  return priorityLabels.get(priority.trim().toLowerCase()) ?? priority
 }

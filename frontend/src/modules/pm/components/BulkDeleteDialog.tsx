@@ -1,3 +1,4 @@
+import { WorkItemKey } from '@/modules/pm/components/work-item'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -73,7 +74,7 @@ export function BulkDeleteDialog({
         <div className="flex flex-col gap-2 text-sm">
           {items.slice(0, 3).map((item) => (
             <span key={asId(item.id)} className="truncate text-muted-foreground">
-              {item.itemKey ? `${item.itemKey} · ` : ''}{item.title}
+              {item.itemKey && <><WorkItemKey value={item.itemKey} /> · </>}{item.title}
             </span>
           ))}
           {items.length > 3 ? <span className="text-muted-foreground">等共 {items.length} 项</span> : null}
