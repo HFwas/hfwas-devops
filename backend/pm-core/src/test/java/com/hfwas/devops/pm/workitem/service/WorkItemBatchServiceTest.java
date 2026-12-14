@@ -180,11 +180,11 @@ class WorkItemBatchServiceTest {
         option.setToStatus("done");
         allowed.setTransitions(List.of(option));
         when(statusDefinitionService.allowedTransitions(10L, "task", "open", 1L)).thenReturn(allowed);
-        when(workItemService.transitionWithVersion(1L, "task-open-done", null, null))
+        when(workItemService.runTransition(eq(1L), eq("task-open-done"), isNull(), eq(1L), anyString(), eq(false)))
                 .thenThrow(new IllegalArgumentException("流转前必须填写「负责人」"));
 
         BatchOperationResultVO result = service.batchTransition(
-                List.of(1L), null, "done", null, null, false);
+                List.of(1L), null, "done", null, Map.of("1", 1L), false);
 
         assertThat(result.getFailed()).isEqualTo(1);
         assertThat(result.getItems().get(0).getOutcome()).isEqualTo(BatchOperationItemVO.FAILED);

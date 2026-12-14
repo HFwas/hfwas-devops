@@ -1,12 +1,13 @@
 # HFwas DevOps 工作项引擎架构评估
 
-版本 v1.0 · 2026-12-13 · [dev / f337decb](https://github.com/HFwas/hfwas-devops/tree/f337decb4936befaeb981eb7d1ddb361c1bcb4b8) · 评估基线为当前 MySQL V1–V3
+版本 v1.1 · 2026-12-14 · [dev / f337decb](https://github.com/HFwas/hfwas-devops/tree/f337decb4936befaeb981eb7d1ddb361c1bcb4b8) · 历史基线 MySQL V1–V3，实施后增至 V6，当前结果见 [校验结果](changes.md#校验结果)
 
 ### 变更记录
 
 | 版本 | 日期 | 变更说明 |
 |---|---|---|
 | v1.0 | 2026-12-13 | 对照原 SPEC 十二项，跟踪实际执行路径，加入 Java 与 MySQL 验证及演进决策 |
+| v1.1 | 2026-12-14 | 明确执行范围、验证顺序和现有页面兼容策略 |
 
 [增量实现 SPEC](changes.md) · [验证清单](test-cases.md) · [复核附录](evidence.md) · [进度](progress.md)
 
@@ -222,3 +223,7 @@
 | 增量字段 | [V3__pm_backend_shared_foundation.sql · L5](https://github.com/HFwas/hfwas-devops/blob/f337decb4936befaeb981eb7d1ddb361c1bcb4b8/backend/db-migration/src/main/resources/db/migration/V3__pm_backend_shared_foundation.sql#L5) |
 | 路线 | [pm-evolution-roadmap.md · L1](https://github.com/HFwas/hfwas-devops/blob/f337decb4936befaeb981eb7d1ddb361c1bcb4b8/docs/pm/pm-evolution-roadmap.md#L1) |
 | 历史容量报告 | [pm-capacity-assessment.md · L1](https://github.com/HFwas/hfwas-devops/blob/f337decb4936befaeb981eb7d1ddb361c1bcb4b8/docs/pm/pm-capacity-assessment.md#L1) |
+
+## 本轮实施边界
+
+以本报告为基线，按 A 导出、B 字段写入、C 流转批量、D 查询、E 配置关系、F 审计通知顺序执行。保持单个 pm-core，复用现有界面，仅适配现有请求、数据加载与必填项。保留现有页面布局与冻结交互基线。配置历史快照、持久消息重试与筛选投影属于按需迁移，本轮优先建立兼容性保护、同事务审计与提交后发送。无生产保留期决策前不清理历史。

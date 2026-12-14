@@ -11,7 +11,7 @@ public class WorkItemExportRequest {
     private Long projectId;
     private String typeCode;
     /** Export selected item ids (string to preserve snowflake precision). */
-    private List<String> ids = new ArrayList<>();
+    private List<String> ids;
     private QuerySpec querySpec;
     private List<String> fieldKeys = new ArrayList<>();
 }

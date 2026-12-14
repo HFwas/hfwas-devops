@@ -35,7 +35,7 @@ vi.mock('@/modules/pm/api', () => ({
     listComments: vi.fn(),
     countComments: vi.fn(),
     saveComment: vi.fn(),
-    listActivities: vi.fn(),
+    listActivitiesPage: vi.fn(),
     batchUpdate: vi.fn(),
     batchTransition: vi.fn(),
   },
@@ -147,7 +147,7 @@ function setupDefaults() {
   vi.mocked(pmWorkItemApi.getById).mockResolvedValue(item as never)
   vi.mocked(pmWorkItemApi.listComments).mockResolvedValue([])
   vi.mocked(pmWorkItemApi.countComments).mockResolvedValue(0)
-  vi.mocked(pmWorkItemApi.listActivities).mockResolvedValue([])
+  vi.mocked(pmWorkItemApi.listActivitiesPage).mockResolvedValue({ records: [], current: 1, pages: 0, total: 0, size: 50 })
   vi.mocked(pmWorkItemApi.saveComment).mockResolvedValue(1)
   vi.mocked(pmWorkItemApi.transition).mockResolvedValue(undefined)
   vi.mocked(pmStatusApi.allowed).mockResolvedValue({ transitions: [] } as never)
@@ -414,7 +414,7 @@ describe('WorkItemListPage', () => {
     click(buttonByText(view.container, '删除'))
     await waitFor(() => expect(document.body.textContent).toContain('删除 1 个工作项？'))
     click(buttonByText(document.body, '删除 1 个工作项'))
-    await waitFor(() => expect(pmWorkItemApi.delete).toHaveBeenCalledWith(9))
+    await waitFor(() => expect(pmWorkItemApi.delete).toHaveBeenCalledWith(9, item.version))
   })
 
   it('bulkDeleteFailedKeepsSelection', async () => {

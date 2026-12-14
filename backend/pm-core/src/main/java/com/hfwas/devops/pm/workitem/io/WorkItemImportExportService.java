@@ -49,30 +49,52 @@ public class WorkItemImportExportService {
         return fieldRegistry.listColumns(projectId, typeCode);
     }
 
+    @Transactional(readOnly = true, timeout = 60, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public byte[] exportExcel(Long projectId, String typeCode, List<String> ids, QuerySpec querySpec,
                               List<String> fieldKeys) {
         validateScope(projectId, typeCode);
         List<WorkItemIoColumn> allColumns = fieldRegistry.listColumns(projectId, typeCode);
         List<WorkItemIoColumn> columns = resolveExportColumns(allColumns, fieldKeys);
-        List<PmWorkItem> items = loadExportItems(projectId, typeCode, ids, querySpec);
+        List<Long> ordered = exportIds(projectId, typeCode, ids, querySpec);
         Map<String, FieldDefinition> defMap = fieldRegistry.fieldDefinitionMap(projectId, typeCode);
-
-        List<List<Object>> rows = new ArrayList<>();
-        for (PmWorkItem item : items) {
-            List<Object> row = new ArrayList<>();
-            for (WorkItemIoColumn col : columns) {
-                row.add(valueCodec.exportValue(item, col, defMap.get(col.getFieldKey())));
+        return writeWorkbook(columns, (writer, sheet) -> {
+            long bytes = 0;
+            writer.write(List.of(), sheet);
+            for (int start = 0; start < ordered.size(); start += 200) {
+                List<Long> batch = ordered.subList(start, Math.min(start + 200, ordered.size()));
+                var items = workItemMapper.selectList(Wrappers.<PmWorkItem>lambdaQuery()
+                        .eq(PmWorkItem::getProjectId, projectId)
+                        .eq(PmWorkItem::getTypeCode, typeCode)
+                        .in(PmWorkItem::getId, batch));
+                if (items.size() != batch.size()) {
+                    throw new IllegalArgumentException("选择的工作项不存在或不在当前范围内");
+                }
+                keyEnricher.enrich(items);
+                var index = items.stream().collect(Collectors.toMap(PmWorkItem::getId, item -> item));
+                List<List<Object>> rows = new ArrayList<>();
+                for (Long id : batch) {
+                    List<Object> row = new ArrayList<>();
+                    for (var column : columns) {
+                        Object value = valueCodec.exportValue(index.get(id), column, defMap.get(column.getFieldKey()));
+                        String text = Objects.toString(value, "");
+                        bytes += text.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+                        if (text.length() > 32767 || bytes > 32L * 1024 * 1024) {
+                            throw new IllegalArgumentException("导出内容过大，请缩小范围或减少字段");
+                        }
+                        row.add(value);
+                    }
+                    rows.add(row);
+                }
+                writer.write(rows, sheet);
             }
-            rows.add(row);
-        }
-        return writeWorkbook(columns, rows);
+        });
     }
 
     public byte[] exportImportTemplate(Long projectId, String typeCode, List<String> fieldKeys) {
         validateScope(projectId, typeCode);
         List<WorkItemIoColumn> columns = resolveImportColumns(fieldRegistry.listColumns(projectId, typeCode), fieldKeys);
         List<List<Object>> sampleRow = List.of(columns.stream().map(c -> (Object) "").toList());
-        return writeWorkbook(columns, sampleRow);
+        return writeWorkbook(columns, (writer, sheet) -> writer.write(sampleRow, sheet));
     }
 
     public String importTemplateFilename(Long projectId, String typeCode) {
@@ -81,7 +103,11 @@ public class WorkItemImportExportService {
         return code + "-" + typeCode + "-import-template.xlsx";
     }
 
-    private byte[] writeWorkbook(List<WorkItemIoColumn> columns, List<List<Object>> dataRows) {
+    private byte[] writeWorkbook(List<WorkItemIoColumn> columns, java.util.function.BiConsumer<
+            com.alibaba.excel.ExcelWriter, com.alibaba.excel.write.metadata.WriteSheet> writeData) {
+        if (columns.isEmpty()) {
+            throw new IllegalArgumentException("没有可用字段");
+        }
         List<List<String>> head = columns.stream().map(c -> List.of(c.getFieldName())).toList();
 
         List<List<String>> metaHead = List.of(
@@ -92,10 +118,10 @@ public class WorkItemImportExportService {
             metaRows.add(List.of(String.valueOf(i), col.getFieldKey(), col.getFieldName()));
         }
 
-        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            var writer = EasyExcel.write(out).build();
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream();
+             var writer = EasyExcel.write(out).build()) {
             var dataSheet = EasyExcel.writerSheet(0, DATA_SHEET).head(head).build();
-            writer.write(dataRows, dataSheet);
+            writeData.accept(writer, dataSheet);
             var metaSheet = EasyExcel.writerSheet(1, META_SHEET).head(metaHead).build();
             writer.write(metaRows, metaSheet);
             writer.finish();
@@ -114,9 +140,17 @@ public class WorkItemImportExportService {
         ColumnMapping mapping = buildColumnMapping(projectId, typeCode, parsed);
         preview.getWarnings().addAll(mapping.warnings);
 
+        String fingerprint = fingerprint(fileBytes);
         int valid = 0;
         for (int i = 0; i < parsed.dataRows.size(); i++) {
             Map<String, String> rowMap = toRowMap(parsed.dataRows.get(i), mapping);
+            String itemKey = rowMap.get(WorkItemIoFieldRegistry.ITEM_KEY);
+            if (StringUtils.isNotBlank(itemKey)) {
+                PmWorkItem existing = findByItemKey(projectId, typeCode, itemKey);
+                if (existing != null) {
+                    preview.getRowRevisions().put(i + 2, revision(existing, i + 2, fingerprint));
+                }
+            }
             if (StringUtils.isNotBlank(rowMap.get("title")) || StringUtils.isNotBlank(rowMap.get("itemKey"))) {
                 valid++;
             }
@@ -125,21 +159,32 @@ public class WorkItemImportExportService {
             }
         }
         preview.setValidRows(valid);
-        if (parsed.dataRows.size() > MAX_IMPORT_ROWS) {
-            preview.getWarnings().add("超过最大导入行数 " + MAX_IMPORT_ROWS + "，仅处理前 " + MAX_IMPORT_ROWS + " 行");
-        }
         return preview;
     }
 
-    @Transactional
+    private static String fingerprint(byte[] bytes) {
+        try {
+            return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static String revision(PmWorkItem item, int row, String fingerprint) {
+        return fingerprint((item.getId() + "/" + item.getVersion() + "/" + row + "/" + fingerprint)
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    // 每行经 WorkItemService 代理独立提交，避免单行失败导致整表 rollback-only。
     public WorkItemImportResult importExcel(Long projectId, String typeCode, byte[] fileBytes,
-                                            WorkItemImportMode mode, List<String> fieldKeys) {
+                                            WorkItemImportMode mode, List<String> fieldKeys, Map<Integer, String> revisions) {
         validateScope(projectId, typeCode);
         ParsedSheet parsed = parseSheet(fileBytes);
         if (parsed.dataRows.isEmpty()) {
             throw new IllegalArgumentException("Excel 中没有数据行");
         }
         ColumnMapping mapping = buildColumnMapping(projectId, typeCode, parsed);
+        ColumnMapping buildKeyMapping = mapping;
         if (fieldKeys != null && !fieldKeys.isEmpty()) {
             mapping = mapping.filterFields(new LinkedHashSet<>(fieldKeys));
         }
@@ -148,16 +193,20 @@ public class WorkItemImportExportService {
 
         WorkItemImportResult result = new WorkItemImportResult();
         result.getWarnings().addAll(mapping.warnings);
-        int limit = Math.min(parsed.dataRows.size(), MAX_IMPORT_ROWS);
+        String fingerprint = fingerprint(fileBytes);
+        int limit = parsed.dataRows.size();
 
         for (int i = 0; i < limit; i++) {
             Map<String, String> raw = toRowMap(parsed.dataRows.get(i), mapping);
+            String key = toRowMap(parsed.dataRows.get(i), buildKeyMapping).get(WorkItemIoFieldRegistry.ITEM_KEY);
+            if (StringUtils.isNotBlank(key)) raw.put(WorkItemIoFieldRegistry.ITEM_KEY, key);
             if (raw.values().stream().allMatch(StringUtils::isBlank)) {
                 result.setSkipped(result.getSkipped() + 1);
                 continue;
             }
             try {
-                boolean updated = importOneRow(projectId, typeCode, mode, raw, columnMap, defMap);
+                boolean updated = importOneRow(projectId, typeCode, mode, raw, columnMap, defMap,
+                        i + 2, fingerprint, revisions);
                 if (updated) {
                     result.setUpdated(result.getUpdated() + 1);
                 } else {
@@ -179,11 +228,16 @@ public class WorkItemImportExportService {
 
     private boolean importOneRow(Long projectId, String typeCode, WorkItemImportMode mode,
                                  Map<String, String> raw, Map<String, WorkItemIoColumn> columnMap,
-                                 Map<String, FieldDefinition> defMap) {
+                                 Map<String, FieldDefinition> defMap, int row, String fingerprint,
+                                 Map<Integer, String> revisions) {
         String itemKey = raw.get(WorkItemIoFieldRegistry.ITEM_KEY);
         PmWorkItem item = null;
         if (mode == WorkItemImportMode.UPSERT && StringUtils.isNotBlank(itemKey)) {
             item = findByItemKey(projectId, typeCode, itemKey.trim());
+            if (item == null || revisions == null || !revision(item, row, fingerprint).equals(revisions.get(row))) {
+                throw new IllegalArgumentException("事项不存在、文件或版本已变化，请重新预览");
+            }
+            item.setCustomFields(null);
         }
         boolean isUpdate = item != null;
         if (item == null) {
@@ -223,6 +277,7 @@ public class WorkItemImportExportService {
                 .last("LIMIT 1"));
         if (item != null) {
             keyEnricher.enrich(item);
+            if (!itemKey.equalsIgnoreCase(item.getItemKey())) return null;
         }
         return item;
     }
@@ -242,32 +297,23 @@ public class WorkItemImportExportService {
         }
     }
 
-    private List<PmWorkItem> loadExportItems(Long projectId, String typeCode, List<String> ids, QuerySpec querySpec) {
-        List<PmWorkItem> items;
-        if (ids != null && !ids.isEmpty()) {
-            List<Long> longIds = ids.stream()
-                    .filter(StringUtils::isNotBlank)
-                    .map(String::trim)
-                    .map(Long::parseLong)
-                    .toList();
-            items = workItemMapper.selectList(Wrappers.<PmWorkItem>lambdaQuery()
-                    .eq(PmWorkItem::getProjectId, projectId)
-                    .eq(PmWorkItem::getTypeCode, typeCode)
-                    .in(PmWorkItem::getId, longIds)
-                    .orderByDesc(PmWorkItem::getUpdateTime));
+    private List<Long> exportIds(Long projectId, String typeCode, List<String> ids, QuerySpec querySpec) {
+        List<Long> ordered;
+        if (ids != null) {
+            if (ids.isEmpty() || ids.stream().anyMatch(StringUtils::isBlank)) {
+                throw new IllegalArgumentException("请选择有效的工作项");
+            }
+            ordered = ids.stream().map(String::trim).map(Long::valueOf).distinct().toList();
         } else {
             QuerySpec spec = querySpec != null ? querySpec : new QuerySpec();
             spec.setProjectId(projectId);
             spec.setTypeCode(typeCode);
-            spec.setPageNo(1);
-            spec.setPageSize(MAX_EXPORT_ROWS);
-            items = queryEngine.execute(spec, currentUserAccessor.currentTenantId()).getRecords();
+            ordered = queryEngine.exportIds(spec, currentUserAccessor.currentTenantId(), MAX_EXPORT_ROWS + 1);
         }
-        keyEnricher.enrich(items);
-        if (items.size() >= MAX_EXPORT_ROWS) {
+        if (ordered.size() > MAX_EXPORT_ROWS) {
             throw new IllegalArgumentException("导出数据超过 " + MAX_EXPORT_ROWS + " 条，请缩小筛选范围");
         }
-        return items;
+        return ordered;
     }
 
     private List<WorkItemIoColumn> resolveExportColumns(List<WorkItemIoColumn> all, List<String> fieldKeys) {
@@ -279,9 +325,10 @@ public class WorkItemImportExportService {
         List<WorkItemIoColumn> selected = new ArrayList<>();
         for (String key : fieldKeys) {
             WorkItemIoColumn col = map.get(key);
-            if (col != null && col.isExportable()) {
-                selected.add(col);
+            if (col == null || !col.isExportable()) {
+                throw new IllegalArgumentException("不可用的字段 " + key);
             }
+            selected.add(col);
         }
         if (selected.isEmpty()) {
             throw new IllegalArgumentException("请至少选择一个导出字段");
@@ -299,9 +346,10 @@ public class WorkItemImportExportService {
         List<WorkItemIoColumn> selected = new ArrayList<>();
         for (String key : fieldKeys) {
             WorkItemIoColumn col = map.get(key);
-            if (col != null && col.isImportable()) {
-                selected.add(col);
+            if (col == null || !col.isImportable()) {
+                throw new IllegalArgumentException("不可用的字段 " + key);
             }
+            selected.add(col);
         }
         if (selected.isEmpty()) {
             throw new IllegalArgumentException("请至少选择一个导入字段");
@@ -319,21 +367,23 @@ public class WorkItemImportExportService {
 
         if (!parsed.metaFieldKeys.isEmpty()) {
             for (String key : parsed.metaFieldKeys) {
-                if (columnsByKey.containsKey(key)) {
+                if (columnsByKey.containsKey(key) && columnsByKey.get(key).isImportable()) {
                     fieldKeys.add(key);
                 } else {
-                    warnings.add("忽略未知字段编码: " + key);
+                    fieldKeys.add(null);
+                    warnings.add("忽略未知或禁用字段编码: " + key);
                 }
             }
         } else {
             for (String header : parsed.headers) {
                 if (StringUtils.isBlank(header)) {
+                    fieldKeys.add(null);
                     continue;
                 }
                 WorkItemIoColumn byName = columnsByName.get(header.trim());
                 WorkItemIoColumn byKey = columnsByKey.get(header.trim());
                 WorkItemIoColumn col = byName != null ? byName : byKey;
-                if (col != null) {
+                if (col != null && col.isImportable()) {
                     fieldKeys.add(col.getFieldKey());
                 } else {
                     warnings.add("无法识别列: " + header);
@@ -371,19 +421,22 @@ public class WorkItemImportExportService {
         EasyExcel.read(new java.io.ByteArrayInputStream(bytes), new AnalysisEventListener<Map<Integer, String>>() {
             @Override
             public void invokeHeadMap(Map<Integer, String> headMap, AnalysisContext context) {
-                parsed.headers = headMap.entrySet().stream()
-                        .sorted(Map.Entry.comparingByKey())
-                        .map(e -> e.getValue() != null ? e.getValue().trim() : "")
+                parsed.headers = java.util.stream.IntStream.rangeClosed(0, headMap.keySet().stream()
+                                .mapToInt(Integer::intValue).max().orElse(-1))
+                        .mapToObj(index -> StringUtils.trimToEmpty(headMap.get(index)))
                         .toList();
             }
 
             @Override
             public void invoke(Map<Integer, String> data, AnalysisContext context) {
-                List<String> row = data.entrySet().stream()
-                        .sorted(Map.Entry.comparingByKey())
-                        .map(e -> e.getValue() != null ? e.getValue().trim() : "")
+                List<String> row = java.util.stream.IntStream.rangeClosed(0, data.keySet().stream()
+                                .mapToInt(Integer::intValue).max().orElse(-1))
+                        .mapToObj(index -> StringUtils.trimToEmpty(data.get(index)))
                         .toList();
                 if (row.stream().anyMatch(StringUtils::isNotBlank)) {
+                    if (parsed.dataRows.size() >= MAX_IMPORT_ROWS) {
+                        throw new IllegalArgumentException("最多导入 " + MAX_IMPORT_ROWS + " 行");
+                    }
                     parsed.dataRows.add(row);
                 }
             }
@@ -430,7 +483,7 @@ public class WorkItemImportExportService {
     private record ColumnMapping(List<String> fieldKeys, List<String> warnings) {
         ColumnMapping filterFields(Set<String> allowed) {
             List<String> filtered = fieldKeys.stream()
-                    .filter(k -> k != null && allowed.contains(k))
+                    .map(k -> k != null && allowed.contains(k) ? k : null)
                     .toList();
             return new ColumnMapping(filtered, warnings);
         }

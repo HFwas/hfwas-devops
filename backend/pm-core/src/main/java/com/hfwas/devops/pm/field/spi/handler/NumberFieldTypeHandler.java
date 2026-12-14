@@ -12,7 +12,7 @@ public class NumberFieldTypeHandler extends AbstractFieldTypeHandler {
     }
 
     @Override
-    protected String comparisonCastType() {
+    public String comparisonCastType() {
         return "DECIMAL(30,10)";
     }
 

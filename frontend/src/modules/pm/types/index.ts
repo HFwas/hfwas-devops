@@ -421,6 +421,7 @@ export type WorkItemImportMode = 'CREATE' | 'UPSERT'
 export type WorkItemExportScope = 'selected' | 'query' | 'all'
 
 export interface WorkItemImportPreview {
+  rowRevisions?: Record<string, string>
   totalRows: number
   validRows: number
   detectedHeaders: string[]

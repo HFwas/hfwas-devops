@@ -1,7 +1,7 @@
 # PM 模块接口文档
 
-> 版本：1.6
-> 更新日期：2026-10-22
+> 版本：1.7
+> 更新日期：2026-12-14
 > 适用范围：hfwas-devops 项目管理（PM）REST API
 
 ### 变更记录
@@ -12,6 +12,7 @@
 | 1.4 | 2026-10-18 | P0 隔离：全部按 id/projectId 入口校验项目归属；update 禁止改 project_id；board 前置校验；补 403/404 示例与 Postman |
 | 1.5 | 2026-10-21 | 新增单字段 PATCH、批量更新、批量流转、活动分页、批量动作配置、类型模板；类型列表补 builtIn/description/templateCode/workItemCount/fieldCount；补 21033–21039 错误码 |
 | 1.6 | 2026-10-22 | QuerySpec 新增 `NOT_LIKE`（文本不包含）；补事项 `endTime`/`version` 字段与 NOT_LIKE 正常/失败示例 |
+| 1.7 | 2026-12-14 | 工作项写版本、导入预览、游标列表、看板聚合、配置影响和活动追踪 |
 
 ---
 
@@ -362,7 +363,7 @@ NOT_LIKE 正常响应与普通分页一致（`data` 为 `IPage<PmWorkItem>`）�
 
 **POST** `/pm/work-items/save`
 
-**请求体：** `PmWorkItem`（`id` 为空则创建并自动分配 `itemNo`）
+创建传 projectId、typeCode、title 和所需字段，初态来自工作流。修改传 id、version 与变化字段，使用驼峰键，如 assigneeId、endTime。customFields 按键合并。省略保留，显式 null 清空可空值。请勿回传审计列、编号等只读字段。流转、PATCH、删除和更新都需要 version，冲突后刷新。批量预览可省略 versions，实际提交按项检查。
 
 **响应 data：** `string` — 事项 ID
 
@@ -378,7 +379,7 @@ NOT_LIKE 正常响应与普通分页一致（`data` 为 `IPage<PmWorkItem>`）�
 
 ### 4.4 删除事项
 
-**POST** `/pm/work-items/delete?id={id}`
+**POST** `/pm/work-items/delete?id={id}&version={version}`
 
 **响应 data：** `null`
 
@@ -394,6 +395,7 @@ NOT_LIKE 正常响应与普通分页一致（`data` 为 `IPage<PmWorkItem>`）�
 
 ```json
 {
+  "version": 7,
   "transitionId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
   "fields": {
     "priority": "high"
@@ -594,7 +596,7 @@ NOT_LIKE 正常响应与普通分页一致（`data` 为 `IPage<PmWorkItem>`）�
 |------|------|------|------|
 | ids | string[] | 是 | 事项 ID，不能跨项目 |
 | patch | object | 是 | 字段 key → 新值；不允许包含 `status` |
-| versions | object | 否 | `{ "<id>": version }`，用于乐观锁 |
+| versions | object | 提交必填 | `{ "<id>": version }`，用于乐观锁 |
 | dryRun | boolean | 否 | 仅校验，不写库、不记活动、不发通知 |
 
 - 逐条独立事务：单条失败不回滚已成功项。
@@ -653,7 +655,7 @@ NOT_LIKE 正常响应与普通分页一致（`data` 为 `IPage<PmWorkItem>`）�
 | toStatus | string | 否* | 目标状态；与 `transitionId` 至少提供一个 |
 | transitionId | string | 否* | 指定流转；对当前状态不合法时该条 `SKIPPED` |
 | fields | object | 否 | 流转同时更新的字段 |
-| versions | object | 否 | `{ "<id>": version }` |
+| versions | object | 提交必填 | `{ "<id>": version }` |
 | dryRun | boolean | 否 | 仅校验，不执行后置函数 |
 
 \* `toStatus` 与 `transitionId` 至少提供一个；仅给 `toStatus` 且存在多个可达流转时该条 `SKIPPED`，需改用 `transitionId`。
@@ -829,7 +831,7 @@ Base path: `/pm/work-items/io`
 |------|------|------|
 | projectId | string/long | 项目 ID |
 | typeCode | string | 事项类型 |
-| ids | string[] | 选中导出的 ID；**为空则按 querySpec 全量导出** |
+| ids | string[] | 选中 ID 按序导出，空数组拒绝。省略 ids 按 querySpec 导出，上限 10,000 行 |
 | querySpec | object | 与列表查询相同的 `QuerySpec` |
 | fieldKeys | string[] | 导出列 |
 
@@ -871,6 +873,7 @@ Base path: `/pm/work-items/io`
 |------|------|------|------|
 | projectId | long | 是 | 项目 ID |
 | typeCode | string | 是 | 事项类型 |
+| rowRevisions | string | 更新已有行时必填 | 传入预览返回的同名映射的 JSON 字符串。文件、行或版本变化需重新预览，最多 5,000 行 |
 | mode | string | 否 | `CREATE`（默认）或 `UPSERT`（按 itemKey 匹配更新） |
 | fieldKeys | string | 否 | JSON 数组字符串，如 `["title","status"]` |
 | file | file | 是 | Excel 文件 |
@@ -1215,6 +1218,7 @@ Base path: `/pm/status/workflow`
 {
   "projectId": "...",
   "typeCode": "task",
+  "version": 7,
   "transitionId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
   "fromStatus": "done"
 }
@@ -1452,6 +1456,22 @@ Base path: `/pm`
 ---
 
 ### 12.2 看板数据
+
+**POST** `/pm/board/counts` 接收 projectId、typeCode，返回状态编码到数量的映射，含历史状态。配置中未出现的状态追加到看板末尾。
+
+**POST** `/pm/board/column` 与 **POST** `/pm/work-items/scroll` 接受下列结构。列表须省略 status，按创建时间和 ID 倒序。看板要求 status 和 query.typeCode，按更新时间和 ID 倒序。两者不支持自定义排序。
+
+```json
+{"query":{"projectId":"123","typeCode":"task"},"status":"open","limit":50}
+```
+
+返回 records、hasMore 和 nextCursor，不含正文。limit 默认为 50，范围 1–100。下一次原样携带 query 和 status，将 nextCursor 放入 cursor。多实例共享环境变量 PM_CURSOR_SECRET，缺省时重启需重新翻页。游标不提供快照隔离。集合筛选接受 1–100 项。
+
+**GET** `/pm/meta/types/impact` 仅管理员可读，返回继承默认类型方案的项目数量。
+
+活动新增可空 itemVersion、actionCode 和 requestKey。详情使用 activities/page，每页最多 100 条。
+
+兼容接口每个配置状态最多取 50 条，完整数据使用分列接口。
 
 **POST** `/pm/board`
 

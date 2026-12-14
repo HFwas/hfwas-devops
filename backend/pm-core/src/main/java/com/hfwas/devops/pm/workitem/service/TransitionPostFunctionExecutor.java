@@ -9,7 +9,6 @@ import com.hfwas.devops.user.context.CurrentUserAccessor;
 import com.hfwas.devops.user.message.MessageCategories;
 import com.hfwas.devops.user.message.model.SiteMessageCommand;
 import com.hfwas.devops.user.message.spi.ExternalNotifyPublisher;
-import com.hfwas.devops.user.message.spi.SiteMessagePublisher;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -21,39 +20,42 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class TransitionPostFunctionExecutor {
 
-    private final StatusDefinitionService statusDefinitionService;
     private final WorkItemFieldApplicator fieldApplicator;
-    private final SiteMessagePublisher siteMessagePublisher;
+    private final WorkItemNotifications notifications;
+    private final com.hfwas.devops.pm.project.service.ProjectAccessGuard guard;
     private final ExternalNotifyPublisher externalNotifyPublisher;
     private final CurrentUserAccessor currentUserAccessor;
 
-    public void execute(PmWorkItem item, String fromStatus, String transitionId, List<FieldDefinition> definitions) {
-        if (item == null || StringUtils.isBlank(transitionId)) {
-            return;
-        }
-        TransitionVO transition = statusDefinitionService.findTransition(
-                item.getProjectId(), item.getTypeCode(), fromStatus, transitionId);
-        String toStatus = transition.getToStatus();
-        List<TransitionPostFunctionVO> functions = statusDefinitionService.resolvePostFunctions(
-                item.getProjectId(), item.getTypeCode(), fromStatus, transitionId);
-        if (functions.isEmpty()) {
-            return;
-        }
-        Map<String, String> labels = statusDefinitionService.statusLabelMap(
-                item.getProjectId(), item.getTypeCode());
-        for (TransitionPostFunctionVO fn : functions) {
-            if (fn == null || StringUtils.isBlank(fn.getType())) {
+    /** 顺序计算字段变更，在每个通知位置冻结载荷，预览期间不执行外发。 */
+    public List<Runnable> plan(PmWorkItem item, String fromStatus, TransitionVO transition,
+                               List<FieldDefinition> definitions, Map<String, String> labels) {
+        List<Runnable> messages = new java.util.ArrayList<>();
+        if (transition.getPostFunctions() == null) return messages;
+        for (var fn : transition.getPostFunctions()) {
+            if (fn == null || StringUtils.isBlank(fn.getType())) continue;
+            String type = fn.getType().trim();
+            if (TransitionPostFunctionType.SET_FIELD.equals(type)) {
+                applySetField(item, fn, definitions);
                 continue;
             }
-            String type = fn.getType().trim();
+            SiteMessageCommand command = buildMessageCommand(item, fn, fromStatus, transition.getToStatus(), labels);
             switch (type) {
-                case TransitionPostFunctionType.SET_FIELD -> applySetField(item, fn, definitions);
-                case TransitionPostFunctionType.NOTIFY_ASSIGNEE -> notifyAssignee(item, fn, fromStatus, toStatus, labels);
-                case TransitionPostFunctionType.NOTIFY_USER -> notifyUser(item, fn, fromStatus, toStatus, labels);
-                case TransitionPostFunctionType.WEBHOOK -> dispatchWebhook(item, fn, fromStatus, toStatus, labels);
-                default -> throw new IllegalArgumentException("不支持的后置函数类型: " + type);
+                case TransitionPostFunctionType.NOTIFY_ASSIGNEE -> {
+                    Long recipient = item.getAssigneeId();
+                    if (recipient != null && !recipient.equals(currentUserAccessor.currentUserId())) {
+                        messages.add(() -> notifications.deliver(recipient, command));
+                    }
+                }
+                case TransitionPostFunctionType.NOTIFY_USER -> {
+                    Long recipient = fn.getUserId();
+                    if (recipient == null) throw new IllegalArgumentException("通知缺少 userId");
+                    messages.add(() -> notifications.deliver(recipient, command));
+                }
+                case TransitionPostFunctionType.WEBHOOK -> messages.add(() -> externalNotifyPublisher.dispatch(command));
+                default -> throw new IllegalArgumentException("不支持的后置函数类型 " + type);
             }
         }
+        return messages;
     }
 
     private void applySetField(PmWorkItem item, TransitionPostFunctionVO fn, List<FieldDefinition> definitions) {
@@ -61,34 +63,6 @@ public class TransitionPostFunctionExecutor {
             throw new IllegalArgumentException("SET_FIELD 后置函数缺少 fieldKey");
         }
         fieldApplicator.apply(item, fn.getFieldKey(), fn.getValue(), definitions);
-    }
-
-    private void notifyAssignee(PmWorkItem item, TransitionPostFunctionVO fn,
-                                String fromStatus, String toStatus, Map<String, String> labels) {
-        if (item.getAssigneeId() == null) {
-            return;
-        }
-        Long currentUserId = currentUserAccessor.currentUserId();
-        if (item.getAssigneeId().equals(currentUserId)) {
-            return;
-        }
-        SiteMessageCommand command = buildMessageCommand(item, fn, fromStatus, toStatus, labels);
-        siteMessagePublisher.publishToUser(item.getAssigneeId(), command);
-    }
-
-    private void notifyUser(PmWorkItem item, TransitionPostFunctionVO fn,
-                            String fromStatus, String toStatus, Map<String, String> labels) {
-        if (fn.getUserId() == null) {
-            throw new IllegalArgumentException("NOTIFY_USER 后置函数缺少 userId");
-        }
-        SiteMessageCommand command = buildMessageCommand(item, fn, fromStatus, toStatus, labels);
-        siteMessagePublisher.publishToUser(fn.getUserId(), command);
-    }
-
-    private void dispatchWebhook(PmWorkItem item, TransitionPostFunctionVO fn,
-                                 String fromStatus, String toStatus, Map<String, String> labels) {
-        SiteMessageCommand command = buildMessageCommand(item, fn, fromStatus, toStatus, labels);
-        externalNotifyPublisher.dispatch(command);
     }
 
     private SiteMessageCommand buildMessageCommand(PmWorkItem item, TransitionPostFunctionVO fn,
@@ -104,7 +78,7 @@ public class TransitionPostFunctionExecutor {
                         item, fromLabel, toLabel))
                 .content(renderTemplate(StringUtils.defaultIfBlank(fn.getContent(), defaultContent),
                         item, fromLabel, toLabel))
-                .tenantId(currentUserAccessor.currentTenantId())
+                .tenantId(guard.resolve(item.getProjectId()).getTenantId())
                 .bizType("work_item")
                 .bizId(String.valueOf(item.getId()))
                 .linkUrl("/pm/projects/" + item.getProjectId() + "/items/" + item.getId()

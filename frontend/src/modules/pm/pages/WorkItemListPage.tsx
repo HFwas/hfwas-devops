@@ -402,16 +402,26 @@ export function WorkItemListPage() {
     onError: (error: Error) => toast.error(error.message || '保存视图失败'),
   })
 
+  const newType = typeCode || createType || enabledTypes[0]?.code || 'task'
+  const [createFields, setCreateFields] = useState<Record<string, string>>({})
+  const required = fields.filter(f => !f.systemFlag && f.requiredFlag === 1 &&
+    (typeCode || f.applicableTypes?.includes(newType)))
   const createItem = useMutation({
     mutationFn: () => pmWorkItemApi.save({
       projectId: projectId!,
-      typeCode: createType || typeCode || enabledTypes[0]?.code || 'task',
+      typeCode: newType,
+      ...(required.length ? { customFields: Object.fromEntries(required.map(f => {
+        const raw = createFields[f.fieldKey]?.trim()
+        return [f.fieldKey, f.fieldType === 'MULTI_SELECT' ? raw.split(',').map(v => v.trim())
+          : f.fieldType === 'BOOLEAN' ? raw === 'true' : raw]
+      })) } : {}),
       title: createTitle.trim(),
     }),
     onSuccess: async () => {
       toast.success('事项已创建')
       setCreateOpen(false)
       setCreateTitle('')
+      setCreateFields({})
       await invalidateList()
     },
     onError: (error: Error) => toast.error(error.message || '创建失败'),
@@ -820,7 +830,7 @@ export function WorkItemListPage() {
         destructive
         onConfirm={() => {
           if (!deleteTarget?.id) return
-          void pmWorkItemApi.delete(deleteTarget.id).then(() => {
+          void pmWorkItemApi.delete(deleteTarget.id, deleteTarget.version).then(() => {
             toast.success('事项已删除')
             setDeleteTarget(null)
             void invalidateList()
@@ -828,7 +838,7 @@ export function WorkItemListPage() {
         }}
       />
 
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+      <Dialog open={createOpen} onOpenChange={open => { setCreateOpen(open); if (!open) setCreateFields({}) }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>新建工作项</DialogTitle>
@@ -837,7 +847,7 @@ export function WorkItemListPage() {
             {!typeCode ? (
               <div className="flex flex-col gap-1.5">
                 <Label>类型</Label>
-                <Select value={createType} onValueChange={setCreateType}>
+                <Select value={newType} onValueChange={v => { setCreateType(v); setCreateFields({}) }}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {enabledTypes.map((type) => (
@@ -856,12 +866,35 @@ export function WorkItemListPage() {
                 placeholder="简要说明"
               />
             </div>
+            {required.map(f => {
+              const setValue = (value: string) => setCreateFields(prev => ({ ...prev, [f.fieldKey]: value }))
+              const options = f.fieldType === 'BOOLEAN'
+                ? [{ value: 'true', label: '是' }, { value: 'false', label: '否' }]
+                : fieldOptionsQuery.data?.[f.fieldKey] ?? []
+              return (
+                <div key={f.fieldKey} className="flex flex-col gap-1.5">
+                  <Label htmlFor={`pm-create-${f.fieldKey}`}>{f.fieldName}（必填）</Label>
+                  {['SELECT', 'BOOLEAN'].includes(f.fieldType) ? (
+                    <Select value={createFields[f.fieldKey] ?? ''} onValueChange={setValue}>
+                      <SelectTrigger id={`pm-create-${f.fieldKey}`}><SelectValue placeholder="请选择" /></SelectTrigger>
+                      <SelectContent>{options.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
+                    </Select>
+                  ) : (
+                    <Input id={`pm-create-${f.fieldKey}`} value={createFields[f.fieldKey] ?? ''}
+                      type={f.fieldType === 'NUMBER' ? 'number' : f.fieldType === 'DATE' ? 'date'
+                        : f.fieldType === 'DATETIME' ? 'datetime-local' : 'text'}
+                      placeholder={f.fieldType === 'MULTI_SELECT' ? '用英文逗号分隔选项值' : f.fieldName}
+                      onChange={event => setValue(event.target.value)} />
+                  )}
+                </div>
+              )
+            })}
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>取消</Button>
             <Button
               type="button"
-              disabled={createItem.isPending || !createTitle.trim()}
+              disabled={createItem.isPending || !createTitle.trim() || required.some(f => !createFields[f.fieldKey]?.trim())}
               onClick={() => createItem.mutate()}
             >
               创建

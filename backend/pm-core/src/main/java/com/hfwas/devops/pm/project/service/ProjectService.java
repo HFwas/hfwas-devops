@@ -69,6 +69,7 @@ public class ProjectService {
                 .orderByDesc(PmProject::getCreateTime));
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public Long save(PmProject project) {
         Long tenantId = requireTenantId();
         if (StringUtils.isBlank(project.getCode()) || StringUtils.isBlank(project.getName())) {
@@ -87,6 +88,7 @@ public class ProjectService {
         if (project.getId() == null) {
             project.setTenantId(tenantId);
             projectMapper.insert(project);
+            projectMapper.initializeSequence(project.getId());
             projectIssueTypeService.seedDefaultScheme(project.getId());
         } else {
             assertProjectTenant(project.getId(), tenantId);

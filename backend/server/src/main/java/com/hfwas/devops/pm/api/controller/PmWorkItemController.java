@@ -2,6 +2,7 @@ package com.hfwas.devops.pm.api.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.hfwas.devops.common.core.base.BaseResult;
+import com.hfwas.devops.pm.api.dto.WorkItemSaveDto;
 import com.hfwas.devops.pm.api.dto.WorkItemFieldUpdateDto;
 import com.hfwas.devops.pm.api.dto.WorkItemLinkDto;
 import com.hfwas.devops.pm.api.dto.WorkItemTransitionDto;
@@ -12,6 +13,8 @@ import com.hfwas.devops.pm.workitem.model.WorkItemFieldUpdateVO;
 import com.hfwas.devops.pm.workitem.service.WorkItemFieldUpdateService;
 import com.hfwas.devops.pm.workitem.service.WorkItemService;
 import com.hfwas.devops.user.operlog.annotation.OperLog;
+import com.hfwas.devops.pm.query.model.CursorPage;
+import com.hfwas.devops.pm.query.model.ScrollRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,6 +28,11 @@ public class PmWorkItemController {
     private final WorkItemService workItemService;
     private final WorkItemFieldUpdateService fieldUpdateService;
 
+    @PostMapping("/scroll")
+    public BaseResult<CursorPage<PmWorkItem>> scroll(@RequestBody ScrollRequest request) {
+        return BaseResult.ok(workItemService.scroll(request, false));
+    }
+
     @PostMapping("/page")
     public BaseResult<IPage<PmWorkItem>> page(@RequestBody QuerySpec spec) {
         return BaseResult.ok(workItemService.page(spec));
@@ -32,8 +40,8 @@ public class PmWorkItemController {
 
     @OperLog(module = "pm", action = "save", bizType = "work_item", summary = "保存工作项", bizId = "#result.data")
     @PostMapping("/save")
-    public BaseResult<Long> save(@RequestBody PmWorkItem item) {
-        return BaseResult.ok(workItemService.save(item));
+    public BaseResult<Long> save(@RequestBody WorkItemSaveDto item) {
+        return BaseResult.ok(workItemService.save(item.input(), item.getChanges()));
     }
 
     @GetMapping("/{id}")
@@ -43,8 +51,8 @@ public class PmWorkItemController {
 
     @OperLog(module = "pm", action = "delete", bizType = "work_item", summary = "删除工作项", bizId = "#id")
     @PostMapping("/delete")
-    public BaseResult<Void> delete(@RequestParam("id") Long id) {
-        workItemService.delete(id);
+    public BaseResult<Void> delete(@RequestParam("id") Long id, @RequestParam("version") Long version) {
+        workItemService.delete(id, version);
         return BaseResult.ok();
     }
 
@@ -59,7 +67,7 @@ public class PmWorkItemController {
     @OperLog(module = "pm", action = "transition", bizType = "work_item", summary = "工作项状态流转", bizId = "#id")
     @PostMapping("/{id}/transition")
     public BaseResult<Void> transition(@PathVariable Long id, @RequestBody WorkItemTransitionDto dto) {
-        workItemService.transition(id, dto.getTransitionId(), dto.getFields());
+        workItemService.transitionWithVersion(id, dto.getTransitionId(), dto.getFields(), dto.getVersion());
         return BaseResult.ok();
     }
 

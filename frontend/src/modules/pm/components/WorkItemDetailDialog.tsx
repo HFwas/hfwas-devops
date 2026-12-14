@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Copy, Pencil, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/console/ConfirmDialog'
@@ -136,11 +136,16 @@ export function WorkItemDetailDialog({
     queryFn: () => pmWorkItemApi.listComments(itemId!),
     enabled: enabled && tab === 'comments',
   })
-  const activitiesQuery = useQuery({
+  const activitiesQuery = useInfiniteQuery({
     queryKey: ['pm-work-item-activities', itemId],
-    queryFn: () => pmWorkItemApi.listActivities(itemId!),
-    enabled,
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => pmWorkItemApi.listActivitiesPage(itemId!, pageParam, 50),
+    getNextPageParam: page => Number(page.current) < Number(page.pages) ? Number(page.current) + 1 : undefined,
+    enabled: enabled && tab === 'activity',
   })
+  const activityCount = Number(activitiesQuery.data?.pages[0]?.total ?? 0)
+  const activities = [...new Map(activitiesQuery.data?.pages.flatMap(page =>
+    page.records.map(entry => [entry.id, entry] as const))).values()]
 
   useEffect(() => {
     setEditing(false)
@@ -212,7 +217,7 @@ export function WorkItemDetailDialog({
     onError: (error: Error) => toast.error(error.message || '评论失败'),
   })
   const remove = useMutation({
-    mutationFn: () => pmWorkItemApi.delete(itemId!),
+    mutationFn: () => pmWorkItemApi.delete(itemId!, item?.version),
     onSuccess: async () => {
       toast.success('事项已删除')
       onOpenChange(false)
@@ -620,7 +625,7 @@ export function WorkItemDetailDialog({
           const count = option.value === 'comments'
             ? commentsCountQuery.data
             : option.value === 'activity'
-              ? activitiesQuery.data?.length
+              ? activityCount
               : undefined
           return (
             <button
@@ -662,8 +667,8 @@ export function WorkItemDetailDialog({
                 编辑描述
               </Button>
             ) : null}
-            {tab === 'activity' && (activitiesQuery.data?.length ?? 0) > 0 ? (
-              <span>共 {activitiesQuery.data?.length} 条 · 最新在前</span>
+            {tab === 'activity' && activityCount > 0 ? (
+              <span>共 {activityCount} 条 · 最新在前</span>
             ) : null}
           </header>
           <div className="p-3">
@@ -824,7 +829,7 @@ export function WorkItemDetailDialog({
       {activitiesQuery.isLoading && <p className="text-sm text-muted-foreground">加载操作记录…</p>}
       {activitiesQuery.isError && <p className="text-sm text-destructive">操作记录加载失败</p>}
       <ul className="flex flex-col gap-2">
-        {(activitiesQuery.data ?? []).map((entry) => (
+        {activities.map((entry) => (
           <li key={asId(entry.id)} className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
             <span>
               <span className="font-medium">{entry.actorName || '系统'}</span>
@@ -840,10 +845,12 @@ export function WorkItemDetailDialog({
             <span className="text-xs text-muted-foreground">{formatDateTime(entry.createTime)}</span>
           </li>
         ))}
-        {activitiesQuery.isSuccess && (activitiesQuery.data ?? []).length === 0 && (
+        {activitiesQuery.isSuccess && activities.length === 0 && (
           <li className="text-sm text-muted-foreground">还没有操作记录</li>
         )}
       </ul>
+      {activitiesQuery.hasNextPage && <Button variant="ghost" disabled={activitiesQuery.isFetching}
+        onClick={() => void activitiesQuery.fetchNextPage()}>加载更多记录</Button>}
     </div>
   )
 

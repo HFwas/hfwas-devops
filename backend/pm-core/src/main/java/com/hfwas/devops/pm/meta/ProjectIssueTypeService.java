@@ -104,6 +104,7 @@ public class ProjectIssueTypeService {
         if (unique.isEmpty()) {
             throw new IllegalArgumentException("至少启用一个事项类型");
         }
+        workItemMapper.lockProject(projectId);
         projectIssueTypeMapper.delete(Wrappers.<PmProjectIssueType>lambdaQuery()
                 .eq(PmProjectIssueType::getProjectId, projectId));
         int order = 1;

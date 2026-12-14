@@ -2,7 +2,7 @@
   "info": {
     "name": "HFWAS PM — P0 project isolation & phase-1 workbench APIs",
     "_postman_id": "hfwas-pm-p0-isolation",
-    "description": "PM 模块接口集合。P0 项目归属校验；阶段 1 单字段更新、批量更新/流转、活动分页、批量动作配置与类型模板。跨租户返回 403 + code=20002。",
+    "description": "PM 模块接口集合。P0 项目归属校验；阶段 1 单字段更新、批量更新/流转、活动分页、批量动作配置与类型模板。跨租户返回 403 + code=20002。 v1.7 写入前从详情更新 version，导入前预览。",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -25,6 +25,10 @@
     {
       "key": "workItemId",
       "value": "9101"
+    },
+    {
+      "key": "version",
+      "value": "0"
     }
   ],
   "item": [
@@ -276,7 +280,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"id\": {{workItemId}}, \"projectId\": {{projectId}}, \"typeCode\": \"TASK\", \"title\": \"支付回调超时\"}"
+              "raw": "{\"id\":\"{{workItemId}}\",\"version\":{{version}},\"title\":\"支付回调超时\"}"
             }
           },
           "response": [
@@ -335,7 +339,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/pm/work-items/delete?id={{workItemId}}",
+              "raw": "{{baseUrl}}/pm/work-items/delete?id={{workItemId}}&version={{version}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -348,6 +352,10 @@
                 {
                   "key": "id",
                   "value": "{{workItemId}}"
+                },
+                {
+                  "key": "version",
+                  "value": "{{version}}"
                 }
               ]
             }
@@ -1382,6 +1390,210 @@
               "body": "{\n  \"code\": 11001,\n  \"msg\": \"未登录或登录已过期\",\n  \"data\": null,\n  \"requestId\": \"a1b2c3d4\"\n}"
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "PM 1.7",
+      "item": [
+        {
+          "name": "work-items/scroll",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/pm/work-items/scroll",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": {\"projectId\": \"{{projectId}}\"}, \"limit\": 50}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "board/counts",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/pm/board/counts",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\": \"{{projectId}}\", \"typeCode\": \"task\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "board/column",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/pm/board/column",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\": {\"projectId\": \"{{projectId}}\", \"typeCode\": \"task\"}, \"status\": \"open\", \"limit\": 50}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "meta/types/impact",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/pm/meta/types/impact",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "work-items/{{workItemId}}/transition",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/pm/work-items/{{workItemId}}/transition",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transitionId\": \"{{transitionId}}\", \"version\": \"{{version}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "work-items/io/export",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/pm/work-items/io/export",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\": \"{{projectId}}\", \"typeCode\": \"task\", \"ids\": [\"{{workItemId}}\"], \"fieldKeys\": [\"itemKey\", \"title\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "work-items/io/import/preview",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/pm/work-items/io/import/preview",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "projectId",
+                  "value": "{{projectId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "typeCode",
+                  "value": "task",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": null
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "work-items/io/import",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/pm/work-items/io/import",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "projectId",
+                  "value": "{{projectId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "typeCode",
+                  "value": "task",
+                  "type": "text"
+                },
+                {
+                  "key": "mode",
+                  "value": "UPSERT",
+                  "type": "text"
+                },
+                {
+                  "key": "rowRevisions",
+                  "value": "{{rowRevisions}}",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": null
+                }
+              ]
+            }
+          }
         }
       ]
     }

@@ -1,7 +1,7 @@
 # 项目管理（PM）文档索引
 
-> 日期：2026-12-13
-> 版本：v1.7
+> 日期：2026-12-14
+> 版本：v1.8
 > 状态：现有列表与详情第一批已交付；PM-R1～R6 深化路线待评审
 > 适用范围：`docs/pm/`、PM 功能目录与 PM 原型的阅读入口
 
@@ -17,6 +17,7 @@
 | v1.5 | 2026-10-21 | 角色复评通过，4 项 P1 关闭；原型可冻结，等待用户确认冻结提交 |
 | v1.6 | 2026-12-13 | 增加当前功能深化总设计与 PM-R1～R6 小版本演进路线入口 |
 | v1.7 | 2026-12-13 | 新增工作项引擎架构评估、增量 SPEC、回归清单及实验复核入口 |
+| v1.8 | 2026-12-14 | 同步工作项 A–F 实施进度、API 和验证边界 |
 
 ---
 
@@ -45,11 +46,11 @@ PM 的设计内容分布在 `docs/pm/`、各功能目录和原型目录中。本
 | 文档 | 版本 | 状态 | 权威范围 |
 |------|------|------|----------|
 | [pm-design.md](./pm-design.md) | v2.0 | 设计完成，待评审 | 模块级规则、领域模型、信息架构、接口与数据缺口、实施顺序 |
-| [pm-api.md](./pm-api.md) | v1.4 | 已完成（P0 隔离） | HTTP 接口、请求/响应、错误码、示例 |
+| [pm-api.md](./pm-api.md) | v1.7 | 已更新 | HTTP 接口、请求/响应、错误码、示例 |
 | [pm-api.postman_collection.json](./pm-api.postman_collection.json) | — | 已完成 | Postman 调试与回归 |
 | [pm-jira-comparison.md](./pm-jira-comparison.md) | — | 历史参考 | 竞品对比，不作为验收依据 |
 | [pm-evolution-roadmap.md](./pm-evolution-roadmap.md) | v2.0 | 待评审 | 当前能力深化的 PM-R1～R6 小版本实施顺序与发布门禁 |
-| [工作项引擎架构评估](../superpowers/features/20261213-pm-engine-assessment/design.md) | v1.0 | 评估完成，方案待评审 | 十二项能力、执行链路、配置和性能实测 · [增量 SPEC](../superpowers/features/20261213-pm-engine-assessment/changes.md) · [验证清单](../superpowers/features/20261213-pm-engine-assessment/test-cases.md) · [复核附录](../superpowers/features/20261213-pm-engine-assessment/evidence.md) · [进度](../superpowers/features/20261213-pm-engine-assessment/progress.md) |
+| [工作项引擎架构评估](../superpowers/features/20261213-pm-engine-assessment/design.md) | v1.1 | A–F 已实施基础范围，完整验收见验证清单 | 十二项能力、执行链路、配置和性能实测 · [增量 SPEC](../superpowers/features/20261213-pm-engine-assessment/changes.md) · [验证清单](../superpowers/features/20261213-pm-engine-assessment/test-cases.md) · [复核附录](../superpowers/features/20261213-pm-engine-assessment/evidence.md) · [进度](../superpowers/features/20261213-pm-engine-assessment/progress.md) |
 | [当前功能深化设计](../superpowers/features/20261213-pm-current-experience-deepening/design.md) | v0.1 | 待评审 | PM-R1～R6 的功能范围、规则、数据影响与验收出口 |
 | [PM 模块总原型](../product/06-prototype/pm/README.md) | v1.11 | **评审通过，可冻结** | 视觉与交互基线、画板、状态参数 |
 | [prototype-spec.md](../product/06-prototype/pm/prototype-spec.md) | v1.9 | 评审通过 | 页面/弹层、交互规则、验收标准 |

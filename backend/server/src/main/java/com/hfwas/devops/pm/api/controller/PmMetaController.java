@@ -19,6 +19,8 @@ import com.hfwas.devops.pm.workitem.service.StatusDefinitionService;
 import com.hfwas.devops.pm.workitem.service.WorkItemService;
 import com.hfwas.devops.user.context.CurrentUserAccessor;
 import com.hfwas.devops.user.operlog.annotation.OperLog;
+import com.hfwas.devops.pm.query.model.CursorPage;
+import com.hfwas.devops.pm.query.model.ScrollRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,6 +38,16 @@ public class PmMetaController {
     private final StatusDefinitionService statusDefinitionService;
     private final ProjectService projectService;
     private final CurrentUserAccessor currentUserAccessor;
+
+    @PostMapping("/board/counts")
+    public BaseResult<Map<String, Long>> counts(@RequestBody BoardQueryDto dto) {
+        return BaseResult.ok(workItemService.boardCounts(dto.getProjectId(), dto.getTypeCode()));
+    }
+
+    @PostMapping("/board/column")
+    public BaseResult<CursorPage<PmWorkItem>> scroll(@RequestBody ScrollRequest request) {
+        return BaseResult.ok(workItemService.scroll(request, true));
+    }
 
     @PostMapping("/meta/types")
     public BaseResult<List<PmWorkItemType>> types(@RequestBody(required = false) MetaTypesQueryDto dto) {
@@ -56,6 +68,12 @@ public class PmMetaController {
         requireAdmin();
         metaService.deleteType(dto != null ? dto.getCode() : null);
         return BaseResult.ok(null);
+    }
+
+    @GetMapping("/meta/types/impact")
+    public BaseResult<Long> typeImpact() {
+        requireAdmin();
+        return BaseResult.ok(metaService.inheritingProjectCount());
     }
 
     @GetMapping("/meta/types/templates")

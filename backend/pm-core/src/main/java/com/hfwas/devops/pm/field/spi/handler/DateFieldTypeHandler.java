@@ -11,7 +11,7 @@ public class DateFieldTypeHandler extends TextFieldTypeHandler {
     }
 
     @Override
-    protected String comparisonCastType() {
+    public String comparisonCastType() {
         return "DATE";
     }
 }

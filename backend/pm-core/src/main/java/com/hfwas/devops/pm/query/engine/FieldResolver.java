@@ -43,9 +43,21 @@ public class FieldResolver {
     public void applyCondition(QueryWrapper<PmWorkItem> wrapper,
                                QueryCondition condition,
                                Map<String, FieldDefinition> customFieldMap) {
+        if (condition == null || StringUtils.isBlank(condition.getField()) || condition.getOperator() == null) {
+            throw new IllegalArgumentException("缺少查询字段或操作符");
+        }
         String field = condition.getField();
-        if (StringUtils.isBlank(field)) {
-            return;
+        var op = condition.getOperator();
+        var raw = condition.getValue();
+        if (op != QueryOperator.IS_NULL && op != QueryOperator.IS_NOT_NULL && raw == null) {
+            throw new IllegalArgumentException("缺少查询值");
+        }
+        if (op == QueryOperator.BETWEEN && (!(raw instanceof Collection<?> pair) || pair.size() != 2)) {
+            throw new IllegalArgumentException("区间需要两个值");
+        }
+        if (raw instanceof Collection<?> || op == QueryOperator.IN || op == QueryOperator.NOT_IN) {
+            int size = toCollection(raw).size();
+            if (size < 1 || size > 100) throw new IllegalArgumentException("集合条件仅支持 1 到 100 个值");
         }
         if (field.startsWith("custom.")) {
             String key = field.substring("custom.".length());
@@ -58,8 +70,29 @@ public class FieldResolver {
             if (def == null) {
                 throw new BizException(ResultCode.FIELD_UNKNOWN, "Unknown custom field: " + key);
             }
-            String sql = fieldTypeRegistry.get(def.getFieldType()).buildQuerySql(def, condition);
-            wrapper.apply(sql);
+            var handler = fieldTypeRegistry.get(def.getFieldType());
+            String cast = handler.comparisonCastType();
+            if (cast == null && EnumSet.of(QueryOperator.GT, QueryOperator.GTE, QueryOperator.LT,
+                    QueryOperator.LTE, QueryOperator.BETWEEN).contains(op)) {
+                throw new IllegalArgumentException("字段不支持范围比较");
+            }
+            String column = JsonSqlDialect.expression(key, cast);
+            Object value = raw instanceof Collection<?> values
+                    ? values.stream().map(v -> typedValue(cast, v)).toList() : typedValue(cast, raw);
+            if ("MULTI_SELECT".equals(def.getFieldType()) && (op == QueryOperator.EQ || op == QueryOperator.NE
+                    || op == QueryOperator.IN || op == QueryOperator.NOT_IN)) {
+                String array = "CASE WHEN JSON_VALID(custom_fields) THEN CASE WHEN JSON_TYPE(JSON_EXTRACT("
+                        + "custom_fields, '$." + key + "')) = 'ARRAY' THEN JSON_EXTRACT(custom_fields, '$." + key + "') END END";
+                boolean exclude = op == QueryOperator.NE || op == QueryOperator.NOT_IN;
+                wrapper.and(group -> {
+                    for (Object option : toCollection(value)) {
+                        if (!exclude) group.or();
+                        group.apply("JSON_CONTAINS((" + array + "), JSON_QUOTE({0})) = " + (exclude ? "0" : "1"), option);
+                    }
+                });
+            } else {
+                applyBound(wrapper, column, op, value);
+            }
             return;
         }
         if (!SYSTEM_FIELDS.contains(field)) {
@@ -72,6 +105,22 @@ public class FieldResolver {
         String column = COLUMN_MAP.getOrDefault(field, field);
         QueryOperator op = condition.getOperator();
         Object value = "end_time".equals(field) ? normalizeTemporal(condition.getValue()) : condition.getValue();
+        applyBound(wrapper, column, op, value);
+    }
+
+    String sortExpression(FieldDefinition field) {
+        return JsonSqlDialect.expression(field.getFieldKey(), fieldTypeRegistry.get(field.getFieldType()).comparisonCastType());
+    }
+
+    private Object typedValue(String cast, Object value) {
+        if (value == null) return null;
+        if ("DECIMAL(30,10)".equals(cast)) return new java.math.BigDecimal(value.toString());
+        if ("DATE".equals(cast)) return java.time.LocalDate.parse(value.toString());
+        if ("DATETIME".equals(cast)) return com.hfwas.devops.pm.common.PmDateTimeUtils.parseDateTime(value);
+        return value.toString();
+    }
+
+    private void applyBound(QueryWrapper<PmWorkItem> wrapper, String column, QueryOperator op, Object value) {
         switch (op) {
             case EQ -> wrapper.eq(column, value);
             case NE -> wrapper.ne(column, value);

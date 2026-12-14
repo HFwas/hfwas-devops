@@ -26,6 +26,10 @@ public class PmMetaService {
     private final PmProjectIssueTypeMapper projectIssueTypeMapper;
     private final StatusDefinitionService statusDefinitionService;
 
+    public long inheritingProjectCount() {
+        return workItemMapper.countInheritingProjects();
+    }
+
     public List<PmWorkItemType> listTypes() {
         return listTypes(false);
     }

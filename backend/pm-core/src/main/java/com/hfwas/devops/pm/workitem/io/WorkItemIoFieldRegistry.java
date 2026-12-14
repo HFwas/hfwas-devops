@@ -2,6 +2,7 @@ package com.hfwas.devops.pm.workitem.io;
 
 import com.hfwas.devops.pm.field.model.FieldDefinition;
 import com.hfwas.devops.pm.field.service.FieldDefinitionService;
+import com.hfwas.devops.pm.field.service.FieldLayoutService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +19,8 @@ public class WorkItemIoFieldRegistry {
 
     private final FieldDefinitionService fieldDefinitionService;
 
+    private final FieldLayoutService layouts;
+
     public List<WorkItemIoColumn> listColumns(Long projectId, String typeCode) {
         List<FieldDefinition> defs = fieldDefinitionService.listByProjectAndType(projectId, typeCode);
         List<WorkItemIoColumn> columns = new ArrayList<>();
@@ -33,6 +36,16 @@ public class WorkItemIoFieldRegistry {
             col.setSystemField(def.getSystemFlag() != null && def.getSystemFlag() == 1);
             col.setDefaultSelected(Boolean.TRUE.equals(def.getShowInList()) || isCoreField(def.getFieldKey()));
             columns.add(col);
+        }
+        var policy = layouts.resolveLayout(projectId, typeCode, defs).getFeatures().getWorkItemIo();
+        if (Boolean.FALSE.equals(policy.getEnabled())) {
+            throw new IllegalArgumentException("该类型已关闭导入导出");
+        }
+        for (var column : columns) {
+            var key = column.getFieldKey();
+            column.setExportable(policy.getExportFieldKeys().isEmpty() || policy.getExportFieldKeys().contains(key));
+            column.setImportable(policy.getImportFieldKeys().isEmpty() || policy.getImportFieldKeys().contains(key));
+            column.setDefaultSelected(column.isDefaultSelected() && column.isExportable());
         }
         return columns;
     }

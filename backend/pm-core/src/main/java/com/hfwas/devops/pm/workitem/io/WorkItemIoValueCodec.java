@@ -163,6 +163,8 @@ public class WorkItemIoValueCodec {
             case "assignee_id" -> item.setAssigneeId(toLong(value));
             case "reporter_id" -> item.setReporterId(toLong(value));
             case "module_id" -> item.setModuleId(toLong(value));
+            case "parent_id" -> item.setParentId(toLong(value));
+            case "sprint_id" -> item.setSprintId(toLong(value));
             case "end_time" -> item.setEndTime(PmDateTimeUtils.parseDateTime(value));
             default -> {
             }
@@ -179,6 +181,8 @@ public class WorkItemIoValueCodec {
                 case "assignee_id" -> item.getAssigneeId();
                 case "reporter_id" -> item.getReporterId();
                 case "module_id" -> item.getModuleId();
+                case "parent_id" -> item.getParentId();
+                case "sprint_id" -> item.getSprintId();
                 case "end_time" -> item.getEndTime();
                 default -> null;
             };

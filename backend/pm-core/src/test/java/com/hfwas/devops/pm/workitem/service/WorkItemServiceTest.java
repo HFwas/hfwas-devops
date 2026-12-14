@@ -44,6 +44,8 @@ class WorkItemServiceTest {
     @Mock
     private WorkItemKeyEnricher keyEnricher;
 
+    @Mock
+    private WorkItemWriteService writes;
     @InjectMocks
     private WorkItemService workItemService;
 
@@ -67,6 +69,23 @@ class WorkItemServiceTest {
     }
 
     @Test
+    void staleOrUnversionedSaveCannotOverwrite() {
+        var old = new PmWorkItem();
+        old.setId(1L);
+        old.setProjectId(10L);
+        old.setVersion(5L);
+        when(workItemMapper.selectById(1L)).thenReturn(old);
+        var edit = new PmWorkItem();
+        edit.setId(1L);
+        assertThatThrownBy(() -> workItemService.save(edit)).isInstanceOf(BizException.class);
+        edit.setVersion(4L);
+        assertThatThrownBy(() -> workItemService.save(edit)).isInstanceOf(BizException.class)
+                .extracting("code").isEqualTo(ResultCode.WORK_ITEM_VERSION_CONFLICT.getCode());
+        verify(workItemMapper, never()).update(any(), any());
+        verify(workItemMapper, never()).updateById(any(PmWorkItem.class));
+    }
+
+    @Test
     void transitionRejectsStaleVersionAtomically() {
         PmWorkItem item = new PmWorkItem();
         item.setId(1L);
@@ -78,10 +97,14 @@ class WorkItemServiceTest {
         TransitionVO transition = new TransitionVO();
         transition.setId("task-open-done");
         transition.setToStatus("done");
-        when(statusDefinitionService.findTransition(10L, "task", "open", "task-open-done"))
+        var workflow = new com.hfwas.devops.pm.workitem.model.StatusWorkflowVO();
+        workflow.setStatuses(List.of());
+        when(statusDefinitionService.getWorkflow(10L, "task")).thenReturn(workflow);
+        when(statusDefinitionService.resolveTransition(workflow, "open", "task-open-done"))
                 .thenReturn(transition);
         when(fieldDefinitionService.listByProjectAndType(10L, "task")).thenReturn(List.of());
-        when(workItemMapper.update(isNull(), any())).thenReturn(0);
+        when(writes.persist(any(), any(), any(), isNull(), org.mockito.ArgumentMatchers.eq(true), any()))
+                .thenThrow(new BizException(ResultCode.WORK_ITEM_VERSION_CONFLICT));
 
         assertThatThrownBy(() -> workItemService.transitionWithVersion(1L, "task-open-done", null, 5L))
                 .isInstanceOf(BizException.class)

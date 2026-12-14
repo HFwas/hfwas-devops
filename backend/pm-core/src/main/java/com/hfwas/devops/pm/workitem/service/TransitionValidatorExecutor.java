@@ -18,17 +18,8 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class TransitionValidatorExecutor {
 
-    private final StatusDefinitionService statusDefinitionService;
-
-    public void validate(PmWorkItem item, String fromStatus, String transitionId, List<FieldDefinition> definitions) {
-        if (item == null || StringUtils.isBlank(transitionId)) {
-            return;
-        }
-        List<TransitionValidatorVO> validators = statusDefinitionService.resolveValidators(
-                item.getProjectId(), item.getTypeCode(), fromStatus, transitionId);
-        if (validators.isEmpty()) {
-            return;
-        }
+    public void validate(PmWorkItem item, List<TransitionValidatorVO> validators, List<FieldDefinition> definitions) {
+        if (validators == null || validators.isEmpty()) return;
         Map<String, FieldDefinition> defByKey = indexDefinitions(definitions);
         Set<String> requiredKeys = new LinkedHashSet<>();
         for (TransitionValidatorVO validator : validators) {

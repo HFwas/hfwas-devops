@@ -56,15 +56,16 @@ public class FieldDefinitionService {
 
     public List<FieldDefinition> listRawByProjectAndType(Long projectId, String typeCode) {
         List<FieldDefinition> systemFields = systemFieldDefinitions();
+        if (projectId == null) return systemFields;
         List<FieldDefinition> custom = fieldDefinitionMapper.selectList(
                 Wrappers.<FieldDefinition>lambdaQuery()
-                        .isNotNull(FieldDefinition::getProjectId)
+                        .eq(FieldDefinition::getProjectId, projectId)
                         .eq(FieldDefinition::getDelFlag, 0)
                         .orderByAsc(FieldDefinition::getSortOrder)
         );
         List<FieldDefinition> merged = new ArrayList<>(systemFields);
         for (FieldDefinition def : custom) {
-            if (IdUtils.sameId(def.getProjectId(), projectId) && appliesToType(def, typeCode)) {
+            if (appliesToType(def, typeCode)) {
                 merged.add(def);
             }
         }
@@ -105,6 +106,10 @@ public class FieldDefinitionService {
                     throw new BizException(ResultCode.PROJECT_ACCESS_DENIED);
                 }
             }
+            if (!java.util.Objects.equals(old.getFieldKey(), definition.getFieldKey())) {
+                throw new IllegalArgumentException("字段编码不可修改");
+            }
+            definition.setSystemFlag(old.getSystemFlag());
             definition.setProjectId(old.getProjectId());
         }
         if (StringUtils.isBlank(definition.getFieldKey()) || StringUtils.isBlank(definition.getFieldName())) {
@@ -118,6 +123,19 @@ public class FieldDefinitionService {
         if (definition.getProjectId() != null
                 && (definition.getApplicableTypes() == null || definition.getApplicableTypes().isEmpty())) {
             throw new IllegalArgumentException("项目字段必须指定适用的事项类型");
+        }
+        if (definition.getId() == null) {
+            definition.setSystemFlag(0);
+            String key = definition.getFieldKey();
+            if (systemFieldDefinitions().stream().anyMatch(field -> key.equalsIgnoreCase(field.getFieldKey()))
+                    || java.util.Set.of("id", "version", "project_id", "item_no", "custom_fields", "del_flag",
+                            "create_by", "create_time", "update_by", "update_time").contains(key.toLowerCase(java.util.Locale.ROOT))
+                    || fieldDefinitionMapper.exists(Wrappers.<FieldDefinition>lambdaQuery()
+                            .eq(FieldDefinition::getFieldKey, key)
+                            .and(q -> q.isNull(FieldDefinition::getProjectId)
+                                    .or().eq(FieldDefinition::getProjectId, definition.getProjectId())))) {
+                throw new IllegalArgumentException("字段编码已存在或为系统保留字段");
+            }
         }
         fieldOptionConfigHelper.validateSelectOptions(definition, options);
         if (FieldOptionConfigHelper.isSelectType(definition.getFieldType())
@@ -345,6 +363,9 @@ public class FieldDefinitionService {
         list.add(system("module_id", "功能模块", "MODULE", 6, true));
         list.add(system("type_code", "类型", "SELECT", 7, false));
         list.add(system("end_time", "截止时间", "DATETIME", 8, true));
+        list.add(system("reporter_id", "报告人", "USER", 9, false));
+        list.add(system("parent_id", "父事项", "NUMBER", 10, false));
+        list.add(system("sprint_id", "迭代", "NUMBER", 11, false));
         return list;
     }
 

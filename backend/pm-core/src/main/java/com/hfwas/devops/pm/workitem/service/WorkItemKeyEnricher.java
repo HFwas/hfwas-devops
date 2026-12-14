@@ -29,13 +29,14 @@ public class WorkItemKeyEnricher {
         if (items == null || items.isEmpty()) {
             return;
         }
-        Map<Long, String> codeCache = new HashMap<>();
-        for (PmWorkItem item : items) {
-            if (item.getProjectId() == null) {
-                continue;
-            }
-            String code = codeCache.computeIfAbsent(item.getProjectId(), this::loadProjectCode);
-            item.setItemKey(buildKey(code, item.getItemNo()));
+        var ids = items.stream().map(PmWorkItem::getProjectId).filter(java.util.Objects::nonNull).distinct().toList();
+        if (ids.isEmpty()) return;
+        Map<Long, String> codes = new HashMap<>();
+        for (var project : projectMapper.selectByIds(ids)) {
+            codes.put(project.getId(), project.getCode());
+        }
+        for (var item : items) {
+            item.setItemKey(buildKey(codes.get(item.getProjectId()), item.getItemNo()));
         }
     }
 

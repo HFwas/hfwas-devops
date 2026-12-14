@@ -44,7 +44,7 @@ export function BulkDeleteDialog({
     for (let index = 0; index < items.length; index += 1) {
       const item = items[index]
       try {
-        await pmWorkItemApi.delete(item.id!)
+        await pmWorkItemApi.delete(item.id!, item.version)
         results.push({ id: asId(item.id), title: item.title, success: true })
       } catch (err) {
         results.push({

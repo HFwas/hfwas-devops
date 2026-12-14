@@ -29,8 +29,11 @@ export const pmWorkItemApi = {
       `/pm/work-items/${asId(id)}/fields`,
       payload,
     ),
-  delete: (id: EntityId) => post<void>(`/pm/work-items/delete?id=${asId(id)}`, {}),
-  transition: (id: EntityId, payload: { transitionId: string; fields?: Record<string, unknown> }) =>
+  delete: (id: EntityId, version?: number | string) => {
+    if (version == null) return Promise.reject(new Error('缺少版本，请刷新后重试'))
+    return post<void>(`/pm/work-items/delete?id=${asId(id)}&version=${encodeURIComponent(version)}`, {})
+  },
+  transition: (id: EntityId, payload: { transitionId: string; version: number; fields?: Record<string, unknown> }) =>
     post<void>(`/pm/work-items/${asId(id)}/transition`, payload),
   addLink: (sourceId: EntityId, targetId: EntityId, linkType: string) =>
     post<number>('/pm/work-items/links/save', { sourceId, targetId, linkType }),
@@ -123,7 +126,7 @@ export const pmWorkItemIoApi = {
       form,
     )
   },
-  importExcel: (projectId: EntityId, typeCode: string, file: File, mode: WorkItemImportMode, fieldKeys?: string[]) => {
+  importExcel: (projectId: EntityId, typeCode: string, file: File, mode: WorkItemImportMode, fieldKeys?: string[], rowRevisions?: Record<string, string>) => {
     const form = new FormData()
     form.append('file', file)
     const params = new URLSearchParams({
@@ -134,6 +137,7 @@ export const pmWorkItemIoApi = {
     if (fieldKeys?.length) {
       params.set('fieldKeys', JSON.stringify(fieldKeys))
     }
+    if (rowRevisions) form.append('rowRevisions', JSON.stringify(rowRevisions))
     return postFormData<WorkItemImportResult>(`/pm/work-items/io/import?${params.toString()}`, form)
   },
 }
@@ -242,6 +246,12 @@ export const pmMetaApi = {
   deleteType: (code: string) => post<void>('/pm/meta/types/delete', { code }),
   detailTabs: () => post<DetailTabDefinition[]>('/pm/meta/detail-tabs', {}),
   features: () => post<FeatureDefinition[]>('/pm/meta/features', {}),
+  boardCounts: (projectId: EntityId, typeCode: string) =>
+    post<Record<string, number | string>>('/pm/board/counts', { projectId: asId(projectId), typeCode }),
+  boardColumn: (projectId: EntityId, typeCode: string, status: string, cursor?: string) =>
+    post<{ records: PmWorkItem[]; hasMore: boolean; nextCursor?: string }>('/pm/board/column', {
+      query: { projectId: asId(projectId), typeCode }, status, cursor, limit: 50,
+    }),
   board: (projectId: EntityId, typeCode: string) =>
     post<Record<string, PmWorkItem[]>>('/pm/board', { projectId, typeCode }),
 }

@@ -83,10 +83,19 @@ public class PmWorkItemImportExportController {
             @RequestParam String typeCode,
             @RequestParam(defaultValue = "CREATE") WorkItemImportMode mode,
             @RequestParam(value = "fieldKeys", required = false) String fieldKeysJson,
+            @RequestParam(value = "rowRevisions", required = false) String revisionsJson,
             @RequestParam("file") MultipartFile file) {
         List<String> fieldKeys = parseFieldKeys(fieldKeysJson);
+        java.util.Map<Integer, String> revisions = java.util.Map.of();
+        if (StringUtils.isNotBlank(revisionsJson)) {
+            try {
+                revisions = objectMapper.readValue(revisionsJson, new TypeReference<>() {});
+            } catch (IOException e) {
+                throw new IllegalArgumentException("rowRevisions 格式错误");
+            }
+        }
         return BaseResult.ok(importExportService.importExcel(
-                projectId, typeCode, readBytes(file), mode, fieldKeys));
+                projectId, typeCode, readBytes(file), mode, fieldKeys, revisions));
     }
 
     private byte[] readBytes(MultipartFile file) {

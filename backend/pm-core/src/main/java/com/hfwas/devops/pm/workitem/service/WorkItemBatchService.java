@@ -76,7 +76,7 @@ public class WorkItemBatchService {
             } catch (IllegalArgumentException e) {
                 applyFailure(row, ResultCode.BAD_REQUEST.getCode(), e.getMessage());
             } catch (RuntimeException e) {
-                applyFailure(row, ResultCode.BAD_REQUEST.getCode(), e.getMessage());
+                applyFailure(row, ResultCode.INTERNAL_ERROR.getCode(), "工作项操作失败");
             }
             result.addItem(row);
         }
@@ -106,18 +106,18 @@ public class WorkItemBatchService {
             try {
                 String resolved = resolveTransition(item, transitionId, toStatus);
                 Long expectedVersion = versionOf(versions, item.getId());
-                TransitionVO transition = dryRun
-                        ? workItemService.previewTransition(item.getId(), resolved, fields, expectedVersion)
-                        : workItemService.transitionWithVersion(item.getId(), resolved, fields, expectedVersion);
+                var resultRow = workItemService.runTransition(item.getId(), resolved, fields,
+                        expectedVersion, batchId, dryRun);
                 row.setOutcome(BatchOperationItemVO.SUCCESS);
-                row.setToStatus(transition.getToStatus());
-                row.setVersion(WorkItemService.nextVersion(item.getVersion()));
+                row.setToStatus(resultRow.action().getToStatus());
+                row.setVersion(resultRow.version());
+                row.setChanges(resultRow.changes());
             } catch (BizException e) {
                 applyFailure(row, e.getCode(), e.getMessage());
             } catch (IllegalArgumentException e) {
                 applyFailure(row, ResultCode.BAD_REQUEST.getCode(), e.getMessage());
             } catch (RuntimeException e) {
-                applyFailure(row, ResultCode.BAD_REQUEST.getCode(), e.getMessage());
+                applyFailure(row, ResultCode.INTERNAL_ERROR.getCode(), "工作项操作失败");
             }
             result.addItem(row);
         }

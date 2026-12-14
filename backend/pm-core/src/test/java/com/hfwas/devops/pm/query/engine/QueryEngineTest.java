@@ -46,7 +46,6 @@ class QueryEngineTest {
     @Test
     void missingTenantWithoutProjectIsRejected() {
         QuerySpec spec = new QuerySpec();
-        when(fieldDefinitionService.listByProjectAndType(null, null)).thenReturn(List.of());
 
         assertThatThrownBy(() -> queryEngine.execute(spec, null))
                 .isInstanceOf(BizException.class)
@@ -61,7 +60,6 @@ class QueryEngineTest {
         SortSpec sort = new SortSpec();
         sort.setField("id; DROP TABLE pm_work_item");
         spec.setSort(List.of(sort));
-        when(fieldDefinitionService.listByProjectAndType(1L, null)).thenReturn(List.of());
 
         assertThatThrownBy(() -> queryEngine.execute(spec, 10L))
                 .isInstanceOf(BizException.class)
@@ -77,7 +75,6 @@ class QueryEngineTest {
         sort.setField("end_time");
         sort.setOrder("ASC");
         spec.setSort(List.of(sort));
-        when(fieldDefinitionService.listByProjectAndType(1L, null)).thenReturn(List.of());
         when(workItemMapper.selectPage(any(), any())).thenReturn(new Page<>());
 
         assertThatCode(() -> queryEngine.execute(spec, 10L)).doesNotThrowAnyException();
@@ -86,14 +83,13 @@ class QueryEngineTest {
     @Test
     void topLevelOrCombinesConditions() {
         FieldResolver resolver = new FieldResolver(new FieldTypeRegistry(List.of(new TextFieldTypeHandler())));
-        QueryEngine engine = new QueryEngine(workItemMapper, fieldDefinitionService, resolver);
+        QueryEngine engine = new QueryEngine(workItemMapper, fieldDefinitionService, resolver, new CursorCodec());
         QuerySpec spec = new QuerySpec();
         spec.setProjectId(1L);
         spec.setLogic(QueryLogic.OR);
         spec.setConditions(List.of(
                 condition("title", QueryOperator.LIKE, "%a%"),
                 condition("status", QueryOperator.EQ, "open")));
-        when(fieldDefinitionService.listByProjectAndType(1L, null)).thenReturn(List.of());
         when(workItemMapper.selectPage(any(), any())).thenReturn(new Page<>());
 
         engine.execute(spec, 10L);
@@ -108,14 +104,13 @@ class QueryEngineTest {
     @Test
     void topLevelOrSupportsNotLike() {
         FieldResolver resolver = new FieldResolver(new FieldTypeRegistry(List.of(new TextFieldTypeHandler())));
-        QueryEngine engine = new QueryEngine(workItemMapper, fieldDefinitionService, resolver);
+        QueryEngine engine = new QueryEngine(workItemMapper, fieldDefinitionService, resolver, new CursorCodec());
         QuerySpec spec = new QuerySpec();
         spec.setProjectId(1L);
         spec.setLogic(QueryLogic.OR);
         spec.setConditions(List.of(
                 condition("title", QueryOperator.NOT_LIKE, "草稿"),
                 condition("status", QueryOperator.EQ, "open")));
-        when(fieldDefinitionService.listByProjectAndType(1L, null)).thenReturn(List.of());
         when(workItemMapper.selectPage(any(), any())).thenReturn(new Page<>());
 
         engine.execute(spec, 10L);
@@ -128,14 +123,13 @@ class QueryEngineTest {
     @Test
     void topLevelAndKeepsConditions() {
         FieldResolver resolver = new FieldResolver(new FieldTypeRegistry(List.of(new TextFieldTypeHandler())));
-        QueryEngine engine = new QueryEngine(workItemMapper, fieldDefinitionService, resolver);
+        QueryEngine engine = new QueryEngine(workItemMapper, fieldDefinitionService, resolver, new CursorCodec());
         QuerySpec spec = new QuerySpec();
         spec.setProjectId(1L);
         spec.setLogic(QueryLogic.AND);
         spec.setConditions(List.of(
                 condition("title", QueryOperator.LIKE, "%a%"),
                 condition("status", QueryOperator.EQ, "open")));
-        when(fieldDefinitionService.listByProjectAndType(1L, null)).thenReturn(List.of());
         when(workItemMapper.selectPage(any(), any())).thenReturn(new Page<>());
 
         engine.execute(spec, 10L);
@@ -160,7 +154,6 @@ class QueryEngineTest {
         SortSpec sort = new SortSpec();
         sort.setField("custom.unknown");
         spec.setSort(List.of(sort));
-        when(fieldDefinitionService.listByProjectAndType(1L, null)).thenReturn(List.of());
 
         assertThatThrownBy(() -> queryEngine.execute(spec, 10L))
                 .isInstanceOf(BizException.class)

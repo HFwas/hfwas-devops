@@ -33,7 +33,6 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -70,8 +69,9 @@ class WorkItemFieldUpdateServiceTest {
                 new DateTimeFieldTypeHandler()));
         WorkItemFieldApplicator applicator = new WorkItemFieldApplicator(registry);
         service = new WorkItemFieldUpdateService(workItemMapper, projectService, fieldDefinitionService,
-                applicator, activityService, displayResolver, workItemService, statusDefinitionService,
-                currentUserAccessor);
+                new WorkItemWriteService(workItemMapper, projectService, fieldDefinitionService, applicator,
+                        activityService, currentUserAccessor, org.mockito.Mockito.mock(WorkItemNotifications.class),
+                        org.mockito.Mockito.mock(com.hfwas.devops.pm.project.service.ProjectAccessGuard.class)), displayResolver, workItemService, statusDefinitionService);
     }
 
     @Test
@@ -229,6 +229,13 @@ class WorkItemFieldUpdateServiceTest {
                 .extracting("code")
                 .isEqualTo(ResultCode.STATUS_TRANSITION_FORBIDDEN.getCode());
         verify(workItemService, never()).transitionWithVersion(any(), any(), any(), any());
+    }
+
+    @Test
+    void trimmedTitleDoesNotReportAChange() {
+        when(workItemMapper.selectById(1L)).thenReturn(item(3L, "medium", "open"));
+        when(fieldDefinitionService.listByProjectAndType(10L, "task")).thenReturn(definitions());
+        assertThat(service.previewPatch(1L, java.util.Map.of("title", " 登录超时 "), 3L).getChanges()).isEmpty();
     }
 
     @Test

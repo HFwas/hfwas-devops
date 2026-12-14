@@ -1,12 +1,13 @@
 # 工作项引擎增量实现 SPEC
 
-版本 v1.0 · 2026-12-13 · 基于 dev / f337decb · 状态为待评审，以下均为拟实施改动
+版本 v1.1 · 2026-12-14 · 基于 dev / f337decb · A–F 基础范围已实施，验收结果及差异见文末
 
 ### 变更记录
 
 | 版本 | 日期 | 变更说明 |
 |---|---|---|
 | v1.0 | 2026-12-13 | 定义保留、修改、新增清单，明确写事务、查询契约、配置发布与 MySQL 增量步骤 |
+| v1.1 | 2026-12-14 | 启动 PR-A 至 PR-F，按阶段记录实施与差异 |
 
 ## 6. 代码落点与可独立交付的变更
 
@@ -108,7 +109,7 @@ LIMIT #{fetchSize};
 
 ## 8. MySQL 增量迁移方案
 
-**版本号为候选。** 当前最新为 V3。合并前按 backend/db-migration/src/main/resources/db/migration 重新分配连续可用版本，已执行的 V1–V3 不改。PR-A 至 PR-C 可利用现有 version 先行交付。以下后续迁移按需求拆开发布，未选择的阶段无需占号。严禁把[复核附录](evidence.md)中的造数或基准脚本作为生产迁移。
+**本次交付 V4–V6。** 后续版本为候选，按迁移目录分配连续版本，已执行的 V1–V3 不改。PR-A 至 PR-C 可利用现有 version 先行交付。以下后续迁移按需求拆开发布，未选择的阶段无需占号。严禁把[复核附录](evidence.md)中的造数或基准脚本作为生产迁移。
 
 ### 8.1 扩展、回填、切换、回退
 
@@ -143,3 +144,60 @@ LIMIT #{fetchSize};
 | pm_work_item_option_idx | project_id、field_id、work_item_id BIGINT，option_key VARCHAR(255)；主键 (project_id,field_id,option_key,work_item_id)，反查 (work_item_id,field_id) | 仅对枚举等值和多选成员查询。比较规则与原字段统一。多值用 EXISTS 避免重复。主表仍负责授权、类型和有效性。数值范围需另测独立数值列 |
 
 回填按主键游标每批建议 200–500 行，记录高水位和失败 ID。线上写入与回填使用相同的主表行锁顺序，在锁内重读最新值或校验 version 后更新投影，避免旧数据覆盖并发写。删除与清空同步清理，校验正反向缺失、多余值、NULL 和选项改名。影子结果集及排序不一致即停止切读。event 表只处理启用后的事件，不将历史活动伪造为待发送事件。
+
+## 本轮执行
+
+以第 6 节变更清单为实施计划，保持现有路由与业务分包。仅适配既有页面数据契约与校验，不新增或改版页面。复用现有 PM 原型，后端修复不制作新原型。
+
+### A 导出完整性
+
+独立有序 ID 查询，按 200 行写入，限制 10,000 行、32 MiB 原始字段值及 Excel 单元格长度。显式空列表拒绝，省略 ids 走筛选。限制配置列并保留导入列位置。
+
+涉及 WorkItemExportRequest、QueryEngine、WorkItemIoFieldRegistry、WorkItemImportExportService、WorkItemExportTest。
+
+### B 字段和版本
+
+提取 WorkItemWriteService，统一条件更新、显式清空、标题、字段和初态校验，撤下无差异类型插件。删除需版本，含软删的最大编号用于初始化。沿用已有弹框补录自定义必填项。
+
+涉及 WorkItemService、WorkItemWriteService、WorkItemFieldUpdateService、WorkItemSaveDto、PmWorkItemController、WorkItemListPage、删除调用方、对应测试。
+
+### C 流转批量
+
+预览与提交共用 runTransition，复用图和标签，单次条件更新，传递批次号。导入按文件摘要、行、ID 和版本检查，取消整文件写事务。
+
+涉及 WorkItemService、WorkItemBatchService、Transition 执行器、WorkItemImportExportService、DTO 及 API 客户端。
+
+### D 查询与分页
+
+新增项目滚动和看板单列接口及签名游标，固定排序补 ID，绑定动态条件并限定规模。列表兼容页码，活动按需分页，项目信息批查。V4/V5 为候选读索引。
+
+涉及 QueryEngine、FieldResolver、CursorCodec、WorkItemKeyEnricher、WorkItemDetailDialog、BoardPage、V4/V5。
+
+### E 配置关系
+
+保护在用状态和父子关系，规范关联方向及重复校验
+
+涉及 RelationService、StatusDefinitionService、PmWorkItemLinkMapper。
+
+### F 审计与通知
+
+活动随业务写入，保存操作类别、版本和请求标识。提交后发送，站内信单独开启事务，投递失败记录日志。
+
+涉及 WorkItemActivityService、AfterCommit、WorkItemNotifications、V6。
+
+## 校验结果
+
+2026-12-14，A–F 基础实施范围回归通过。第 6–8 节保留目标设计，以下记录实际交付差异。
+
+| 独立复核发现 | 修正与复验 |
+|---|---|
+| 看板仅遍历配置状态，旧状态及计数遗漏 | 增加 /pm/board/counts，合并历史状态，恢复页头和列总数。boardStatuses.test.ts 与 MySQL 四列各 20,000 条汇总通过 |
+| 配置可让在用非终态失去出口 | 持有项目锁后通过 FOR SHARE 当前读检查，MySQL 拒绝在用状态变为无出口非终态 |
+| 多选 EQ、NE 可绕过 IN 数量限制 | FieldResolverTest 对四种操作符验证 0、100、101 项。非数组旧值不进入包含判断 |
+| 标题规范化晚于差异计算 | 赋值时 trim，预览相同标题无变化。WorkItemFieldUpdateServiceTest 通过 |
+
+独立复核重跑 pm-core 64 项和前端 PM 95 项通过，随后对当前读和页头合计做了只读复查。全量范围见[验证清单](test-cases.md)。未新增 Maven 模块。沿用既有项目列表、详情、看板路由，分别由 WorkItemListPage、WorkItemDetailDialog 和 BoardPage 复用现有表单、Dialog、Button、StatusIcon。未进行逐状态浏览器截图对照。
+
+- **实际实现**　写入口复用 WorkItemWriteService 和 runTransition。游标接口为固定排序，不支持 includeTotal，看板单独聚合。既有页码接口保留。活动分页按行数限制，未提供按字节截断、删除后查询或归档读取。
+- **配置与通知**　项目类型影响返回继承项目数量。未启用不可变配置快照、筛选投影、Outbox。分配消息用于创建与普通编辑，流转遵循配置动作。提交后投递失败会记录日志，进程故障可能丢消息，没有跨进程重试与去重保证。
+- **上线顺序**　核对 V4–V6 索引和列，先扩表再部署应用。多副本设置一致的 PM_CURSOR_SECRET。同步切换携带版本的客户端及 UPSERT 预览。回退时同步回退客户端与服务，保留兼容索引及可空列，不删除历史。该流程尚未在生产演练。

@@ -150,7 +150,10 @@ public class StatusDefinitionService {
         if (StringUtils.isBlank(transitionId)) {
             throw new IllegalArgumentException("transitionId 不能为空");
         }
-        StatusWorkflowVO workflow = getWorkflow(projectId, typeCode);
+        return findTransition(getWorkflow(projectId, typeCode), fromStatus, transitionId);
+    }
+
+    private TransitionVO findTransition(StatusWorkflowVO workflow, String fromStatus, String transitionId) {
         TransitionVO found = findTransitionInStatus(findStatus(workflow.getStatuses(), fromStatus), transitionId);
         if (found == null) {
             throw new IllegalArgumentException("流转不存在: " + transitionId);
@@ -177,12 +180,15 @@ public class StatusDefinitionService {
     }
 
     public void validateTransition(Long projectId, String typeCode, String fromStatus, String transitionId) {
-        TransitionVO transition = findTransition(projectId, typeCode, fromStatus, transitionId);
+        resolveTransition(getWorkflow(projectId, typeCode), fromStatus, transitionId);
+    }
+
+    public TransitionVO resolveTransition(StatusWorkflowVO workflow, String fromStatus, String transitionId) {
+        TransitionVO transition = findTransition(workflow, fromStatus, transitionId);
         if (StringUtils.isBlank(transition.getToStatus())) {
             throw new IllegalArgumentException("流转缺少目标状态: " + transitionId);
         }
         String toStatus = transition.getToStatus().trim();
-        StatusWorkflowVO workflow = getWorkflow(projectId, typeCode);
         Set<String> regularCodes = workflow.getStatuses().stream()
                 .map(StatusDefinitionVO::getStatusCode)
                 .filter(Objects::nonNull)
@@ -196,6 +202,7 @@ public class StatusDefinitionService {
         if (StringUtils.isNotBlank(fromStatus) && !regularCodes.contains(fromStatus)) {
             throw new IllegalArgumentException("当前状态不存在: " + fromStatus);
         }
+        return transition;
     }
 
     @Transactional
@@ -209,6 +216,7 @@ public class StatusDefinitionService {
         }
         ensureTransitionIdsAndNames(statuses);
         validateWorkflowPayload(statuses);
+        requireCompatible(projectId, typeCode, statuses);
         statusDefinitionMapper.delete(Wrappers.<PmStatusDefinition>lambdaQuery()
                 .eq(PmStatusDefinition::getProjectId, projectId)
                 .eq(PmStatusDefinition::getTypeCode, typeCode));
@@ -230,9 +238,33 @@ public class StatusDefinitionService {
         }
     }
 
+    private void requireCompatible(Long projectId, String typeCode, List<StatusDefinitionVO> states) {
+        workItemMapper.lockProject(projectId);
+        var codes = states.stream().map(s -> s.getStatusCode().trim()).collect(Collectors.toSet());
+        // 当前读覆盖发布前已提交的创建、流转；发现首条不兼容实例即拒绝。
+        var blocked = workItemMapper.selectOne(Wrappers.<PmWorkItem>lambdaQuery()
+                .select(PmWorkItem::getStatus)
+                .eq(PmWorkItem::getProjectId, projectId).eq(PmWorkItem::getTypeCode, typeCode)
+                .notIn(PmWorkItem::getStatus, codes).last("LIMIT 1 FOR SHARE"));
+        if (blocked != null) throw new IllegalArgumentException("仍有工作项使用状态 " + blocked.getStatus());
+        var deadEnds = states.stream()
+                .filter(state -> !Integer.valueOf(1).equals(state.getIsFinal()))
+                .filter(state -> state.getTransitions() == null || state.getTransitions().stream()
+                        .noneMatch(edge -> !state.getStatusCode().trim().equals(edge.getToStatus().trim())))
+                .map(state -> state.getStatusCode().trim()).collect(Collectors.toSet());
+        if (!deadEnds.isEmpty() && workItemMapper.selectOne(Wrappers.<PmWorkItem>lambdaQuery()
+                .select(PmWorkItem::getStatus)
+                .eq(PmWorkItem::getProjectId, projectId).eq(PmWorkItem::getTypeCode, typeCode)
+                .in(PmWorkItem::getStatus, deadEnds).last("LIMIT 1 FOR SHARE")) != null) {
+            throw new IllegalArgumentException("仍有工作项处于没有出口的非终态，请保留流转或标记终态");
+        }
+    }
+
     @Transactional
     public void resetWorkflow(Long projectId, String typeCode) {
         projectAccessGuard.assertAccess(projectId);
+        var defaults = listByScope(null, typeCode);
+        requireCompatible(projectId, typeCode, toVoList(defaults.isEmpty() ? defaultStatuses(typeCode) : defaults));
         statusDefinitionMapper.delete(Wrappers.<PmStatusDefinition>lambdaQuery()
                 .eq(PmStatusDefinition::getProjectId, projectId)
                 .eq(PmStatusDefinition::getTypeCode, typeCode));
@@ -353,6 +385,7 @@ public class StatusDefinitionService {
                 throw new IllegalArgumentException("状态编码与名称不能为空");
             }
             String code = item.getStatusCode().trim();
+            if (code.length() > 64) throw new IllegalArgumentException("状态编码超过 64 位");
             if (LEGACY_ANY_STATUS_CODE.equals(code)) {
                 throw new IllegalArgumentException("不支持的状态编码: " + code);
             }
@@ -403,6 +436,17 @@ public class StatusDefinitionService {
                 validatePostFunctions(fromCode, transition);
             }
         }
+        Set<String> reachable = new HashSet<>();
+        var byCode = statuses.stream().collect(Collectors.toMap(st -> st.getStatusCode().trim(), st -> st));
+        var queue = new java.util.ArrayDeque<String>();
+        statuses.stream().filter(st -> Integer.valueOf(1).equals(st.getIsInitial()))
+                .forEach(st -> queue.add(st.getStatusCode().trim()));
+        while (!queue.isEmpty()) {
+            String code = queue.remove();
+            if (!reachable.add(code)) continue;
+            byCode.get(code).getTransitions().forEach(edge -> queue.add(edge.getToStatus()));
+        }
+        if (!reachable.containsAll(codes)) throw new IllegalArgumentException("存在从初态不可达的状态");
     }
 
     private void validateConditions(String fromCode, TransitionVO transition) {

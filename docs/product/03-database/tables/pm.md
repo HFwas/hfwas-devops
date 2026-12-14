@@ -1,9 +1,9 @@
 # 项目管理（PM）数据字典
 
-> 日期：2026-10-21
-> 版本：v0.2
+> 日期：2026-12-14
+> 版本：v0.3
 > 状态：已完成（表级）
-> 数据来源：`backend/db-migration/src/main/resources/db/migration/V1__initial_schema.sql`、`V2__seed_system_data.sql`、`V3__pm_backend_shared_foundation.sql`
+> 数据来源：`backend/db-migration/src/main/resources/db/migration/V1__initial_schema.sql`、`V2__seed_system_data.sql`、`V3__pm_backend_shared_foundation.sql`、V4–V6
 
 ### 变更记录
 
@@ -11,6 +11,7 @@
 |------|------|----------|
 | v0.1 | 2026-10-17 | 初版：15 张 pm_* 表 + 重复 sys_user 说明 |
 | v0.2 | 2026-10-21 | V3：事项补 `end_time`/`version`；类型补内置/描述/模板；字段补批量属性；活动批次号改字符串并放宽值长度；新增关注者与批量动作配置表；补索引与迭代种子 |
+| v0.3 | 2026-12-14 | 新增 V4 元数据索引、V5 工作项索引和 V6 活动追踪列 |
 
 ---
 
@@ -174,6 +175,9 @@
 | 字段 | 说明 |
 |------|------|
 | `id` / `work_item_id` / `batch_id` | 主键、事项、批次（UUID 字符串 `VARCHAR(64)`） |
+| `item_version` | 操作后的版本，关联操作取源项当前版本 |
+| `action_code` | CREATE、EDIT、TRANSITION、DELETE、LINK_ADD |
+| `request_key` | 请求上下文 requestId，最长 96 字符，不用于去重 |
 | `event_type` | 事件类型（创建/更新/流转/评论等） |
 | `actor_id` / `actor_name` | 操作人 |
 | `field_key` / `field_name` / `field_type` | 变更字段 |
@@ -263,7 +267,7 @@ JSON 结构：
 |------|------|
 | `V1__initial_schema.sql` | 56 张表基线，含 15 张 `pm_*` 表 |
 | `V2__seed_system_data.sql` | 系统种子：4 个事项类型、16 条状态定义 |
-| `V3__pm_backend_shared_foundation.sql` | 截止时间/乐观锁、类型元数据、字段批量属性、活动批次号、关注者、批量动作配置、迭代类型与索引 |
+| `V3__pm_backend_shared_foundation.sql`、V4–V6 | 截止时间/乐观锁、类型元数据、字段批量属性、活动批次号、关注者、批量动作配置、迭代类型与索引 |
 
 V3 新增/修改：
 
@@ -289,3 +293,13 @@ V3 新增/修改：
 | 字段/布局/方案 | `PmFieldDefinitionService`、`PmFieldLayoutService`、`PmIssueTypeSchemeService` |
 | 状态工作流 | `PmStatusWorkflowService` |
 | 保存视图 | `PmSavedViewService` |
+
+## V4–V6 增量
+
+V4 为字段范围、工作流范围、选项顺序以及关联正反两向增加索引。V5 在 pm_work_item 增加 ix_pm_project_created(project_id,del_flag,create_time,id) 和 ix_pm_board_updated(project_id,type_code,del_flag,status,update_time,id)。上线前核对重复索引、可用空间和长事务，DDL 仍需元数据锁。V6 不回填历史数据。
+
+| 表 | 列 | 类型 | 长度 | 允许空 | 默认值 | 主键 | 唯一 | 索引 | 说明 |
+|---|---|---|---|---|---|---|---|---|---|
+| pm_work_item_activity | item_version | BIGINT | — | 是 | NULL | 否 | 否 | 无 | 工作项版本 |
+| pm_work_item_activity | action_code | VARCHAR | 64 | 是 | NULL | 否 | 否 | 无 | 操作类别 |
+| pm_work_item_activity | request_key | VARCHAR | 96 | 是 | NULL | 否 | 否 | 无 | 请求关联标识 |

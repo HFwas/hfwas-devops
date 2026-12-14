@@ -69,11 +69,19 @@ public class WorkItemActivityService {
     }
 
     @Transactional
+    public void recordDelete(PmWorkItem item) {
+        var row = baseRow(item.getId(), "DELETE");
+        row.setItemVersion(item.getVersion() + 1);
+        activityMapper.insert(row);
+    }
+
+    @Transactional
     public void recordCreate(PmWorkItem item) {
         if (item == null || item.getId() == null) {
             return;
         }
         PmWorkItemActivity row = baseRow(item.getId(), EVENT_CREATE);
+        row.setItemVersion(item.getVersion());
         row.setFieldName("工作项");
         activityMapper.insert(row);
     }
@@ -86,6 +94,12 @@ public class WorkItemActivityService {
     @Transactional
     public void recordChanges(PmWorkItem oldItem, PmWorkItem newItem,
                               List<FieldDefinition> definitions, String batchId) {
+        recordChanges(oldItem, newItem, definitions, batchId, Map.of());
+    }
+
+    @Transactional
+    public void recordChanges(PmWorkItem oldItem, PmWorkItem newItem, List<FieldDefinition> definitions,
+                              String batchId, Map<String, String> labels) {
         if (newItem == null || newItem.getId() == null) {
             return;
         }
@@ -106,14 +120,21 @@ public class WorkItemActivityService {
                 continue;
             }
             PmWorkItemActivity row = baseRow(newItem.getId(), EVENT_FIELD_CHANGE);
+            row.setItemVersion(newItem.getVersion());
+            row.setActionCode(labels.isEmpty() ? "EDIT" : "TRANSITION");
             row.setBatchId(resolvedBatchId);
             row.setFieldKey(change.getFieldKey());
             row.setFieldName(change.getFieldName());
             row.setFieldType(change.getFieldType());
             row.setOldValue(displayResolver.serializeValue(change.getOldValue()));
             row.setNewValue(displayResolver.serializeValue(change.getNewValue()));
-            row.setOldLabel(displayResolver.toLabel(newItem, def, change.getOldValue()));
-            row.setNewLabel(displayResolver.toLabel(newItem, def, change.getNewValue()));
+            if ("status".equals(change.getFieldKey()) && !labels.isEmpty()) {
+                row.setOldLabel(labels.get(oldItem.getStatus()));
+                row.setNewLabel(labels.get(newItem.getStatus()));
+            } else {
+                row.setOldLabel(displayResolver.toLabel(newItem, def, change.getOldValue()));
+                row.setNewLabel(displayResolver.toLabel(newItem, def, change.getNewValue()));
+            }
             activityMapper.insert(row);
         }
     }
@@ -127,6 +148,7 @@ public class WorkItemActivityService {
         }
         keyEnricher.enrich(target);
         PmWorkItemActivity row = baseRow(sourceId, EVENT_LINK_ADD);
+        row.setItemVersion(source.getVersion());
         row.setFieldName("关联");
         row.setFieldType("LINK");
         row.setNewLabel(target.getItemKey() != null ? target.getItemKey() : "#" + target.getItemNo());
@@ -147,6 +169,8 @@ public class WorkItemActivityService {
         PmWorkItemActivity row = new PmWorkItemActivity();
         row.setWorkItemId(workItemId);
         row.setEventType(eventType);
+        row.setActionCode(eventType);
+        row.setRequestKey(StringUtils.left(org.slf4j.MDC.get("requestId"), 96));
         row.setActorId(currentUserAccessor.currentUserId());
         row.setActorName(currentUserAccessor.currentDisplayName());
         return row;
@@ -165,6 +189,9 @@ public class WorkItemActivityService {
         vo.setId(row.getId());
         vo.setWorkItemId(row.getWorkItemId());
         vo.setBatchId(row.getBatchId());
+        vo.setItemVersion(row.getItemVersion());
+        vo.setActionCode(row.getActionCode());
+        vo.setRequestKey(row.getRequestKey());
         vo.setEventType(row.getEventType());
         vo.setActorId(row.getActorId());
         vo.setActorName(row.getActorName());

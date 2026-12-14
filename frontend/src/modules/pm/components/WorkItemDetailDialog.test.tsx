@@ -23,7 +23,7 @@ vi.mock('@/modules/pm/api', () => ({
     listComments: vi.fn(),
     countComments: vi.fn(),
     saveComment: vi.fn(),
-    listActivities: vi.fn(),
+    listActivitiesPage: vi.fn(),
   },
   pmStatusApi: { options: vi.fn(), allowed: vi.fn() },
   pmModuleApi: { flat: vi.fn() },
@@ -123,7 +123,7 @@ describe('WorkItemDetailDialog', () => {
     vi.mocked(pmWorkItemApi.listComments).mockResolvedValue([])
     vi.mocked(pmWorkItemApi.countComments).mockResolvedValue(2)
     vi.mocked(pmWorkItemApi.saveComment).mockResolvedValue(1)
-    vi.mocked(pmWorkItemApi.listActivities).mockResolvedValue([])
+    vi.mocked(pmWorkItemApi.listActivitiesPage).mockResolvedValue({ records: [], current: 1, pages: 0, total: 0, size: 50 })
     vi.mocked(pmWorkItemApi.delete).mockResolvedValue(undefined)
     vi.mocked(pmStatusApi.options).mockResolvedValue(statusOptions as never)
     vi.mocked(pmStatusApi.allowed).mockResolvedValue({ transitions: [{ id: 't1', name: '完成', toStatus: 'done', toStatusName: '已完成' }] } as never)

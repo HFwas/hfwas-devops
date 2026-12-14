@@ -2,7 +2,6 @@ package com.hfwas.devops.pm.field.spi.handler;
 
 import com.hfwas.devops.pm.field.model.FieldDefinition;
 import com.hfwas.devops.pm.field.model.FieldType;
-import com.hfwas.devops.pm.query.model.QueryCondition;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -24,8 +23,4 @@ public class SelectFieldTypeHandler extends AbstractFieldTypeHandler {
         return raw == null ? null : String.valueOf(raw);
     }
 
-    @Override
-    public String buildQuerySql(FieldDefinition definition, QueryCondition condition) {
-        return buildCustomFieldSql(definition.getFieldKey(), condition);
-    }
 }

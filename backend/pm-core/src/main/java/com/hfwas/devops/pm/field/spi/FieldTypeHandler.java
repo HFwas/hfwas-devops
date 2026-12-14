@@ -2,7 +2,6 @@ package com.hfwas.devops.pm.field.spi;
 
 import com.hfwas.devops.pm.field.model.FieldDefinition;
 import com.hfwas.devops.pm.field.model.FieldType;
-import com.hfwas.devops.pm.query.model.QueryCondition;
 
 public interface FieldTypeHandler {
     FieldType type();
@@ -15,5 +14,7 @@ public interface FieldTypeHandler {
         return true;
     }
 
-    String buildQuerySql(FieldDefinition definition, QueryCondition condition);
+    default String comparisonCastType() {
+        return null;
+    }
 }

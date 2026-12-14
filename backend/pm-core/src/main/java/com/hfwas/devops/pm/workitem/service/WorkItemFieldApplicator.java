@@ -39,10 +39,9 @@ public class WorkItemFieldApplicator {
             } else {
                 custom.put(key, normalized);
             }
-        } else if (rawValue == null) {
-            custom.remove(key);
         } else {
-            custom.put(key, rawValue);
+            throw new com.hfwas.devops.common.error.BizException(
+                    com.hfwas.devops.common.error.ResultCode.FIELD_UNKNOWN, "未知字段 " + key);
         }
         item.setCustomFields(custom);
     }
@@ -59,7 +58,7 @@ public class WorkItemFieldApplicator {
 
     private void applySystemField(PmWorkItem item, String fieldKey, Object value) {
         switch (fieldKey) {
-            case "title" -> item.setTitle(value != null ? String.valueOf(value) : null);
+            case "title" -> item.setTitle(value != null ? String.valueOf(value).trim() : null);
             case "description" -> item.setDescription(value != null ? String.valueOf(value) : null);
             case "priority" -> item.setPriority(value != null ? String.valueOf(value) : null);
             case "assignee_id" -> item.setAssigneeId(toLong(value));
@@ -68,8 +67,7 @@ public class WorkItemFieldApplicator {
             case "parent_id" -> item.setParentId(toLong(value));
             case "sprint_id" -> item.setSprintId(toLong(value));
             case "end_time" -> item.setEndTime(PmDateTimeUtils.parseDateTime(value));
-            default -> {
-            }
+            default -> throw new IllegalArgumentException("字段不可写 " + fieldKey);
         }
     }
 

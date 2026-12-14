@@ -1,8 +1,6 @@
 package com.hfwas.devops.pm.workitem.service;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hfwas.devops.pm.workitem.entity.PmProjectSequence;
-import com.hfwas.devops.pm.workitem.entity.PmWorkItem;
 import com.hfwas.devops.pm.workitem.mapper.PmProjectSequenceMapper;
 import com.hfwas.devops.pm.workitem.mapper.PmWorkItemMapper;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +30,7 @@ public class WorkItemSequenceService {
             }
         }
         int itemNo = sequence.getNextItemNo();
-        sequence.setNextItemNo(itemNo + 1);
+        sequence.setNextItemNo(Math.incrementExact(itemNo));
         sequenceMapper.updateById(sequence);
         return itemNo;
     }
@@ -52,13 +50,7 @@ public class WorkItemSequenceService {
     }
 
     private int resolveStartItemNo(Long projectId) {
-        PmWorkItem latest = workItemMapper.selectOne(
-                Wrappers.<PmWorkItem>lambdaQuery()
-                        .eq(PmWorkItem::getProjectId, projectId)
-                        .isNotNull(PmWorkItem::getItemNo)
-                        .orderByDesc(PmWorkItem::getItemNo)
-                        .last("LIMIT 1")
-        );
-        return latest == null || latest.getItemNo() == null ? 1 : latest.getItemNo() + 1;
+        Integer max = workItemMapper.maxAllocatedNumber(projectId);
+        return max == null ? 1 : Math.incrementExact(max);
     }
 }

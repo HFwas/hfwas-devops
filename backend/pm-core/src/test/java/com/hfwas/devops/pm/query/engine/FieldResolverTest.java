@@ -29,6 +29,7 @@ class FieldResolverTest {
     void setUp() {
         FieldTypeRegistry registry = new FieldTypeRegistry(List.of(
                 new TextFieldTypeHandler(),
+                new com.hfwas.devops.pm.field.spi.handler.MultiSelectFieldTypeHandler(),
                 new NumberFieldTypeHandler(),
                 new DateFieldTypeHandler(),
                 new DateTimeFieldTypeHandler()));
@@ -101,6 +102,15 @@ class FieldResolverTest {
                 .isEqualTo(ResultCode.FIELD_UNKNOWN.getCode());
     }
 
+    @Test
+    void customValueIsBoundRatherThanEmbedded() {
+        var wrapper = new QueryWrapper<PmWorkItem>();
+        resolver.applyCondition(wrapper, condition("custom.note", QueryOperator.EQ, "O'Brien"),
+                Map.of("note", definition("note", "TEXT")));
+        assertThat(wrapper.getSqlSegment()).doesNotContain("O'Brien").contains("paramNameValuePairs");
+        assertThat(wrapper.getParamNameValuePairs().values()).contains("O'Brien");
+    }
+
     private QueryCondition condition(String field, QueryOperator operator, Object value) {
         QueryCondition condition = new QueryCondition();
         condition.setField(field);
@@ -116,5 +126,20 @@ class FieldResolverTest {
         definition.setFieldType(type);
         definition.setSystemFlag(0);
         return definition;
+    }
+
+    @Test
+    void multiSelectBudgetAppliesToEveryMembershipOperator() {
+        var definitions = Map.of("tags", definition("tags", "MULTI_SELECT"));
+        for (var op : List.of(QueryOperator.EQ, QueryOperator.NE, QueryOperator.IN, QueryOperator.NOT_IN)) {
+            for (int size : List.of(0, 101)) {
+                var query = condition("custom.tags", op, java.util.Collections.nCopies(size, "a"));
+                assertThatThrownBy(() -> resolver.applyCondition(new QueryWrapper<>(), query, definitions))
+                        .isInstanceOf(IllegalArgumentException.class);
+            }
+            var wrapper = new QueryWrapper<PmWorkItem>();
+            resolver.applyCondition(wrapper, condition("custom.tags", op, java.util.Collections.nCopies(100, "a")), definitions);
+            assertThat(wrapper.getSqlSegment()).contains("JSON_CONTAINS");
+        }
     }
 }
