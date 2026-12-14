@@ -1,6 +1,7 @@
 package com.hfwas.devops.pm.workitem.service;
 
 import com.hfwas.devops.pm.common.PmDateTimeUtils;
+import com.hfwas.devops.pm.field.SystemFieldRegistry;
 import com.hfwas.devops.pm.query.model.QueryCondition;
 import com.hfwas.devops.pm.query.model.QueryConditionGroup;
 import com.hfwas.devops.pm.query.model.QueryLogic;
@@ -18,7 +19,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -32,12 +32,6 @@ public class TransitionConditionEvaluator {
 
     private static final Pattern TEMPORAL_PATTERN =
             Pattern.compile("^\\d{4}-\\d{2}-\\d{2}([ T]\\d{2}:\\d{2}(:\\d{2})?)?$");
-
-    private static final Set<String> SYSTEM_FIELDS = Set.of(
-            "title", "description", "status", "type_code", "priority", "assignee_id", "reporter_id",
-            "parent_id", "project_id", "item_no", "create_time", "update_time", "sprint_id", "module_id",
-            "end_time"
-    );
 
     private final CurrentUserAccessor currentUserAccessor;
 
@@ -143,27 +137,10 @@ public class TransitionConditionEvaluator {
             Map<String, Object> custom = item.getCustomFields();
             return custom != null ? custom.get(key) : null;
         }
-        if (!SYSTEM_FIELDS.contains(field)) {
+        if (!SystemFieldRegistry.FILTERABLE.contains(field)) {
             throw new IllegalArgumentException("Unknown system field: " + field);
         }
-        return switch (field) {
-            case "title" -> item.getTitle();
-            case "description" -> item.getDescription();
-            case "status" -> item.getStatus();
-            case "type_code" -> item.getTypeCode();
-            case "priority" -> item.getPriority();
-            case "assignee_id" -> item.getAssigneeId();
-            case "reporter_id" -> item.getReporterId();
-            case "parent_id" -> item.getParentId();
-            case "project_id" -> item.getProjectId();
-            case "item_no" -> item.getItemNo();
-            case "create_time" -> item.getCreateTime();
-            case "update_time" -> item.getUpdateTime();
-            case "sprint_id" -> item.getSprintId();
-            case "module_id" -> item.getModuleId();
-            case "end_time" -> item.getEndTime();
-            default -> null;
-        };
+        return SystemFieldRegistry.read(item, field);
     }
 
     private boolean compare(Object actual, QueryOperator op, Object expected) {

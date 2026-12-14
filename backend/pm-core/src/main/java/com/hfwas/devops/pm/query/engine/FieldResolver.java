@@ -3,6 +3,7 @@ package com.hfwas.devops.pm.query.engine;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.hfwas.devops.common.error.BizException;
 import com.hfwas.devops.common.error.ResultCode;
+import com.hfwas.devops.pm.field.SystemFieldRegistry;
 import com.hfwas.devops.pm.field.engine.FieldTypeRegistry;
 import com.hfwas.devops.pm.field.model.FieldDefinition;
 import com.hfwas.devops.pm.query.model.*;
@@ -16,28 +17,6 @@ import java.util.*;
 @Component
 @RequiredArgsConstructor
 public class FieldResolver {
-
-    private static final Set<String> SYSTEM_FIELDS = Set.of(
-            "title", "description", "status", "type_code", "priority", "assignee_id", "reporter_id",
-            "parent_id", "project_id", "item_no", "create_time", "update_time", "sprint_id", "module_id",
-            "end_time"
-    );
-
-    private static final Map<String, String> COLUMN_MAP = Map.ofEntries(
-            Map.entry("description", "description"),
-            Map.entry("type_code", "type_code"),
-            Map.entry("assignee_id", "assignee_id"),
-            Map.entry("reporter_id", "reporter_id"),
-            Map.entry("parent_id", "parent_id"),
-            Map.entry("project_id", "project_id"),
-            Map.entry("item_no", "item_no"),
-            Map.entry("sprint_id", "sprint_id"),
-            Map.entry("module_id", "module_id"),
-            Map.entry("create_time", "create_time"),
-            Map.entry("update_time", "update_time"),
-            Map.entry("end_time", "end_time")
-    );
-
     private final FieldTypeRegistry fieldTypeRegistry;
 
     public void applyCondition(QueryWrapper<PmWorkItem> wrapper,
@@ -95,17 +74,16 @@ public class FieldResolver {
             }
             return;
         }
-        if (!SYSTEM_FIELDS.contains(field)) {
+        if (!SystemFieldRegistry.FILTERABLE.contains(field)) {
             throw new IllegalArgumentException("Unknown system field: " + field);
         }
         applySystemCondition(wrapper, field, condition);
     }
 
     private void applySystemCondition(QueryWrapper<PmWorkItem> wrapper, String field, QueryCondition condition) {
-        String column = COLUMN_MAP.getOrDefault(field, field);
         QueryOperator op = condition.getOperator();
         Object value = "end_time".equals(field) ? normalizeTemporal(condition.getValue()) : condition.getValue();
-        applyBound(wrapper, column, op, value);
+        applyBound(wrapper, field, op, value);
     }
 
     String sortExpression(FieldDefinition field) {

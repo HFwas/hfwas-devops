@@ -2,6 +2,7 @@ package com.hfwas.devops.pm.workitem.io;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hfwas.devops.pm.common.PmDateTimeUtils;
+import com.hfwas.devops.pm.field.SystemFieldRegistry;
 import com.hfwas.devops.pm.field.model.FieldDefinition;
 import com.hfwas.devops.pm.field.model.ResolvedFieldOption;
 import com.hfwas.devops.pm.field.service.FieldDefinitionService;
@@ -155,37 +156,17 @@ public class WorkItemIoValueCodec {
     }
 
     private void applySystem(PmWorkItem item, String fieldKey, Object value) {
-        switch (fieldKey) {
-            case "title" -> item.setTitle(String.valueOf(value));
-            case "description" -> item.setDescription(String.valueOf(value));
-            case "status" -> item.setStatus(String.valueOf(value));
-            case "priority" -> item.setPriority(String.valueOf(value));
-            case "assignee_id" -> item.setAssigneeId(toLong(value));
-            case "reporter_id" -> item.setReporterId(toLong(value));
-            case "module_id" -> item.setModuleId(toLong(value));
-            case "parent_id" -> item.setParentId(toLong(value));
-            case "sprint_id" -> item.setSprintId(toLong(value));
-            case "end_time" -> item.setEndTime(PmDateTimeUtils.parseDateTime(value));
-            default -> {
-            }
+        // 导入初态已由导入流程解析，普通更新仍不允许写入状态。
+        if ("status".equals(fieldKey)) {
+            item.setStatus(value.toString());
+        } else if (SystemFieldRegistry.MUTABLE.contains(fieldKey)) {
+            SystemFieldRegistry.write(item, fieldKey, value);
         }
     }
 
     private Object readRaw(PmWorkItem item, WorkItemIoColumn column, FieldDefinition def) {
         if (column.isSystemField() && !WorkItemIoFieldRegistry.ITEM_KEY.equals(column.getFieldKey())) {
-            return switch (column.getFieldKey()) {
-                case "title" -> item.getTitle();
-                case "description" -> item.getDescription();
-                case "status" -> item.getStatus();
-                case "priority" -> item.getPriority();
-                case "assignee_id" -> item.getAssigneeId();
-                case "reporter_id" -> item.getReporterId();
-                case "module_id" -> item.getModuleId();
-                case "parent_id" -> item.getParentId();
-                case "sprint_id" -> item.getSprintId();
-                case "end_time" -> item.getEndTime();
-                default -> null;
-            };
+            return SystemFieldRegistry.read(item, column.getFieldKey());
         }
         return item.getCustomFields() != null ? item.getCustomFields().get(column.getFieldKey()) : null;
     }

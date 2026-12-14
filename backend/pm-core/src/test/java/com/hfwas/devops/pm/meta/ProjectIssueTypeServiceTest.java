@@ -48,9 +48,9 @@ class ProjectIssueTypeServiceTest {
 
         assertThat(result).hasSize(2);
         assertThat(result.get(0).getWorkItemCount()).isEqualTo(5);
-        assertThat(result.get(0).getFieldCount()).isEqualTo(9);
+        assertThat(result.get(0).getFieldCount()).isEqualTo(12);
         assertThat(result.get(1).getWorkItemCount()).isZero();
-        assertThat(result.get(1).getFieldCount()).isEqualTo(8);
+        assertThat(result.get(1).getFieldCount()).isEqualTo(11);
         org.mockito.Mockito.verify(projectAccessGuard).assertAccess(eq(10L));
     }
 

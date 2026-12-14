@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hfwas.devops.pm.common.IdUtils;
 import com.hfwas.devops.pm.field.DetailTabCatalog;
 import com.hfwas.devops.pm.field.FeatureCatalog;
+import com.hfwas.devops.pm.field.SystemFieldRegistry;
 import com.hfwas.devops.pm.field.mapper.FieldDefinitionMapper;
 import com.hfwas.devops.pm.field.model.*;
 import com.hfwas.devops.pm.meta.PmWorkItemType;
@@ -20,10 +21,6 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class FieldSchemeService {
-
-    public static final Set<String> SYSTEM_FIELD_KEYS = Set.of(
-            "title", "description", "status", "priority", "assignee_id", "module_id", "type_code");
-
     private final FieldDefinitionService fieldDefinitionService;
     private final FieldLayoutService fieldLayoutService;
     private final FieldDefinitionMapper fieldDefinitionMapper;
@@ -82,7 +79,7 @@ public class FieldSchemeService {
                     continue;
                 }
                 String key = exported.getFieldKey().trim();
-                if (SYSTEM_FIELD_KEYS.contains(key)) {
+                if (SystemFieldRegistry.reserved(key)) {
                     result.getWarnings().add("跳过系统字段: " + key);
                     result.setFieldsSkipped(result.getFieldsSkipped() + 1);
                     continue;
@@ -137,7 +134,7 @@ public class FieldSchemeService {
                     continue;
                 }
                 String key = exported.getFieldKey().trim();
-                if (SYSTEM_FIELD_KEYS.contains(key)) {
+                if (SystemFieldRegistry.reserved(key)) {
                     continue;
                 }
                 if (existingKeys.contains(key) || findCustomByKey(projectId, key) != null) {
@@ -275,7 +272,7 @@ public class FieldSchemeService {
         sanitized.setCreateFields(filterLayoutKeys(sanitized.getCreateFields(), customKeys));
         sanitized.setDetailTabs(DetailTabCatalog.sanitize(sanitized.getDetailTabs()));
         LinkedHashSet<String> featureAllowed = new LinkedHashSet<>();
-        featureAllowed.addAll(SYSTEM_FIELD_KEYS);
+        featureAllowed.addAll(SystemFieldRegistry.LAYOUT);
         featureAllowed.add("itemKey");
         featureAllowed.addAll(customKeys);
         sanitized.setFeatures(FeatureCatalog.sanitize(sanitized.getFeatures(), featureAllowed));
@@ -287,7 +284,7 @@ public class FieldSchemeService {
             return new ArrayList<>();
         }
         LinkedHashSet<String> allowed = new LinkedHashSet<>();
-        allowed.addAll(SYSTEM_FIELD_KEYS);
+        allowed.addAll(SystemFieldRegistry.LAYOUT);
         allowed.addAll(customKeys);
         return keys.stream()
                 .filter(k -> k != null && allowed.contains(k.trim()))

@@ -1,10 +1,13 @@
 package com.hfwas.devops.pm.workitem.service;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hfwas.devops.common.error.BizException;
 import com.hfwas.devops.common.error.ResultCode;
+import com.hfwas.devops.pm.field.SystemFieldRegistry;
+import com.hfwas.devops.pm.meta.PmWorkItemType;
+import com.hfwas.devops.pm.meta.PmWorkItemTypeMapper;
 import com.hfwas.devops.pm.project.service.ProjectAccessGuard;
 import com.hfwas.devops.pm.query.model.QueryCondition;
 import com.hfwas.devops.pm.query.model.QueryConditionGroup;
@@ -13,8 +16,6 @@ import com.hfwas.devops.pm.workitem.entity.PmStatusDefinition;
 import com.hfwas.devops.pm.workitem.entity.PmWorkItem;
 import com.hfwas.devops.pm.workitem.mapper.PmStatusDefinitionMapper;
 import com.hfwas.devops.pm.workitem.mapper.PmWorkItemMapper;
-import com.hfwas.devops.pm.meta.PmWorkItemType;
-import com.hfwas.devops.pm.meta.PmWorkItemTypeMapper;
 import com.hfwas.devops.pm.workitem.model.AllowedTransitionsVO;
 import com.hfwas.devops.pm.workitem.model.StatusDefinitionVO;
 import com.hfwas.devops.pm.workitem.model.StatusWorkflowVO;
@@ -47,12 +48,6 @@ import java.util.stream.Collectors;
 public class StatusDefinitionService {
 
     private static final String LEGACY_ANY_STATUS_CODE = "__any__";
-
-    private static final Set<String> CONDITION_SYSTEM_FIELDS = Set.of(
-            "title", "description", "status", "type_code", "priority", "assignee_id", "reporter_id",
-            "parent_id", "project_id", "item_no", "create_time", "update_time", "sprint_id", "module_id",
-            "end_time"
-    );
 
     private final PmStatusDefinitionMapper statusDefinitionMapper;
     private final PmWorkItemMapper workItemMapper;
@@ -493,7 +488,7 @@ public class StatusDefinitionService {
             if (field.length() <= "custom.".length()) {
                 throw new IllegalArgumentException("自定义字段 key 不能为空（" + path + "）");
             }
-        } else if (!CONDITION_SYSTEM_FIELDS.contains(field)) {
+        } else if (!SystemFieldRegistry.FILTERABLE.contains(field)) {
             throw new IllegalArgumentException("不支持的条件字段: " + field + "（" + path + "）");
         }
         if (condition.getOperator() == null) {

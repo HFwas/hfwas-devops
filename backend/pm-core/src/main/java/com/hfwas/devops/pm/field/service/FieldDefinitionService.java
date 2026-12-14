@@ -4,14 +4,15 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hfwas.devops.common.error.BizException;
 import com.hfwas.devops.common.error.ResultCode;
 import com.hfwas.devops.pm.common.IdUtils;
+import com.hfwas.devops.pm.field.SystemFieldRegistry;
 import com.hfwas.devops.pm.field.mapper.FieldDefinitionMapper;
 import com.hfwas.devops.pm.field.mapper.FieldOptionMapper;
 import com.hfwas.devops.pm.field.model.FieldDefinition;
 import com.hfwas.devops.pm.field.model.FieldOption;
 import com.hfwas.devops.pm.field.model.FieldOptionSource;
 import com.hfwas.devops.pm.field.model.FieldRemoteOptionsConfig;
-import com.hfwas.devops.pm.field.model.ResolvedFieldOption;
 import com.hfwas.devops.pm.field.model.RemoteOptionFetchResult;
+import com.hfwas.devops.pm.field.model.ResolvedFieldOption;
 import com.hfwas.devops.pm.field.model.TypeFieldLayoutConfig;
 import com.hfwas.devops.pm.project.service.ProjectService;
 import com.hfwas.devops.user.context.CurrentUserAccessor;
@@ -30,10 +31,6 @@ import java.util.Set;
 @Service
 @RequiredArgsConstructor
 public class FieldDefinitionService {
-
-    /** title/description/status/priority/assignee_id/module_id/type_code/end_time */
-    public static final int SYSTEM_FIELD_COUNT = 8;
-
     private final FieldDefinitionMapper fieldDefinitionMapper;
     private final FieldOptionMapper fieldOptionMapper;
     private final FieldLayoutService fieldLayoutService;
@@ -55,7 +52,7 @@ public class FieldDefinitionService {
     }
 
     public List<FieldDefinition> listRawByProjectAndType(Long projectId, String typeCode) {
-        List<FieldDefinition> systemFields = systemFieldDefinitions();
+        List<FieldDefinition> systemFields = SystemFieldRegistry.definitions();
         if (projectId == null) return systemFields;
         List<FieldDefinition> custom = fieldDefinitionMapper.selectList(
                 Wrappers.<FieldDefinition>lambdaQuery()
@@ -127,9 +124,7 @@ public class FieldDefinitionService {
         if (definition.getId() == null) {
             definition.setSystemFlag(0);
             String key = definition.getFieldKey();
-            if (systemFieldDefinitions().stream().anyMatch(field -> key.equalsIgnoreCase(field.getFieldKey()))
-                    || java.util.Set.of("id", "version", "project_id", "item_no", "custom_fields", "del_flag",
-                            "create_by", "create_time", "update_by", "update_time").contains(key.toLowerCase(java.util.Locale.ROOT))
+            if (SystemFieldRegistry.reserved(key)
                     || fieldDefinitionMapper.exists(Wrappers.<FieldDefinition>lambdaQuery()
                             .eq(FieldDefinition::getFieldKey, key)
                             .and(q -> q.isNull(FieldDefinition::getProjectId)
@@ -206,7 +201,7 @@ public class FieldDefinitionService {
 
     public List<FieldDefinition> listCatalogByProject(Long projectId) {
         projectService.assertProjectAccess(projectId);
-        List<FieldDefinition> system = systemFieldDefinitions();
+        List<FieldDefinition> system = SystemFieldRegistry.definitions();
         List<FieldDefinition> custom = fieldDefinitionMapper.selectList(
                 Wrappers.<FieldDefinition>lambdaQuery()
                         .isNotNull(FieldDefinition::getProjectId)
@@ -351,34 +346,5 @@ public class FieldDefinitionService {
             available.add(def);
         }
         return available;
-    }
-
-    private List<FieldDefinition> systemFieldDefinitions() {
-        List<FieldDefinition> list = new ArrayList<>();
-        list.add(system("title", "标题", "TEXT", 1, false));
-        list.add(system("description", "描述", "MARKDOWN", 2, false));
-        list.add(system("status", "状态", "STATUS", 3, false));
-        list.add(system("priority", "优先级", "PRIORITY", 4, true));
-        list.add(system("assignee_id", "负责人", "USER", 5, true));
-        list.add(system("module_id", "功能模块", "MODULE", 6, true));
-        list.add(system("type_code", "类型", "SELECT", 7, false));
-        list.add(system("end_time", "截止时间", "DATETIME", 8, true));
-        list.add(system("reporter_id", "报告人", "USER", 9, false));
-        list.add(system("parent_id", "父事项", "NUMBER", 10, false));
-        list.add(system("sprint_id", "迭代", "NUMBER", 11, false));
-        return list;
-    }
-
-    private FieldDefinition system(String key, String name, String type, int order, boolean batchEditable) {
-        FieldDefinition def = new FieldDefinition();
-        def.setFieldKey(key);
-        def.setFieldName(name);
-        def.setFieldType(type);
-        def.setSortOrder(order);
-        def.setSystemFlag(1);
-        def.setScope("system");
-        def.setBatchEditable(batchEditable ? 1 : 0);
-        def.setBatchOrder(order);
-        return def;
     }
 }

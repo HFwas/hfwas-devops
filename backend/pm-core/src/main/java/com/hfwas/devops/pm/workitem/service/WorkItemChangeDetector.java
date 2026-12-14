@@ -1,5 +1,6 @@
 package com.hfwas.devops.pm.workitem.service;
 
+import com.hfwas.devops.pm.field.SystemFieldRegistry;
 import com.hfwas.devops.pm.field.model.FieldDefinition;
 import com.hfwas.devops.pm.workitem.entity.PmWorkItem;
 import com.hfwas.devops.pm.workitem.model.WorkItemFieldChange;
@@ -46,26 +47,10 @@ public class WorkItemChangeDetector {
 
     private Object readValue(PmWorkItem item, FieldDefinition def) {
         if (def.getSystemFlag() != null && def.getSystemFlag() == 1) {
-            return readSystemValue(item, def.getFieldKey());
+            return SystemFieldRegistry.read(item, def.getFieldKey());
         }
         Map<String, Object> custom = item.getCustomFields();
         return custom != null ? custom.get(def.getFieldKey()) : null;
-    }
-
-    private Object readSystemValue(PmWorkItem item, String fieldKey) {
-        return switch (fieldKey) {
-            case "title" -> item.getTitle();
-            case "description" -> item.getDescription();
-            case "status" -> item.getStatus();
-            case "priority" -> item.getPriority();
-            case "assignee_id" -> item.getAssigneeId();
-            case "module_id" -> item.getModuleId();
-            case "reporter_id" -> item.getReporterId();
-            case "parent_id" -> item.getParentId();
-            case "sprint_id" -> item.getSprintId();
-            case "end_time" -> item.getEndTime();
-            default -> null;
-        };
     }
 
     private boolean valuesEqual(Object a, Object b) {

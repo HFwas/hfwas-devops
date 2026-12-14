@@ -5,15 +5,16 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hfwas.devops.common.error.BizException;
 import com.hfwas.devops.common.error.ResultCode;
+import com.hfwas.devops.pm.field.SystemFieldRegistry;
 import com.hfwas.devops.pm.field.model.FieldDefinition;
 import com.hfwas.devops.pm.field.service.FieldDefinitionService;
+import com.hfwas.devops.pm.project.service.ProjectAccessGuard;
 import com.hfwas.devops.pm.project.service.ProjectService;
 import com.hfwas.devops.pm.workitem.entity.PmWorkItem;
 import com.hfwas.devops.pm.workitem.mapper.PmWorkItemMapper;
 import com.hfwas.devops.pm.workitem.model.BatchFieldChangeVO;
 import com.hfwas.devops.pm.workitem.model.WorkItemPatchResult;
 import com.hfwas.devops.user.context.CurrentUserAccessor;
-import com.hfwas.devops.pm.project.service.ProjectAccessGuard;
 import com.hfwas.devops.user.message.MessageCategories;
 import com.hfwas.devops.user.message.model.SiteMessageCommand;
 import lombok.RequiredArgsConstructor;
@@ -25,21 +26,12 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class WorkItemWriteService {
-
-    private static final Set<String> SYSTEM_MUTABLE_FIELDS = Set.of(
-            "title", "description", "priority", "assignee_id", "reporter_id",
-            "parent_id", "module_id", "sprint_id", "end_time");
-    private static final Set<String> PROTECTED_FIELDS = Set.of(
-            "id", "project_id", "item_no", "type_code", "status", "version", "custom_fields", "del_flag",
-            "create_by", "create_time", "update_by", "update_time");
-
     private final PmWorkItemMapper workItemMapper;
     private final ProjectService projectService;
     private final FieldDefinitionService fieldDefinitionService;
@@ -66,9 +58,9 @@ public class WorkItemWriteService {
         validate(item, before, definitions);
         UpdateWrapper<PmWorkItem> wrapper = new UpdateWrapper<>();
         boolean changed = false;
-        for (String column : SYSTEM_MUTABLE_FIELDS) {
-            Object value = readSystemValue(item, column);
-            if (!java.util.Objects.equals(readSystemValue(before, column), value)) {
+        for (String column : SystemFieldRegistry.MUTABLE) {
+            Object value = SystemFieldRegistry.read(item, column);
+            if (!java.util.Objects.equals(SystemFieldRegistry.read(before, column), value)) {
                 wrapper.set(column, value);
                 changed = true;
             }
@@ -163,11 +155,12 @@ public class WorkItemWriteService {
         List<BatchFieldChangeVO> changes = new ArrayList<>();
         for (Map.Entry<String, Object> entry : patch.entrySet()) {
             String fieldKey = entry.getKey() == null ? null : entry.getKey().trim();
-            if (StringUtils.isBlank(fieldKey) || PROTECTED_FIELDS.contains(fieldKey)) {
+            if (StringUtils.isBlank(fieldKey)
+                    || (SystemFieldRegistry.reserved(fieldKey) && !SystemFieldRegistry.MUTABLE.contains(fieldKey))) {
                 throw new BizException(ResultCode.FIELD_UNKNOWN, "字段不可修改: " + fieldKey);
             }
             Object oldValue = readValue(before, fieldKey, definitions);
-            boolean custom = !SYSTEM_MUTABLE_FIELDS.contains(fieldKey);
+            boolean custom = !SystemFieldRegistry.MUTABLE.contains(fieldKey);
             if (custom) {
                 FieldDefinition def = findCustomDefinition(definitions, fieldKey);
                 if (def == null) {
@@ -193,29 +186,14 @@ public class WorkItemWriteService {
     }
 
     private Object readValue(PmWorkItem item, String fieldKey, List<FieldDefinition> definitions) {
-        if (SYSTEM_MUTABLE_FIELDS.contains(fieldKey)) {
-            return readSystemValue(item, fieldKey);
+        if (SystemFieldRegistry.MUTABLE.contains(fieldKey)) {
+            return SystemFieldRegistry.read(item, fieldKey);
         }
         FieldDefinition def = findCustomDefinition(definitions, fieldKey);
         if (def == null || item.getCustomFields() == null) {
             return null;
         }
         return item.getCustomFields().get(fieldKey);
-    }
-
-    private Object readSystemValue(PmWorkItem item, String fieldKey) {
-        return switch (fieldKey) {
-            case "title" -> item.getTitle();
-            case "description" -> item.getDescription();
-            case "priority" -> item.getPriority();
-            case "assignee_id" -> item.getAssigneeId();
-            case "reporter_id" -> item.getReporterId();
-            case "parent_id" -> item.getParentId();
-            case "module_id" -> item.getModuleId();
-            case "sprint_id" -> item.getSprintId();
-            case "end_time" -> item.getEndTime();
-            default -> null;
-        };
     }
 
     private FieldDefinition findCustomDefinition(List<FieldDefinition> definitions, String fieldKey) {
@@ -267,7 +245,7 @@ public class WorkItemWriteService {
     static void checkCustom(Map<String, Object> values, List<FieldDefinition> definitions) {
         if (values == null) return;
         for (String key : values.keySet()) {
-            if (key == null || SYSTEM_MUTABLE_FIELDS.contains(key) || PROTECTED_FIELDS.contains(key)
+            if (key == null || SystemFieldRegistry.reserved(key)
                     || definitions.stream().noneMatch(d -> key.equals(d.getFieldKey())
                     && !Integer.valueOf(1).equals(d.getSystemFlag()))) {
                 throw new BizException(ResultCode.FIELD_UNKNOWN, "未知字段 " + key);

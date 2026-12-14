@@ -1,5 +1,6 @@
 package com.hfwas.devops.pm.workitem.service;
 
+import com.hfwas.devops.pm.field.SystemFieldRegistry;
 import com.hfwas.devops.pm.field.model.FieldDefinition;
 import com.hfwas.devops.pm.field.model.FieldOption;
 import com.hfwas.devops.pm.field.service.FieldDefinitionService;
@@ -27,11 +28,6 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class TransitionPostFunctionMetaService {
-
-    private static final Set<String> SETTABLE_SYSTEM_FIELDS = Set.of(
-            "priority", "assignee_id", "reporter_id", "module_id"
-    );
-
     private final FieldDefinitionService fieldDefinitionService;
     private final StatusDefinitionService statusDefinitionService;
 
@@ -120,7 +116,7 @@ public class TransitionPostFunctionMetaService {
                 continue;
             }
             if (field.getSystemFlag() != null && field.getSystemFlag() == 1
-                    && !SETTABLE_SYSTEM_FIELDS.contains(field.getFieldKey())) {
+                    && !SystemFieldRegistry.POST_SETTABLE.contains(field.getFieldKey())) {
                 continue;
             }
             if ("STATUS".equals(field.getFieldType())) {
@@ -140,7 +136,7 @@ public class TransitionPostFunctionMetaService {
                 continue;
             }
             if (def.getSystemFlag() != null && def.getSystemFlag() == 1
-                    && !SETTABLE_SYSTEM_FIELDS.contains(def.getFieldKey())) {
+                    && !SystemFieldRegistry.POST_SETTABLE.contains(def.getFieldKey())) {
                 continue;
             }
             if ("status".equals(def.getFieldKey()) || "STATUS".equals(def.getFieldType())) {

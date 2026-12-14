@@ -1,9 +1,9 @@
 package com.hfwas.devops.pm.meta;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.hfwas.devops.pm.field.SystemFieldRegistry;
 import com.hfwas.devops.pm.field.mapper.FieldDefinitionMapper;
 import com.hfwas.devops.pm.field.model.FieldDefinition;
-import com.hfwas.devops.pm.field.service.FieldDefinitionService;
 import com.hfwas.devops.pm.project.service.ProjectAccessGuard;
 import com.hfwas.devops.pm.workitem.mapper.PmWorkItemMapper;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,6 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ProjectIssueTypeService {
-
     private final PmProjectIssueTypeMapper projectIssueTypeMapper;
     private final PmMetaService metaService;
     private final ProjectAccessGuard projectAccessGuard;
@@ -76,7 +75,7 @@ public class ProjectIssueTypeService {
                     .filter(def -> def.getApplicableTypes() != null
                             && def.getApplicableTypes().contains(type.getCode()))
                     .count();
-            type.setFieldCount((long) FieldDefinitionService.SYSTEM_FIELD_COUNT + applicable);
+            type.setFieldCount((long) SystemFieldRegistry.LAYOUT.size() + applicable);
         }
     }
 

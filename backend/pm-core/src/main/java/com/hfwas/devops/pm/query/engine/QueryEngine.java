@@ -3,11 +3,12 @@ package com.hfwas.devops.pm.query.engine;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.hfwas.devops.common.error.BizException;
+import com.hfwas.devops.common.error.ResultCode;
+import com.hfwas.devops.pm.field.SystemFieldRegistry;
 import com.hfwas.devops.pm.field.model.FieldDefinition;
 import com.hfwas.devops.pm.field.service.FieldDefinitionService;
 import com.hfwas.devops.pm.query.model.*;
-import com.hfwas.devops.common.error.BizException;
-import com.hfwas.devops.common.error.ResultCode;
 import com.hfwas.devops.pm.workitem.entity.PmWorkItem;
 import com.hfwas.devops.pm.workitem.mapper.PmWorkItemMapper;
 import lombok.RequiredArgsConstructor;
@@ -17,12 +18,10 @@ import org.springframework.stereotype.Service;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class QueryEngine {
-
     private final PmWorkItemMapper workItemMapper;
     private final FieldDefinitionService fieldDefinitionService;
     private final FieldResolver fieldResolver;
@@ -54,12 +53,6 @@ public class QueryEngine {
                 board ? last.getUpdateTime() : last.getCreateTime(), last.getId()));
         return new CursorPage<>(rows.subList(0, limit), true, next);
     }
-
-    private static final Set<String> SYSTEM_SORT_FIELDS = Set.of(
-            "id", "item_no", "title", "status", "priority", "assignee_id", "reporter_id",
-            "project_id", "type_code", "create_time", "update_time", "module_id",
-            "sprint_id", "parent_id", "end_time"
-    );
 
     public IPage<PmWorkItem> execute(QuerySpec spec, Long tenantId) {
         QueryWrapper<PmWorkItem> wrapper = buildWrapper(spec, tenantId);
@@ -188,7 +181,7 @@ public class QueryEngine {
                     throw new BizException(ResultCode.BAD_REQUEST, "不支持的自定义排序字段: " + key);
                 }
                 wrapper.orderBy(true, asc, fieldResolver.sortExpression(customFieldMap.get(key)));
-            } else if (SYSTEM_SORT_FIELDS.contains(field)) {
+            } else if (SystemFieldRegistry.SORTABLE.contains(field)) {
                 wrapper.orderBy(true, asc, field);
             } else {
                 throw new BizException(ResultCode.BAD_REQUEST, "不支持的排序字段: " + field);

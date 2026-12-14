@@ -1,5 +1,6 @@
 package com.hfwas.devops.pm.workitem.service;
 
+import com.hfwas.devops.pm.field.SystemFieldRegistry;
 import com.hfwas.devops.pm.field.model.FieldDefinition;
 import com.hfwas.devops.pm.workitem.entity.PmWorkItem;
 import com.hfwas.devops.pm.workitem.model.TransitionValidatorType;
@@ -65,18 +66,10 @@ public class TransitionValidatorExecutor {
     }
 
     private Object readFieldValue(PmWorkItem item, String fieldKey) {
-        return switch (fieldKey) {
-            case "title" -> item.getTitle();
-            case "description" -> item.getDescription();
-            case "priority" -> item.getPriority();
-            case "assignee_id" -> item.getAssigneeId();
-            case "reporter_id" -> item.getReporterId();
-            case "module_id" -> item.getModuleId();
-            case "parent_id" -> item.getParentId();
-            case "sprint_id" -> item.getSprintId();
-            case "end_time" -> item.getEndTime();
-            default -> item.getCustomFields() != null ? item.getCustomFields().get(fieldKey) : null;
-        };
+        if (SystemFieldRegistry.MUTABLE.contains(fieldKey)) {
+            return SystemFieldRegistry.read(item, fieldKey);
+        }
+        return item.getCustomFields() != null ? item.getCustomFields().get(fieldKey) : null;
     }
 
     private boolean isEmpty(Object value) {
