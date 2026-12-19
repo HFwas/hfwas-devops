@@ -1,7 +1,7 @@
 # 系统架构
 
-> 日期：2026-10-21
-> 版本：v0.3
+> 日期：2026-12-16
+> 版本：v0.4
 > 状态：已完成
 > 数据来源：`pom.xml`、`backend/*/pom.xml`、`frontend/src/`、`deploy/docker-compose.yml`、`deploy/charts/`、`docs/backend/module_arch.md`
 
@@ -11,39 +11,14 @@
 |------|------|----------|
 | v0.1 | 2026-10-17 | 初版：模块划分、部署拓扑、请求与数据流 |
 | v0.3 | 2026-10-21 | 数据库由 SQLite 切换为 MySQL 8 + Flyway，更新拓扑与数据流 |
+| v0.4 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
 | v0.2 | 2026-10-19 | 编排文件迁入 `deploy/`：更新 `docker-compose.yml` 路径引用 |
 
 ---
 
-## 1. 逻辑架构
+## 1. 架构
 
-```text
-┌──────────────────────────────────────────────────────────────┐
-│                     浏览器（React SPA）                       │
-│  React 19 · React Router 8 · TanStack Query · Zustand         │
-│  Tailwind v4 · shadcn/ui · Keycloak JS                        │
-└───────────────┬──────────────────────────────────────────────┘
-                │ HTTP / WebSocket
-        ┌───────▼────────┐
-        │  Kong（网关）   │  可选；本地直连也可
-        └───────┬────────┘
-                │
-┌───────────────▼──────────────────────────────────────────────┐
-│                  Spring Boot 单体（server）                   │
-│  ┌──────────┬──────────┬──────────┬──────────┬─────────────┐  │
-│  │ user-core│ pm-core  │pipeline- │container-│ api-test-   │  │
-│  │          │          │ core     │ core     │ core        │  │
-│  ├──────────┼──────────┼──────────┼──────────┼─────────────┤  │
-│  │ image-   │file-     │ docgen   │ user-api │ server      │  │
-│  │ core     │ parser   │ (server) │ (SPI)    │ (启动/聚合)  │  │
-│  └──────────┴──────────┴──────────┴──────────┴─────────────┘  │
-└───────┬───────────────┬───────────────┬───────────────┬───────┘
-        │               │               │               │
-   ┌────▼────┐     ┌────▼────┐     ┌────▼─────┐    ┌────▼─────┐
-   │ MySQL 8 │     │ Keycloak│     │ Kubernetes│    │ Harbor / │
-   │ 单文件   │     │  JWT    │     │ + Tekton  │    │ Prometheus│
-   └─────────┘     └─────────┘     └───────────┘    └──────────┘
-```
+浏览器 → 前端 Nginx 或开发服务器 → Spring Boot → MySQL 8。后端对接 Kubernetes、Harbor 与流水线服务。
 
 ## 2. 后端模块
 
@@ -70,7 +45,7 @@ frontend/src/
 ├── shared/
 │   ├── api/              # axios 实例与拦截器
 │   ├── console/          # 产品注册表、侧栏导航
-│   ├── keycloak/         # 登录与 token
+│   ├── session.ts        # 本地登录会话
 │   ├── errors/           # ApiError 与错误提示
 │   └── types/            # 共享类型
 ├── components/
@@ -93,7 +68,7 @@ frontend/src/
 ```text
 浏览器
   → 前端 axios（注入 Authorization、X-Tenant-Id、X-Request-Id）
-  → Vite 代理（/api 前缀去掉）或 Kong
+  → Vite 代理（/api 前缀去掉）或 Nginx
   → Spring Security（JWT 校验）
   → RequestIdFilter（MDC + 响应头）
   → TenantContextFilter（解析租户）
@@ -112,23 +87,13 @@ frontend/src/
 | K8s 资源 | 集群 API（实时） | 不落库 |
 | Helm Release | 集群内 Helm | 不落库 |
 | 监控指标 | Prometheus（实时） | 不落库 |
-| 认证 | Keycloak | 后端只读 JWT |
+| 认证 | 本地密码 | 验证 JWT 与会话 |
 
 ## 6. 部署拓扑
 
-### 6.1 docker-compose（本地/单机）
+Compose 将 8000 与 80 映射到前端 Nginx，后端监听 8089。Desktop 使用前端 NodePort 30080。API 和 WebSocket 共用 /api/ 前缀。
 
-```text
-frontend(80) ── backend(8089) ── MySQL 8(volume/RDS)
-      │              │
-      └── Kong(8000/8443/8001)
-                     │
-                 Keycloak(8081)
-                     │
-          k3s(6443/30880/30222) + Tekton
-```
-
-辅助一次性容器：`gateway-init`、`backend-build`、`frontend-build`、`keycloak-spi`、`tekton-install`。
+辅助一次性容器：`app-init`、`backend-build`、`frontend-build`、`tekton-install`。
 
 ### 6.2 Kubernetes / Helm
 
@@ -136,8 +101,6 @@ frontend(80) ── backend(8089) ── MySQL 8(volume/RDS)
 |-------|------|
 | `deploy/charts/backend` | 后端 + schema initContainer |
 | `deploy/charts/frontend` | 前端静态资源 |
-| `deploy/charts/keycloak` | 认证 |
-| `deploy/charts/kong` | 网关（DB-less） |
 | `deploy/charts/harbor` | 镜像仓库 |
 | `deploy/charts/gitlab` | 代码托管 |
 | `deploy/charts/dependency-track` | SBOM 漏洞分析 |

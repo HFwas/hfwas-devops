@@ -1,7 +1,7 @@
 # 数据库总览与数据字典
 
-> 日期：2026-10-21
-> 版本：v0.5
+> 日期：2026-12-15
+> 版本：v0.6
 > 状态：已完成（表级；MySQL 类型与迁移基线已更新）
 > 数据来源：`backend/db-migration/src/main/resources/db/migration/*.sql`、Flyway、`application.yml`
 
@@ -14,8 +14,11 @@
 | v0.3 | 2026-10-18 | 新增数据库文档规范入口；明确本目录文档必须遵循 10 列数据字典与四节结构 |
 | v0.4 | 2026-10-21 | 数据库切换 MySQL 8 + Flyway；更新连接串、迁移账本、类型映射与表来源 |
 | v0.5 | 2026-10-21 | V3 PM 基础迁移：新增 2 张表（关注者、批量动作配置），PM 表数 15→17，总表数 56→58；更新迁移基线到 V3 |
+| v0.6 | 2026-12-15 | V7 本地会话及审计字段变更 |
 
 ---
+
+V7__local_login.sql 新增 [sys_auth_session](tables/user.md)，sys_user.auth_source 默认 local，移除 sys_login_log 的两个外部事件字段与事件唯一索引。
 
 ## 0. 文档规范
 

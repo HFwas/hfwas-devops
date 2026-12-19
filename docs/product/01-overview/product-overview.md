@@ -1,7 +1,7 @@
 # 产品总览
 
-> 日期：2026-10-19
-> 版本：v0.2
+> 日期：2026-12-16
+> 版本：v0.3
 > 状态：已完成
 > 数据来源：`README.md`、`frontend/src/shared/console/products.ts`、`frontend/src/router.tsx`、`backend/*/controller`、`docs/`
 
@@ -11,6 +11,7 @@
 |------|------|----------|
 | v0.1 | 2026-10-17 | 初版：产品定位、目标用户、子系统、核心链路、边界与技术栈 |
 | v0.2 | 2026-10-19 | 编排文件迁入 `deploy/`：更新 `docker-compose.yml` 路径引用 |
+| v0.3 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
 
 ---
 
@@ -56,7 +57,7 @@ HFWAS DevOps 是一套面向研发团队的**一体化 DevOps 平台**，把“�
 ### 4.1 研发协同链路
 
 ```text
-租户/用户登录（Keycloak）
+租户/用户登录（本地密码）
   → 选择项目（PM）
   → 创建需求/任务/缺陷，配置字段与状态工作流
   → 看板流转、评论、关联、活动审计
@@ -111,7 +112,7 @@ Image：上传/会话 → 元数据 → 格式转换 → 结果下载/历史
 | 数据库 | SQLite（本地与默认 Helm 部署）；DB 文件位于 `data/hfwas-devops.db` |
 | 执行面 | Kubernetes（k3s / Docker Desktop）、Tekton、Helm、Harbor、Prometheus |
 | 脚本 | Python 3（python-docx、openpyxl、python-pptx、matplotlib、markdown、fpdf） |
-| 认证 | Keycloak（JWT），网关 Kong（DB-less） |
+| 认证 | 本地 JWT，Nginx 同源代理 |
 | 质量 | Dependency-Track（SBOM 漏洞分析）、Semgrep/Sonar（仓库含相关脚本与配置） |
 
 > 说明：`docs/pm/`、`docs/api-test/`、`docs/container-platform/` 下部分历史设计文档仍写 Vue 3 + Naive UI + Pinia，属于**历史归档**；当前前端权威规范见 `docs/frontend/ai-collaboration-frontend.md`。
@@ -120,7 +121,7 @@ Image：上传/会话 → 元数据 → 格式转换 → 结果下载/历史
 
 | 形态 | 适用场景 | 入口 |
 |------|----------|------|
-| docker-compose | 本地一键启动（backend/frontend/Kong/Keycloak） | `deploy/docker-compose.yml`、`scripts/` |
+| docker-compose | 本地一键启动（backend/frontend） | `deploy/docker-compose.yml`、`scripts/` |
 | Helm + Kubernetes | 生产/测试环境 | `deploy/charts/` |
 | 宿主机进程 | 本地开发调试 | `scripts/start-backend.sh`、前端 `npm run dev` |
 

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { Login } from '@/Login'
 import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router'
 import { AppShell } from '@/components/console/AppShell'
 import { ContainerShell } from '@/modules/container/components/ContainerShell'
@@ -58,26 +58,18 @@ import { UserSettingsPage } from '@/modules/user/pages/UserSettingsPage'
 import { ProjectListPage } from '@/modules/pm/pages/ProjectListPage'
 import { RouteScreen } from '@/pages/RouteScreen'
 import { WorkbenchPage } from '@/pages/WorkbenchPage'
-import { appRedirectUri, isAuthenticated, login } from '@/shared/keycloak'
 import { useAuthStore } from '@/stores/auth'
 
 function RequireAuth() {
   const location = useLocation()
   const loggedIn = useAuthStore((s) => s.isLoggedIn())
 
-  useEffect(() => {
-    if (!loggedIn) {
-      void login(appRedirectUri(`${location.pathname}${location.search}`))
-    }
-  }, [location.pathname, location.search, loggedIn])
-
-  if (!isAuthenticated() && !loggedIn) {
-    return <p className="p-6 text-sm text-muted-foreground">正在跳转登录…</p>
-  }
-  return <Outlet />
+  const next = encodeURIComponent(location.pathname + location.search + location.hash)
+  return loggedIn ? <Outlet /> : <Navigate replace to={'/login?next=' + next} />
 }
 
 export const router = createBrowserRouter([
+  { path: '/login', element: <Login /> },
   {
     path: '/',
     element: <RequireAuth />,

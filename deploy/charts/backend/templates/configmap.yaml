@@ -7,7 +7,6 @@ metadata:
 data:
   SPRING_PROFILES_ACTIVE: {{ .Values.config.springProfilesActive | quote }}
   SERVER_PORT: {{ .Values.config.serverPort | quote }}
-  USER_JWT_EXPIRE_SECONDS: {{ .Values.config.jwtExpireSeconds | quote }}
   DOCGEN_SCRIPT_PATH: {{ .Values.config.docgenScriptPath | quote }}
   DOCGEN_PYTHON_PATH: {{ .Values.config.docgenPythonPath | quote }}
   DOCGEN_OUTPUT_DIR: {{ .Values.config.docgenOutputDir | quote }}

@@ -13,7 +13,7 @@ import java.util.Map;
 
 /**
  * Argo Workflows CRD 代理 Controller。
- * 前端 /api/argo/... → Kong (/api strip) → /argo/... → 本 Controller
+ * 前端 /api/argo/... → Nginx (/api strip) → /argo/... → 本 Controller
  * 通过 Fabric8 K8s 客户端直连 argoproj.io/v1alpha1 CRD。
  */
 @RestController

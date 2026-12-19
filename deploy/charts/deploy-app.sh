@@ -14,7 +14,7 @@
 #   TAG            镜像 tag，默认本地时间 YYYYMMDD-HHMM
 #   PROFILE        desktop | k3s，默认按 kubectl context / k3s 容器推断
 #   NAMESPACE      默认 devops
-#   JWT_SECRET     后端 chart，默认 desktop-dev-jwt-secret
+#   JWT_SECRET     后端 chart，默认由 Helm 生成
 #   SKIP_IMPORT    设为 1 时即使 PROFILE=k3s 也不 ctr import
 #   K3S_CONTAINER  k3s 容器名；空则 docker ps | grep k3s
 #   HEALTH_URL     默认 http://localhost:30889/health/check
@@ -24,7 +24,7 @@ set -euo pipefail
 CHARTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$CHARTS_DIR/../.." && pwd)"
 NAMESPACE="${NAMESPACE:-devops}"
-JWT_SECRET="${JWT_SECRET:-desktop-dev-jwt-secret}"
+JWT_SECRET="${JWT_SECRET:-}"
 IMAGE_BACKEND="${IMAGE_BACKEND:-hfwas/devops-backend}"
 IMAGE_FRONTEND="${IMAGE_FRONTEND:-hfwas/devops-frontend}"
 HEALTH_URL="${HEALTH_URL:-http://localhost:30889/health/check}"

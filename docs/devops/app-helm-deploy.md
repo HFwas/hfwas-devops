@@ -1,7 +1,7 @@
 # 应用镜像构建与 Helm 升级
 
-> 日期：2026-10-14
-> 版本：v0.4
+> 日期：2026-12-15
+> 版本：v0.5
 
 ### 变更记录
 
@@ -11,6 +11,7 @@
 | v0.2 | 2026-10-01 | 构建命令改为 `deploy/docker/backend/Dockerfile` |
 | v0.3 | 2026-10-12 | 增加推送到阿里云杭州仓库 `dkyy` 的 `scripts/push-aliyun.sh` |
 | v0.4 | 2026-10-14 | `push-aliyun.sh` 默认 `PLATFORM=linux/amd64`；ARM Mac 交叉构建走 buildx |
+| v0.5 | 2026-12-15 | 前端服务直连后端及初始化管理员 |
 
 ---
 
@@ -35,7 +36,7 @@ Harbor / GitLab 各自已有 `deploy.sh`。应用侧现在用同一套约定：
 | macOS / Linux / Git Bash | `deploy/charts/deploy-app.sh` |
 | Windows PowerShell | `deploy/charts/deploy-app.ps1` |
 
-Keycloak / Kong / Harbor / GitLab **不在**本脚本范围内。
+Harbor / GitLab **不在**本脚本范围内。
 
 ## 2. 集群约定
 
@@ -110,7 +111,7 @@ curl -sS http://localhost:30889/health/check
 
 期望镜像带本次 `TAG`，健康检查返回 `UP`。
 
-前端经 Kong / 集群内 Service 访问，脚本不单独打前端 HTTP。旧流水线运行记录里的耗时等库内数据不会随镜像升级自动纠正，需要新跑一次业务验证。
+前端经 Nginx 转发到集群内 Service，Desktop 使用 30080。首次部署空库通过受保护的 values 文件设置 config.adminPassword，管理员账号 admin，config.jwtSecret 至少 32 字节或由 Chart 生成。前端直接访问 /login，脚本不单独打前端 HTTP。旧流水线运行记录里的耗时等库内数据不会随镜像升级自动纠正，需要新跑一次业务验证。
 
 ## 5. 推到阿里云
 

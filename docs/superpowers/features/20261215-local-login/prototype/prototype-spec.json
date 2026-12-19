@@ -1,0 +1,1 @@
+{"version":"0.1","route":"#/login","viewport":[1440,900],"scale":2,"states":["default","empty","loading","error","forbidden","invalid","large","long","success"],"themes":["light","dark"],"overlay":["none","confirm"],"capture":1}

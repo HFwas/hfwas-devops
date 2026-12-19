@@ -5,7 +5,7 @@ import com.hfwas.devops.container.entity.ClusterEntity;
 import com.hfwas.devops.container.error.ContainerErrorCode;
 import com.hfwas.devops.container.service.cluster.ClusterService;
 import com.hfwas.devops.user.entity.SysUser;
-import com.hfwas.devops.user.security.KeycloakUserProvisioningService;
+import com.hfwas.devops.user.mapper.SysUserMapper;
 import com.hfwas.devops.user.spi.TenantAccessValidator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,7 +35,7 @@ class ContainerWsAuthInterceptorTest {
     @Mock
     private JwtDecoder jwtDecoder;
     @Mock
-    private KeycloakUserProvisioningService provisioningService;
+    private SysUserMapper users;
     @Mock
     private TenantAccessValidator tenantAccessValidator;
     @Mock
@@ -45,9 +45,9 @@ class ContainerWsAuthInterceptorTest {
     void validTenantAndClusterIsAccepted() {
         ContainerWsAuthInterceptor interceptor = interceptor();
         SysUser user = user(1);
-        Jwt jwt = jwt("sub-1");
+        Jwt jwt = jwt("1");
         when(jwtDecoder.decode("token")).thenReturn(jwt);
-        when(provisioningService.ensureUser("sub-1", "u", "u@example.com", "User")).thenReturn(user);
+        when(users.selectById(1L)).thenReturn(user);
         when(clusterService.getById(5L, 10L)).thenReturn(new ClusterEntity());
 
         Map<String, Object> attributes = new HashMap<>();
@@ -67,9 +67,9 @@ class ContainerWsAuthInterceptorTest {
     @Test
     void missingTenantIsRejected() {
         ContainerWsAuthInterceptor interceptor = interceptor();
-        Jwt jwt = jwtWithoutTenant("sub-1");
+        Jwt jwt = jwtWithoutTenant("1");
         when(jwtDecoder.decode("token")).thenReturn(jwt);
-        when(provisioningService.ensureUser("sub-1", "u", "u@example.com", "User")).thenReturn(user(1));
+        when(users.selectById(1L)).thenReturn(user(1));
 
         ServerHttpResponse response = mock(ServerHttpResponse.class);
         boolean accepted = interceptor.beforeHandshake(
@@ -85,8 +85,8 @@ class ContainerWsAuthInterceptorTest {
     @Test
     void foreignClusterIsRejected() {
         ContainerWsAuthInterceptor interceptor = interceptor();
-        when(jwtDecoder.decode("token")).thenReturn(jwt("sub-1"));
-        when(provisioningService.ensureUser("sub-1", "u", "u@example.com", "User")).thenReturn(user(1));
+        when(jwtDecoder.decode("token")).thenReturn(jwt("1"));
+        when(users.selectById(1L)).thenReturn(user(1));
         when(clusterService.getById(5L, 10L)).thenThrow(new BizException(ContainerErrorCode.CLUSTER_FORBIDDEN));
 
         ServerHttpResponse response = mock(ServerHttpResponse.class);
@@ -103,8 +103,8 @@ class ContainerWsAuthInterceptorTest {
     @Test
     void disabledUserIsRejected() {
         ContainerWsAuthInterceptor interceptor = interceptor();
-        when(jwtDecoder.decode("token")).thenReturn(jwt("sub-1"));
-        when(provisioningService.ensureUser("sub-1", "u", "u@example.com", "User")).thenReturn(user(0));
+        when(jwtDecoder.decode("token")).thenReturn(jwt("1"));
+        when(users.selectById(1L)).thenReturn(user(0));
 
         ServerHttpResponse response = mock(ServerHttpResponse.class);
         boolean accepted = interceptor.beforeHandshake(
@@ -119,7 +119,7 @@ class ContainerWsAuthInterceptorTest {
 
     private ContainerWsAuthInterceptor interceptor() {
         return new ContainerWsAuthInterceptor(
-                jwtDecoder, provisioningService, tenantAccessValidator, clusterService);
+                jwtDecoder, users, tenantAccessValidator, clusterService);
     }
 
     private SysUser user(int enabled) {

@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PodLogPanel } from '@/modules/container/components/PodLogPanel'
 import { TENANT_ID_KEY } from '@/modules/user/types'
-import { getToken } from '@/shared/keycloak'
+import { getToken } from '@/shared/session'
 
 vi.mock('@/modules/container/api/pod', () => ({
   podApi: {
@@ -12,7 +12,7 @@ vi.mock('@/modules/container/api/pod', () => ({
   },
 }))
 
-vi.mock('@/shared/keycloak', () => ({
+vi.mock('@/shared/session', () => ({
   getToken: vi.fn(async () => undefined),
 }))
 

@@ -26,7 +26,7 @@ import java.util.concurrent.TimeoutException;
  * <p>
  * Upload uses Fabric8 {@code file().upload()} (same protocol as {@code kubectl cp}).
  * Manual {@code tar xf} + blocking stderr reads hang: the exec process never EOFs
- * stderr until the watch is closed, so the request sits until Kong returns 504.
+ * stderr until the watch is closed, so the request sits until the proxy returns 504.
  */
 @Slf4j
 @Service

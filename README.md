@@ -1,7 +1,7 @@
 # HFWAS DevOps
 
-> 日期：2026-10-21
-> 版本：v0.11
+> 日期：2026-12-16
+> 版本：v0.13
 
 ### 变更记录
 
@@ -18,6 +18,8 @@
 | v0.9 | 2026-10-19 | 本地编排文件收敛到 `deploy/`：`docker-compose.yml`、`kong/kong.yml` 迁移，更新项目结构与 Compose 命令 |
 | v0.10 | 2026-10-21 | 数据库切换为 MySQL 8 + Flyway；更新本地启动、连接串与 Compose/Helm 说明 |
 | v0.11 | 2026-10-21 | 移除 `/pm/monitor` 路由；项目内菜单改由左侧栏承载 |
+| v0.12 | 2026-12-15 | 恢复本地密码认证，调整 Compose 与 Helm 入口 |
+| v0.13 | 2026-12-16 | 删除短密钥示例，默认使用自动生成的密钥 |
 
 ---
 
@@ -168,16 +170,13 @@ hfwas-devops/
 │   ├── docker/
 │   │   └── nginx.conf               # 生产环境 Nginx 配置
 │   └── .dockerignore                # 前端 Docker 构建忽略规则
-├── deploy/docker-compose.yml        # 本地 Docker Compose 编排（backend / frontend / Kong / Keycloak）
-├── deploy/kong/
-│   └── kong.yml                     # Kong 声明式路由配置
+├── deploy/docker-compose.yml        # 本地 Docker Compose 编排（backend / frontend）
 ├── deploy/docker/                   # 各服务 Dockerfile，构建上下文仍是对应源码目录
 │   ├── backend/
 │   ├── frontend/
 │   ├── cn-app-operator/
 │   ├── delivery-platform-backend/
 │   ├── delivery-platform-frontend/
-│   └── keycloak-http-listener/
 ├── deploy/charts/
 │   ├── backend/                     # Helm Chart（后端 Spring Boot 部署）
 │   │   ├── Chart.yaml
@@ -187,14 +186,10 @@ hfwas-devops/
 │   │   ├── Chart.yaml
 │   │   ├── values.yaml
 │   │   └── templates/               # ConfigMap、Deployment、HPA、Ingress、Service
-│   ├── keycloak/                    # Helm Chart（Keycloak 身份认证 + Postgres）
-│   ├── kong/                        # Helm Chart（Kong API 网关，DB-less 模式）
 │   ├── gitlab/                      # Helm Chart（本机 GitLab 实例）
 │   ├── harbor/                      # Helm Chart（Harbor 镜像仓库）
 │   └── dependency-track/            # Helm Chart（Dependency-Track SBOM 分析）
 ├── scripts/                         # 本地开发启动脚本
-├── keycloak/                        # Keycloak SPI 自定义扩展
-│   └── http-event-listener/         # Keycloak 事件回写后端监听器
 └── docs/                            # 设计文档与 API 说明
 ```
 
@@ -226,14 +221,13 @@ hfwas-devops/
 ./scripts/start-dev.sh
 ```
 
-脚本会通过 Docker Compose 启动后端、前端、Kong 与 Keycloak。构建产物在 `artifacts/`，日志在 `logs/`。`Ctrl+C` 退出时会停止全部容器。Docker Desktop 需已启动。宿主机热更新请用 `scripts/start-backend.sh` / `scripts/start-frontend.sh`。
+脚本会通过 Docker Compose 启动后端、前端和 MySQL。构建产物在 `artifacts/`，日志在 `logs/`。`Ctrl+C` 退出时会停止全部容器。Docker Desktop 需已启动。宿主机热更新请用 `scripts/start-backend.sh` / `scripts/start-frontend.sh`。
 
 | 服务 | 地址 |
 |------|------|
-| 统一入口（Kong） | http://localhost:8000 |
+| 统一入口（Nginx） | http://localhost:8000 |
 | 前端（nginx） | http://localhost:80 |
 | 后端 API | http://localhost:8089 |
-| Keycloak 管理台 | http://localhost:8081/auth/admin |
 | 健康检查 | http://localhost:8089/health/check |
 
 停止服务：
@@ -259,12 +253,13 @@ hfwas-devops/
 ./scripts/start-pipeline-cluster.sh
 ```
 
-### 默认账号
+### 首次登录
 
-首次启动且数据库为空时，会自动创建：
+启动前注入 AUTH_ADMIN_PASSWORD。仅当用户表为空且密码非空时创建 admin。登录地址 http://localhost:8000/login 。开发环境未配置 AUTH_JWT_SECRET 时重启随机生成新密钥。固定密钥至少 32 字节，多实例共用密钥和数据库。令牌有效期一小时，注销立即撤销。
 
-| 用户名 | 密码 | 角色 |
-|--------|------|------|
+Helm 通过受保护的 values 文件提供 config.adminPassword 与 config.jwtSecret，Windows Desktop 入口 http://localhost:30080/login 。升级前释放原网关占用的端口。旧身份服务密码不会迁移，开发库使用空库执行 Flyway。已有用户不会重置密码。
+
+--------|------|------|
 | `admin` | `admin123` | 平台管理员 |
 
 登录页：http://localhost:8000/user/login
@@ -291,7 +286,7 @@ BACKEND_PORT=8089 FRONTEND_PORT=5173 ./scripts/start-dev.sh
 
 ### 认证
 
-登录由 Keycloak 完成（后端无 `/user/auth/login` 接口）。除 `/health/check` 等白名单外，接口需携带：
+登录使用 POST /user/auth/login，随后以 Bearer 令牌访问受保护接口。
 
 | Header | 说明 |
 |--------|------|
@@ -516,17 +511,16 @@ docker build -t hfwas/devops-frontend:latest -f deploy/docker/frontend/Dockerfil
 ### Docker Compose 启动
 
 ```bash
-# 全部服务（backend / frontend / Kong / Keycloak）
+# 全部服务（backend / frontend）
 docker compose -f deploy/docker-compose.yml up -d --build
 ./scripts/start-dev.sh --build
 
 # 只起应用容器
 docker compose -f deploy/docker-compose.yml up -d backend frontend
-./scripts/start-dev.sh --no-kong
 
 # 查看日志
 docker compose -f deploy/docker-compose.yml logs -f
-tail -f logs/backend/devops.log logs/frontend/access.log logs/kong/error.log logs/keycloak/keycloak.log
+tail -f logs/backend/devops.log logs/frontend/access.log
 ```
 
 产物：`artifacts/backend/server.jar`、`artifacts/frontend/`。
@@ -542,17 +536,11 @@ tail -f logs/backend/devops.log logs/frontend/access.log logs/kong/error.log log
 ./deploy/charts/deploy-app.sh frontend
 ```
 
-Chart 在 `deploy/charts/`。Keycloak / Kong / Harbor / Dependency-Track 镜像清单见 [`deploy/charts/images.txt`](deploy/charts/images.txt)。
+Chart 在 `deploy/charts/`。Harbor / Dependency-Track 镜像清单见 [`deploy/charts/images.txt`](deploy/charts/images.txt)。
 
 ```bash
-# SPI 镜像（Keycloak 事件回写后端）
-docker build -t hfwas/keycloak-http-listener:latest -f deploy/docker/keycloak-http-listener/Dockerfile keycloak/http-event-listener
 
-# Keycloak（默认带 Postgres；k3s 用 values-k3s.yaml，Service 名为 keycloak）
-helm install keycloak ./deploy/charts/keycloak -f ./deploy/charts/keycloak/values-k3s.yaml
 
-# Kong DB-less（上游默认 devops-backend / devops-frontend / keycloak）
-helm install kong ./deploy/charts/kong -f ./deploy/charts/kong/values-k3s.yaml
 
 # GitLab 实例
 helm install gitlab ./deploy/charts/gitlab -f ./deploy/charts/gitlab/values-k3s.yaml
@@ -566,7 +554,6 @@ helm install dependency-track ./deploy/charts/dependency-track \
 
 # 安装后端
 helm install devops-backend ./deploy/charts/backend \
-  --set config.jwtSecret="your-secret-here" \
   --set replicaCount=2
 
 # 安装前端（需先部署后端）
@@ -576,8 +563,6 @@ helm install devops-frontend ./deploy/charts/frontend \
   --set replicaCount=2
 
 # 升级
-helm upgrade keycloak ./deploy/charts/keycloak
-helm upgrade kong ./deploy/charts/kong
 helm upgrade devops-backend ./deploy/charts/backend
 helm upgrade devops-frontend ./deploy/charts/frontend
 helm upgrade gitlab ./deploy/charts/gitlab
@@ -585,8 +570,6 @@ helm upgrade harbor ./deploy/charts/harbor
 helm upgrade dependency-track ./deploy/charts/dependency-track
 
 # 卸载
-helm uninstall kong
-helm uninstall keycloak
 helm uninstall devops-backend
 helm uninstall devops-frontend
 helm uninstall gitlab

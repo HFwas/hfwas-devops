@@ -1,7 +1,7 @@
 # 测试规范
 
-> 日期：2026-10-19
-> 版本：v0.2
+> 日期：2026-12-16
+> 版本：v0.3
 > 状态：已完成
 > 数据来源：`docs/general/test_strategy.md`、各模块 `src/test`、前端 `*.test.tsx`、`docs/superpowers/features/20261017-pm-frontend-spec-cleanup/test-cases.md`
 
@@ -11,6 +11,7 @@
 |------|------|----------|
 | v0.1 | 2026-10-17 | 初版：用例编号、优先级、环境、准入准出、自动化映射与执行方式 |
 | v0.2 | 2026-10-19 | 编排文件迁入 `deploy/`：更新 Compose 启动命令 |
+| v0.3 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
 
 ---
 
@@ -55,11 +56,11 @@
 
 | 环境 | 说明 |
 |------|------|
-| 本地 docker-compose | backend 8089、frontend 5173、Kong、Keycloak |
+| 本地 docker-compose | backend 8089、frontend 8000 |
 | macOS | k3s 运行在 Docker 容器内，操作方式见 `AGENTS.md`「本地部署」 |
 | Windows | Docker Desktop Kubernetes，context `docker-desktop` |
 | 测试数据库 | SQLite；后端集成测试使用内存库或临时文件 |
-| 外部依赖 | Keycloak、Tekton、Harbor、Prometheus、Dependency-Track（按用例需要） |
+| 外部依赖 | Tekton、Harbor、Prometheus、Dependency-Track（按用例需要） |
 
 ## 5. 测试数据
 
@@ -77,7 +78,7 @@
 **准入**：
 
 1. 代码编译通过，数据库 schema 可初始化；
-2. 后端与前端服务可启动，Keycloak 可登录；
+2. 后端与前端服务可启动，本地账号可登录；
 3. 被测功能有对应的功能规格与接口文档；
 4. 测试数据准备完成。
 

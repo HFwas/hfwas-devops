@@ -4,14 +4,7 @@ import type { ProjectAccessContext } from '@/modules/pm/types'
 import { userAuthApi } from '@/modules/user/api'
 import type { TenantOption, UserProfile } from '@/modules/user/types'
 import { TENANT_ID_KEY, TENANT_NAME_KEY } from '@/modules/user/types'
-import {
-  appRedirectUri,
-  getKeycloak,
-  getToken,
-  isAuthenticated,
-  login as keycloakLogin,
-  logout as keycloakLogout,
-} from '@/shared/keycloak'
+import { getToken, isAuthenticated, redirectToLogin, clearSession, saveToken } from '@/shared/session'
 import { isPlatformAdmin } from '@/stores/adminRole'
 
 function readStoredTenantId(): string | null {
@@ -88,7 +81,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
   }
 
   return {
-    token: getKeycloak().token ?? null,
+    token: getToken(),
     user: null,
     myTenants: [],
     loading: false,
@@ -102,10 +95,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
       set({ token: (await getToken()) ?? null })
     },
     async login() {
-      const path = window.location.pathname.startsWith('/user/login')
-        ? '/workbench'
-        : window.location.pathname
-      await keycloakLogin(appRedirectUri(path))
+      redirectToLogin()
     },
     async fetchMyTenants() {
       if (!get().isLoggedIn()) {
@@ -130,7 +120,9 @@ export const useAuthStore = create<AuthState>((set, get) => {
       set({ switchingTenant: true })
       try {
         const selected = get().myTenants.find((t) => String(t.id) === String(tenantId))
-        const profile = await userAuthApi.switchTenant(tenantId)
+        const { token, profile } = await userAuthApi.switchTenant(tenantId)
+        saveToken(token)
+        set({ token })
         const resolvedId = profile?.tenantId ?? tenantId
         const resolvedName = profile?.tenantName ?? selected?.name
         const user = profile
@@ -193,9 +185,14 @@ export const useAuthStore = create<AuthState>((set, get) => {
       }
     },
     async logout() {
-      clearStoredTenant()
-      set({ user: null, myTenants: [], token: null })
-      await keycloakLogout(appRedirectUri('/workbench'))
+      try {
+        await userAuthApi.logout()
+      } finally {
+        clearStoredTenant()
+        clearSession()
+        set({ user: null, myTenants: [], token: null })
+        window.location.replace('/login')
+      }
     },
   }
 })

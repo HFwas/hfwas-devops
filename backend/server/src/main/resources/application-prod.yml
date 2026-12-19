@@ -4,13 +4,6 @@ spring:
       - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
       - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
       - org.redisson.spring.starter.RedissonAutoConfigurationV2
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          # 浏览器侧 iss；容器内用 jwk-set-uri 取公钥，避免访问错误主机
-          issuer-uri: ${OAUTH2_ISSUER_URI:http://localhost:30080/auth/realms/hfwas-devops}
-          jwk-set-uri: ${OAUTH2_JWK_SET_URI:http://keycloak:8080/auth/realms/hfwas-devops/protocol/openid-connect/certs}
   jackson:
     serialization:
       FAIL_ON_EMPTY_BEANS: false

@@ -31,8 +31,8 @@ service:
 config:
   springProfilesActive: prod
   serverPort: 8089
-  jwtSecret: "change-me-in-production"
-  jwtExpireSeconds: 86400
+  jwtSecret: ""
+  adminPassword: ""
   docgenScriptPath: /app/scripts/generate_doc.py
   docgenPythonPath: python3
   docgenOutputDir: /app/files
@@ -92,7 +92,6 @@ pipelineKubeconfig:
 extraVolumes: []
 extraVolumeMounts: []
 
-# 解析集群外主机名（如 compose 里的 keycloak）
 hostAliases: []
 
 # livenessProbe

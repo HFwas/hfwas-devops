@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>登录 · HFWAS DevOps</title>
+<style>
+body{--background:oklch(98% .006 260);--card:white;--foreground:oklch(22% .03 260);--border:oklch(90% .012 260);--primary:oklch(51% .21 260);--destructive:oklch(53% .2 25);margin:0;display:grid;place-items:center;min-height:100dvh;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--primary) 8%,transparent),transparent 60%),var(--background);color:var(--foreground);font:14px system-ui}
+.dark{color-scheme:dark;--background:oklch(16% .02 260);--card:oklch(22% .02 260);--foreground:white;--border:oklch(36% .02 260);--destructive:salmon}
+form,dialog{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:36px;box-shadow:0 14px 50px #1523470c;width:min(326px,75vw)}b{display:flex;align-items:center;gap:10px;font-size:17px}svg{background:var(--primary);border-radius:9px;padding:6px}h1{font-size:24px;margin:30px 0 24px}label{display:block;margin-top:18px}input,button{box-sizing:border-box;width:100%;font:inherit;padding:11px 13px;border-radius:8px;margin-top:8px;color:inherit;background:transparent;border:1px solid var(--border);outline-color:var(--primary)}button{background:var(--primary);color:white;cursor:pointer;font-weight:600}p{color:var(--destructive);margin:10px 0 0;min-height:20px}dialog::backdrop{background:#0006}
+</style>
+<form><b><svg width="24" height="24" fill="none" stroke="white" stroke-width="2"><path d="M4 5v14M20 5v14M4 12h16"/><circle cx="12" cy="12" r="3" fill="white"/></svg>HFWAS DevOps</b><h1>账号密码登录</h1><label>账号<input id="u" autocomplete="username" placeholder="请输入账号"></label><label>密码<input id="pw" type="password" autocomplete="current-password" placeholder="请输入密码"></label><p role="alert" id="msg"></p><button id="go">登录</button></form>
+<dialog id="dlg">确认清空已填写的账号和密码？<button onclick="dlg.close()">取消</button><button onclick="location.hash='/login?state=empty'">确认清空</button></dialog>
+<script>
+onhashchange=()=>location.reload()
+const q=new URLSearchParams(location.hash.split('?')[1]),s=q.get('state')
+document.body.classList.toggle('dark',q.get('theme')==='dark')
+if(['large','long','error','loading','success','forbidden'].includes(s))u.value=['large','long'].includes(s)?'研发平台项目负责人'.repeat(15):'zhang.wei'
+msg.textContent=({invalid:'请输入账号',error:'账号或密码错误，请重试',forbidden:'当前账号无权访问，请联系管理员'})[s]||''
+function busy(done){go.disabled=true;go.textContent=done?'登录成功，正在跳转…':'登录中…'}
+if(['loading','success'].includes(s))busy(s==='success')
+document.forms[0].onsubmit=e=>{e.preventDefault();msg.textContent='';if(!u.value.trim()||!pw.value){let a=!u.value.trim()?u:pw;msg.textContent=a.placeholder;a.focus();return}busy(false);setTimeout(()=>busy(true),700)}
+if(q.get('overlay')==='confirm')dlg.showModal()
+</script></html>

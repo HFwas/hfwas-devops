@@ -28,7 +28,7 @@ vi.mock('@xterm/addon-fit', () => ({
   },
 }))
 
-vi.mock('@/shared/keycloak', () => ({
+vi.mock('@/shared/session', () => ({
   getToken: vi.fn(async () => 'token'),
 }))
 

@@ -1,7 +1,7 @@
 # 接口模块覆盖矩阵
 
-> 日期：2026-10-18
-> 版本：v0.3
+> 日期：2026-12-16
+> 版本：v0.4
 > 状态：已完成
 > 数据来源：`grep @RequestMapping` / `@*Mapping`（排除 `target/`）、`docs/backend/api_spec.md`、`docs/pm/pm-api.md`、`docs/pipeline/pipeline-core-api.md`
 
@@ -12,6 +12,7 @@
 | v0.1 | 2026-10-17 | 初版：8 个模块、67 个 Controller 的文档与 Postman 覆盖矩阵 |
 | v0.2 | 2026-10-18 | 流水线 Markdown 升 v0.4 并补齐 Postman；更新覆盖状态 |
 | v0.3 | 2026-10-18 | P0：PM/容器/API 测试补 P0 变更说明与 Postman collection |
+| v0.4 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
 
 ---
 
@@ -19,7 +20,7 @@
 
 | 模块 | 路径前缀 | Controller 数 | 本文档 | 既有 Markdown | Postman |
 |------|----------|---------------|--------|---------------|---------|
-| 用户 / 租户 | `/user/*`、`/internal/keycloak` | 10 | [user.md](modules/user.md) | 无 | ❌ |
+| 用户 / 租户 | `/user/*` | 9 | [user.md](modules/user.md) | [认证及保存](modules/user.postman_collection.json) | 部分 |
 | 项目管理 | `/pm/*` | 14 | [pm.md](modules/pm.md) | `docs/pm/pm-api.md`（v1.4） | ✅ `docs/pm/pm-api.postman_collection.json`（P0 变更） |
 | 流水线 | `/pipeline/*`、`/dependency-*`、`/argo/*` | 11 | [pipeline.md](modules/pipeline.md) | `docs/pipeline/pipeline-core-api.md`（v0.4） | ✅ `docs/pipeline/pipeline-core-api.postman_collection.json` |
 | 容器平台 | `/container/*` | 20 | [container.md](modules/container.md) | `docs/container-platform/container-api.md`（v0.1） | ✅ `docs/container-platform/container-api.postman_collection.json` |

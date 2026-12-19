@@ -16,12 +16,18 @@ public class AuthUserPrincipal implements UserDetails {
     private final SysUser user;
     /** Login tenant context from JWT, not user's home tenant. */
     private final Long loginTenantId;
+    private final String sessionId;
 
     public AuthUserPrincipal(SysUser user) {
         this(user, null);
     }
 
     public AuthUserPrincipal(SysUser user, Long loginTenantId) {
+        this(user, loginTenantId, null);
+    }
+
+    public AuthUserPrincipal(SysUser user, Long loginTenantId, String sessionId) {
+        this.sessionId = sessionId;
         this.user = user;
         this.loginTenantId = loginTenantId;
     }

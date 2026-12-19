@@ -1,7 +1,7 @@
 # 第三方集成清单
 
-> 日期：2026-10-19
-> 版本：v0.2
+> 日期：2026-12-16
+> 版本：v0.3
 > 状态：已完成
 > 数据来源：`deploy/docker-compose.yml`、`deploy/charts/`、`backend/`、`docs/devops/`、`docs/container-platform/`、`docs/pipeline/`
 
@@ -11,6 +11,7 @@
 |------|------|----------|
 | v0.1 | 2026-10-17 | 初版：认证、网关、K8s、CI、仓库、监控、分析等集成清单 |
 | v0.2 | 2026-10-19 | 编排文件迁入 `deploy/`：更新 `docker-compose.yml`、`kong/` 路径引用 |
+| v0.3 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
 
 ---
 
@@ -18,9 +19,6 @@
 
 | 集成 | 用途 | 方向 | 配置/代码位置 | 状态 |
 |------|------|------|---------------|------|
-| Keycloak | 身份认证（OIDC/JWT） | 平台 → Keycloak | `deploy/docker-compose.yml`、`deploy/charts/keycloak`、`application.yml` | 已集成 |
-| Keycloak SPI | 登录事件回传 | Keycloak → 平台 | `keycloak/`、`deploy/charts`、`/internal/keycloak/events` | 已集成 |
-| Kong | API 网关（DB-less） | 浏览器 → 平台 | `deploy/kong/`、`deploy/charts/kong` | 已集成 |
 | Kubernetes | 容器平台、流水线执行 | 平台 → K8s | `container-core`、`cluster_info`、`PIPELINE_KUBECONFIG` | 已集成 |
 | Tekton | 流水线执行引擎 | 平台 → Tekton | `pipeline-core`、`scripts/install-tekton.sh` | 已集成 |
 | Helm | 应用发布 | 平台 → Helm | `container-core` HelmReleaseController | 已集成 |
@@ -33,18 +31,9 @@
 | Python 生成/解析 | Docgen、OCR、文件处理 | 平台 → Python | `backend/scripts/`、`docs/docgen/`、`docs/file-parser/` | 已集成 |
 | Elasticsearch / Loki 等 | 日志检索 | 待确认 | 未发现代码引用 | 未集成 |
 
-## 2. 认证集成（Keycloak）
+## 2. 本地身份验证
 
-| 项目 | 说明 |
-|------|------|
-| Realm | `hfwas-devops` |
-| 客户端 | 前端 SPA（`keycloak-js`） |
-| 后端校验 | JWK Set URI；issuer 必须与 token `iss` 一致 |
-| 用户同步 | JWT `sub` 映射 `sys_user.external_id` |
-| 角色 | 平台角色存数据库，JWT 只用于身份认证 |
-| 事件 | SPI 回调 `/internal/keycloak/events`，写入登录日志 |
-
-参考：`docs/backend/keycloak-migration-plan.md`、`docs/devops/kong-local-dev-guide.md`。
+平台自行校验本地账号密码、签发 JWT 并记录登录审计。参见 [用户接口](../04-api/modules/user.md)。
 
 ## 3. Kubernetes 集成
 
@@ -100,4 +89,3 @@
 2. Prometheus 数据源配置（单集群/多集群）。
 3. 邮件/Webhook 通知渠道的实际供应商。
 4. Argo 前端接入与产品归属。
-5. Keycloak webhook secret 的配置项名称。

@@ -4,7 +4,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from 'react-router'
 import { Toaster } from '@/components/ui/sonner'
 import { router } from '@/router'
-import { initKeycloak } from '@/shared/keycloak'
 import { useAuthStore } from '@/stores/auth'
 import '@/index.css'
 import '@/shared/console/useConsoleTheme'
@@ -21,10 +20,6 @@ function Boot() {
   useEffect(() => {
     let cancelled = false
     void (async () => {
-      await Promise.race([
-        initKeycloak(),
-        new Promise((resolve) => setTimeout(resolve, 8000)),
-      ])
       if (useAuthStore.getState().isLoggedIn()) {
         await useAuthStore.getState().fetchMe()
       }

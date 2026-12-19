@@ -46,10 +46,10 @@ class FlywayMigrationTest {
     @Test
     void schemaAndSeedAreComplete() throws Exception {
         try (Connection c = connect(); Statement s = c.createStatement()) {
-            assertEquals(58, count(s, "SELECT COUNT(*) FROM information_schema.tables " +
+            assertEquals(59, count(s, "SELECT COUNT(*) FROM information_schema.tables " +
                     "WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' " +
                     "AND table_name <> 'flyway_schema_history'"));
-            assertEquals(3, count(s, "SELECT COUNT(*) FROM flyway_schema_history WHERE success = 1"));
+            assertEquals(7, count(s, "SELECT COUNT(*) FROM flyway_schema_history WHERE success = 1"));
             assertEquals(1, count(s, "SELECT COUNT(*) FROM sys_tenant"));
             assertEquals(5, count(s, "SELECT COUNT(*) FROM pm_work_item_type"));
             assertEquals(20, count(s, "SELECT COUNT(*) FROM pm_status_definition"));

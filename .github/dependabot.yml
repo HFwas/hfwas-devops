@@ -66,34 +66,7 @@ updates:
         update-types:
           - "version-update:semver-major"
 
-  # ===========================================================================
-  # Java / Maven：Keycloak 扩展（独立 pom，不在 root reactor 内）
-  # ===========================================================================
-  - package-ecosystem: "maven"
-    directory: "/keycloak/http-event-listener"
-    target-branch: "dev"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "09:00"
-      timezone: "Asia/Shanghai"
-    labels:
-      - "dependencies"
-      - "java"
-      - "keycloak"
-    commit-message:
-      prefix: "chore(deps)"
-    groups:
-      minor-patch:
-        patterns:
-          - "*"
-        update-types:
-          - "minor"
-          - "patch"
-
-  # ===========================================================================
-  # Node / npm：主前端
-  # ===========================================================================
+  # 前端依赖
   - package-ecosystem: "npm"
     directory: "/frontend"
     target-branch: "dev"
@@ -315,23 +288,6 @@ updates:
     commit-message:
       prefix: "chore(deps)"
 
-  - package-ecosystem: "docker"
-    directory: "/deploy/docker/keycloak-http-listener"
-    target-branch: "dev"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "09:00"
-      timezone: "Asia/Shanghai"
-    labels:
-      - "dependencies"
-      - "docker"
-    commit-message:
-      prefix: "chore(deps)"
-
-  # ===========================================================================
-  # GitHub Actions：.github/workflows 里 uses: 的 action 版本
-  # ===========================================================================
   - package-ecosystem: "github-actions"
     directory: "/"
     target-branch: "dev"

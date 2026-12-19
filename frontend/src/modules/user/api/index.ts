@@ -4,10 +4,12 @@ import type { PageResult } from '@/shared/types/common'
 import { asId } from '@/modules/pm/utils/id'
 
 export const userAuthApi = {
+  login: (username: string, password: string) => post<{ token: string }>('/user/auth/login', { username, password }),
+  logout: () => post<void>('/user/auth/logout'),
   me: () => get<UserProfile>('/user/auth/me'),
   myTenants: () => get<TenantOption[]>('/user/auth/my-tenants'),
   switchTenant: (tenantId: number | string) =>
-    post<UserProfile>('/user/auth/switch-tenant', { tenantId }),
+    post<{ token: string; profile: UserProfile }>('/user/auth/switch-tenant', { tenantId }),
   userOptions: () => get<UserProfile[]>('/user/users/options'),
 }
 

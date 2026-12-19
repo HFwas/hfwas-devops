@@ -41,10 +41,6 @@ filePersistence:
 extraEnv:
   - name: MALLOC_ARENA_MAX
     value: "2"
-  - name: OAUTH2_JWK_SET_URI
-    value: "http://keycloak:8080/auth/realms/hfwas-devops/protocol/openid-connect/certs"
-  - name: OAUTH2_ISSUER_URI
-    value: "http://localhost:30080/auth/realms/hfwas-devops"
   # Tekton 任务回传 SBOM → 依赖组件入库
   - name: PIPELINE_API_ENDPOINT
     value: "http://devops-backend.devops.svc.cluster.local:8089"

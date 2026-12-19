@@ -77,7 +77,7 @@ spec:
               value: {{ .Values.config.springProfilesActive | quote }}
             - name: SERVER_PORT
               value: {{ .Values.config.serverPort | quote }}
-            - name: USER_JWT_SECRET
+            - name: AUTH_JWT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: {{ include "backend.fullname" . }}
@@ -87,8 +87,11 @@ spec:
                 secretKeyRef:
                   name: {{ include "backend.fullname" . }}
                   key: helm-oci-password
-            - name: USER_JWT_EXPIRE_SECONDS
-              value: {{ .Values.config.jwtExpireSeconds | quote }}
+            - name: AUTH_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "backend.fullname" . }}
+                  key: admin-password
             - name: DOCGEN_SCRIPT_PATH
               value: {{ .Values.config.docgenScriptPath | quote }}
             - name: DOCGEN_PYTHON_PATH

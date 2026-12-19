@@ -3,7 +3,7 @@ package com.hfwas.devops.container.ws;
 import com.hfwas.devops.common.error.BizException;
 import com.hfwas.devops.container.service.cluster.ClusterService;
 import com.hfwas.devops.user.entity.SysUser;
-import com.hfwas.devops.user.security.KeycloakUserProvisioningService;
+import com.hfwas.devops.user.mapper.SysUserMapper;
 import com.hfwas.devops.user.spi.TenantAccessValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,7 +36,7 @@ public class ContainerWsAuthInterceptor implements HandshakeInterceptor {
     private static final String SEC_WS_PROTOCOL = "Sec-WebSocket-Protocol";
 
     private final JwtDecoder jwtDecoder;
-    private final KeycloakUserProvisioningService provisioningService;
+    private final SysUserMapper users;
     private final TenantAccessValidator tenantAccessValidator;
     private final ClusterService clusterService;
 
@@ -52,13 +52,9 @@ public class ContainerWsAuthInterceptor implements HandshakeInterceptor {
 
         try {
             Jwt jwt = jwtDecoder.decode(token);
-            SysUser user = provisioningService.ensureUser(
-                    jwt.getSubject(),
-                    jwt.getClaimAsString("preferred_username"),
-                    jwt.getClaimAsString("email"),
-                    firstNonBlank(jwt.getClaimAsString("name"), jwt.getClaimAsString("given_name")));
-            if (user.getEnabled() != null && user.getEnabled() != 1) {
-                log.warn("WS handshake rejected disabled user: {}", user.getId());
+            SysUser user = users.selectById(Long.valueOf(jwt.getSubject()));
+            if (user == null || !Integer.valueOf(1).equals(user.getEnabled())) {
+                log.warn("WS handshake rejected disabled user: {}", jwt.getSubject());
                 response.setStatusCode(HttpStatus.FORBIDDEN);
                 return false;
             }
@@ -167,9 +163,6 @@ public class ContainerWsAuthInterceptor implements HandshakeInterceptor {
         return null;
     }
 
-    private static String firstNonBlank(String first, String second) {
-        return first != null && !first.isBlank() ? first : second;
-    }
 
     @Override
     public void afterHandshake(ServerHttpRequest request, ServerHttpResponse response,

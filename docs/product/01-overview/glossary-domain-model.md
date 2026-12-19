@@ -1,7 +1,7 @@
 # 术语表与领域模型
 
-> 日期：2026-10-17
-> 版本：v0.1
+> 日期：2026-12-16
+> 版本：v0.2
 > 状态：已完成
 > 数据来源：8 个模块 schema SQL、`backend/*/controller`、`README.md`、模块设计文档
 
@@ -10,6 +10,7 @@
 | 版本 | 日期 | 变更说明 |
 |------|------|----------|
 | v0.1 | 2026-10-17 | 初版：统一术语、核心实体与关系 |
+| v0.2 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
 
 ---
 
@@ -18,7 +19,7 @@
 | 术语 | 英文 / 代码 | 定义 |
 |------|-------------|------|
 | 租户 | Tenant / `sys_tenant` | 逻辑隔离单元，拥有独立的用户成员、项目、流水线、集群与镜像仓库。默认租户 ID 由 `UserSchemaMigration` 初始化 |
-| 用户 | User / `sys_user` | 平台账号。可由 Keycloak 登录自动落库，也可由管理员创建 |
+| 用户 | User / `sys_user` | 平台账号。管理员创建本地账号 |
 | 平台角色 | Platform Role / `sys_user.role` | `admin`（平台管理员）或 `user`（普通用户） |
 | 租户角色 | Tenant Role / `sys_tenant_member.tenant_role` | `tenant_admin`（租户管理员）或 `member`（租户成员） |
 | 租户上下文 | Tenant Context | 通过请求头 `X-Tenant-Id`、JWT 或用户默认租户解析出的当前租户；由 `TenantContextFilter` 建立 |

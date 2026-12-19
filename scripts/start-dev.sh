@@ -5,7 +5,6 @@
 # 用法:
 #   ./scripts/start-dev.sh                      # 本地启动（前端 + 后端）
 #   ./scripts/start-dev.sh docker               # Docker Compose 全量启动
-#   ./scripts/start-dev.sh docker keycloak      # Docker 仅启动 Keycloak（供本地前端认证）
 #   ./scripts/start-dev.sh backend              # 仅启动后端
 #   ./scripts/start-dev.sh frontend             # 仅启动前端
 #   ./scripts/start-dev.sh stop                 # 停止本地服务
@@ -41,46 +40,12 @@ docker_start() {
   log "Docker 启动完成"
   log "  Frontend: http://localhost:8000"
   log "  Backend:  http://localhost:8089"
-  log "  Keycloak: http://localhost:8081"
   log "日志: $COMPOSE logs -f"
   log "停止: $COMPOSE down"
 }
 
 # ============================================================
-# Docker 仅启动 Keycloak（供本地前后端认证）
 # ============================================================
-docker_keycloak() {
-  log "=== Docker 启动 Keycloak ==="
-  require_cmd docker
-
-  COMPOSE=$(detect_compose)
-
-  # 先构建 SPI 镜像
-  log "构建 keycloak-spi ..."
-  $COMPOSE build keycloak-spi 2>&1 | tail -3
-
-  # 确保日志目录存在
-  mkdir -p logs/keycloak logs/kong
-
-  log "启动 keycloak-spi + keycloak + postgres ..."
-  $COMPOSE up -d keycloak-spi keycloak
-
-  log ""
-  log "等待 Keycloak 就绪..."
-  for i in $(seq 1 30); do
-    if curl -sf http://localhost:8081/auth/realms/hfwas-devops/.well-known/openid-configuration >/dev/null 2>&1; then
-      log "Keycloak 就绪 http://localhost:8081/auth"
-      log "  admin: http://localhost:8081/auth/admin (admin/admin)"
-      break
-    fi
-    sleep 3
-  done
-
-  log ""
-  log "现在可以本地启动前端和后端了:"
-  log "  ./scripts/start-dev.sh backend"
-  log "  ./scripts/start-dev.sh frontend"
-}
 
 detect_compose() {
   local cmd
@@ -200,8 +165,6 @@ local_start() {
   echo -e "${YELLOW}  停止:${NC}  ./scripts/start-dev.sh stop 或 kill PID"
   log "=============================="
   log ""
-  log "提示: 如果 Keycloak 未启动，浏览器打开时会跳转到 Keycloak 登录页。"
-  log "先运行: ./scripts/start-dev.sh docker keycloak"
 }
 
 # ============================================================
@@ -231,7 +194,6 @@ show_help() {
   echo "选项:"
   echo "  (无参数)            本地启动前端 + 后端"
   echo "  docker              使用 Docker Compose 全量启动"
-  echo "  docker keycloak     Docker 仅启动 Keycloak（本地开发认证用）"
   echo "  backend             仅本地启动后端"
   echo "  frontend            仅本地启动前端"
   echo "  stop                停止本地服务"
@@ -244,11 +206,7 @@ show_help() {
 # ============================================================
 case "${1:-}" in
   docker)
-    if [ "${2:-}" = "keycloak" ]; then
-      docker_keycloak
-    else
-      docker_start
-    fi
+    docker_start
     ;;
   backend)    backend_start ;;
   frontend)   frontend_start ;;

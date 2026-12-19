@@ -1,7 +1,7 @@
 # 部署与运维索引
 
-> 日期：2026-10-19
-> 版本：v0.2
+> 日期：2026-12-16
+> 版本：v0.3
 > 状态：已完成（索引级；具体步骤以引用文档为准）
 > 数据来源：`deploy/docker-compose.yml`、`scripts/`、`deploy/charts/`、`docs/devops/`、`docs/container-platform/`、`AGENTS.md`
 
@@ -11,6 +11,7 @@
 |------|------|----------|
 | v0.1 | 2026-10-17 | 初版：本地/集群部署入口、日志、数据、迁移与排障索引 |
 | v0.2 | 2026-10-19 | 编排文件迁入 `deploy/`：更新 Compose 文件路径与启动命令 |
+| v0.3 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
 
 ---
 
@@ -32,8 +33,6 @@
 | 后端 | 8089 | `/health/check` |
 | 前端（直连） | 5173 | Vite dev server |
 | 前端（容器） | 80 | Nginx |
-| Kong | 8000（代理）、8443（SSL）、8001（Admin） | DB-less |
-| Keycloak | 8081 | `admin` 引导账号见 `deploy/docker-compose.yml` |
 | k3s | 6443（API）、30880、30222 | 本地集群 |
 | Harbor | 见 `docs/container-platform/harbor-deployment.md` | NodePort/Ingress 以实际部署为准 |
 
@@ -58,8 +57,6 @@
 |------|------|
 | 后端文件日志 | `logs/backend/devops.log` |
 | 前端 Nginx | `logs/frontend/` |
-| Kong | `logs/kong/` |
-| Keycloak | `logs/keycloak/` |
 | 集群 Pod（应用） | `devops` 命名空间；macOS 进 k3s 容器查，Windows 宿主机查 |
 | 流水线运行日志 | 运行详情页 + `pipeline_run_job.log_text` |
 
@@ -104,13 +101,10 @@
 | k3s local-path / 节点亲和 | `docs/container-platform/k3s-local-path-node-affinity-troubleshooting.md` |
 | 监控无数据 | `docs/container-platform/monitor-no-data-troubleshooting.md` |
 | 后端启动 OCR 初始化 | `docs/backend/20260903-backend-startup-ocr-init-troubleshooting.md` |
-| Kong NodePort 链路 | `docs/container-platform/nodeport-30483-traffic-path.md` |
 
 ## 9. 运维检查单
 
 - [ ] 数据库文件可写、磁盘充足
-- [ ] Keycloak realm/client 配置与 issuer 一致
-- [ ] Kong 上游指向正确
 - [ ] `devops` 命名空间 Pod 全部 Ready
 - [ ] 流水线执行集群 kubeconfig 有效
 - [ ] Prometheus 可查询

@@ -8,10 +8,8 @@ import com.hfwas.devops.user.context.UserContextHolder;
 import com.hfwas.devops.user.entity.SysLoginLog;
 import com.hfwas.devops.user.entity.SysUser;
 import com.hfwas.devops.user.mapper.SysLoginLogMapper;
-import com.hfwas.devops.user.model.KeycloakAuthEvent;
 import com.hfwas.devops.user.model.LoginLogPageRequest;
 import com.hfwas.devops.user.model.LoginLogVO;
-import com.hfwas.devops.user.security.KeycloakUserProvisioningService;
 import com.hfwas.devops.user.util.ClientIpResolver;
 import com.hfwas.devops.user.util.UserAgentUtils;
 import lombok.RequiredArgsConstructor;
@@ -33,53 +31,21 @@ public class LoginLogService {
     public static final String ACTION_LOGOUT = "logout";
 
     private final SysLoginLogMapper loginLogMapper;
-    private final KeycloakUserProvisioningService provisioningService;
-
-    public void ingest(KeycloakAuthEvent event) {
-        if (event == null || StringUtils.isBlank(event.getId()) || StringUtils.isBlank(event.getType())) {
-            return;
-        }
-        String action = toAction(event.getType());
-        if (action == null) {
-            return;
-        }
-        Long existed = loginLogMapper.selectCount(Wrappers.<SysLoginLog>lambdaQuery()
-                .eq(SysLoginLog::getKcEventId, event.getId()));
-        if (existed != null && existed > 0) {
-            return;
-        }
-
-        Map<String, String> details = event.getDetails() == null ? Map.of() : event.getDetails();
-        String username = firstNonBlank(details.get("username"), details.get("preferred_username"), "-");
-        String displayName = firstNonBlank(details.get("name"), details.get("username"));
-        String userAgent = firstNonBlank(details.get("user_agent"), details.get("userAgent"));
-        SysUser user = resolveUser(event, username, displayName, details.get("email"));
-
+    public void record(String action, SysUser user, String username, jakarta.servlet.http.HttpServletRequest request) {
         SysLoginLog log = new SysLoginLog();
-        log.setKcEventId(event.getId());
-        log.setKcUserId(StringUtils.trimToNull(event.getUserId()));
         if (user != null) {
             log.setUserId(user.getId());
-            log.setUsername(user.getUsername());
             log.setDisplayName(user.getDisplayName());
-        } else {
-            log.setUsername(username);
-            log.setDisplayName(displayName);
         }
+        log.setUsername(StringUtils.left(username, 100));
         log.setAction(action);
-        log.setLoginIp(ClientIpResolver.normalize(StringUtils.defaultIfBlank(event.getIpAddress(), "-")));
-        log.setUserAgent(UserAgentUtils.trim(userAgent));
-        log.setClientInfo(userAgent != null ? UserAgentUtils.simplify(userAgent)
-                : StringUtils.defaultIfBlank(details.get("client_id"), "-"));
-        log.setFailReason(ACTION_LOGIN_FAIL.equals(action)
-                ? StringUtils.defaultIfBlank(event.getError(), "login_failed")
-                : null);
-        log.setCreateTime(eventTime(event.getTime()));
-        try {
-            loginLogMapper.insert(log);
-        } catch (DuplicateKeyException ignored) {
-            // same kc_event_id retried
-        }
+        log.setLoginIp(ClientIpResolver.resolve(request));
+        String agent = request.getHeader("User-Agent");
+        log.setUserAgent(UserAgentUtils.trim(agent));
+        log.setClientInfo(agent == null ? "-" : UserAgentUtils.simplify(agent));
+        log.setFailReason(ACTION_LOGIN_FAIL.equals(action) ? "login_failed" : null);
+        log.setCreateTime(java.time.LocalDateTime.now(java.time.ZoneOffset.UTC));
+        loginLogMapper.insert(log);
     }
 
     public IPage<LoginLogVO> page(LoginLogPageRequest request) {
@@ -97,48 +63,6 @@ public class LoginLogService {
                         .eq(!"all".equalsIgnoreCase(action), SysLoginLog::getAction, action)
                         .orderByDesc(SysLoginLog::getCreateTime));
         return page.convert(this::toVo);
-    }
-
-    private SysUser resolveUser(KeycloakAuthEvent event, String username, String displayName, String email) {
-        if (StringUtils.isBlank(event.getUserId())) {
-            return null;
-        }
-        if ("LOGIN".equalsIgnoreCase(event.getType())) {
-            return provisioningService.ensureUser(event.getUserId(), username, email, displayName);
-        }
-        return provisioningService.findByExternalId(event.getUserId());
-    }
-
-    private static String toAction(String type) {
-        if ("LOGIN".equalsIgnoreCase(type)) {
-            return ACTION_LOGIN_SUCCESS;
-        }
-        if ("LOGIN_ERROR".equalsIgnoreCase(type)) {
-            return ACTION_LOGIN_FAIL;
-        }
-        if ("LOGOUT".equalsIgnoreCase(type)) {
-            return ACTION_LOGOUT;
-        }
-        return null;
-    }
-
-    private static LocalDateTime eventTime(Long epochMillis) {
-        if (epochMillis == null || epochMillis <= 0) {
-            return LocalDateTime.now();
-        }
-        return LocalDateTime.ofInstant(Instant.ofEpochMilli(epochMillis), ZoneId.systemDefault());
-    }
-
-    private static String firstNonBlank(String... values) {
-        if (values == null) {
-            return null;
-        }
-        for (String value : values) {
-            if (StringUtils.isNotBlank(value)) {
-                return value.trim();
-            }
-        }
-        return null;
     }
 
     private LoginLogVO toVo(SysLoginLog log) {

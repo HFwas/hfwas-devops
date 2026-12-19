@@ -34,11 +34,8 @@ build/
 ### Mac OS ###
 .DS_Store
 
-### Kong gateway ###
-kong/logs/
-
-### Keycloak SPI output ###
-keycloak/providers/
+# Local build output from previous deployments
+/keycloak/providers/
 
 ### Compose build artifacts ###
 artifacts/

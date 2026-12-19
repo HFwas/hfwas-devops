@@ -26,7 +26,7 @@ public class SecurityConfig {
 
     private final TenantContextFilter tenantContextFilter;
     private final RequestIdFilter requestIdFilter;
-    private final KeycloakJwtAuthConverter keycloakJwtAuthConverter;
+    private final LocalJwtAuthConverter localJwtAuthConverter;
     private final ApiErrorWriter apiErrorWriter;
 
     @Bean
@@ -36,7 +36,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/health/check", "/health/ready").permitAll()
-                        .requestMatchers("/internal/keycloak/events").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/user/auth/login").permitAll()
                         // Tekton 任务回传 SBOM 等产物（集群内无用户 JWT）
                         .requestMatchers(HttpMethod.POST, "/pipeline/runs/*/artifacts").permitAll()
                         .requestMatchers("/ws/exec/**").permitAll()
@@ -51,7 +51,7 @@ public class SecurityConfig {
                         .requestMatchers("/user/tenants/**").hasRole("admin")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(keycloakJwtAuthConverter)))
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(localJwtAuthConverter)))
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, e) ->
                                 apiErrorWriter.write(response, HttpStatus.UNAUTHORIZED, ResultCode.UNAUTHORIZED))

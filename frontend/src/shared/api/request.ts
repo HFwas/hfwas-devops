@@ -2,8 +2,8 @@ import axios from 'axios'
 import type { BaseResult } from '@/shared/types/common'
 import { ApiError, isApiError, toApiError } from '@/shared/errors/apiError'
 import { ResultCode } from '@/shared/errors/resultCode'
-import { TENANT_ID_KEY, TENANT_NAME_KEY } from '@/modules/user/types'
-import { appRedirectUri, getToken, isAuthenticated, login as keycloakLogin } from '@/shared/keycloak'
+import { TENANT_ID_KEY } from '@/modules/user/types'
+import { getToken, clearSession, redirectToLogin } from '@/shared/session'
 
 const request = axios.create({
   baseURL: '/api',
@@ -15,17 +15,9 @@ function rejectResult(result: BaseResult<unknown>): Promise<never> {
   return Promise.reject(toApiError(code, result.msg, result.requestId))
 }
 
-function handleUnauthorized() {
-  if (isAuthenticated()) {
-    return
-  }
-  localStorage.removeItem(TENANT_ID_KEY)
-  localStorage.removeItem(TENANT_NAME_KEY)
-  void keycloakLogin(appRedirectUri(window.location.pathname))
-}
-
 request.interceptors.request.use(async (config) => {
-  const token = await getToken()
+  if (config.url === '/user/auth/login') return config
+  const token = getToken()
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -62,7 +54,10 @@ request.interceptors.response.use(
     const code = typeof payload?.code === 'number' ? payload.code : undefined
 
     if (status === 401 || code === ResultCode.UNAUTHORIZED) {
-      handleUnauthorized()
+      if (error.config?.url !== '/user/auth/login' && error.config?.headers?.Authorization === 'Bearer ' + getToken()) {
+        clearSession()
+        redirectToLogin()
+      }
     }
 
     if (code != null) {

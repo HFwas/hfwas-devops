@@ -38,7 +38,7 @@ public class TenantContextFilter extends OncePerRequestFilter {
                         principal.getUser().getRole(),
                         principal.getLoginTenantId());
                 if (tenantId != null && !tenantId.equals(principal.getLoginTenantId())) {
-                    AuthUserPrincipal updated = new AuthUserPrincipal(principal.getUser(), tenantId);
+                    AuthUserPrincipal updated = new AuthUserPrincipal(principal.getUser(), tenantId, principal.getSessionId());
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(updated, auth.getCredentials(), updated.getAuthorities());
                     authentication.setDetails(auth.getDetails());

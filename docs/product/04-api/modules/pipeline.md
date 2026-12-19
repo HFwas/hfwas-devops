@@ -1,7 +1,7 @@
 # 流水线接口文档
 
-> 日期：2026-10-18
-> 版本：v0.2
+> 日期：2026-12-16
+> 版本：v0.3
 > 状态：已完成（路径、契约、错误码、示例与 Postman）
 > 数据来源：`backend/pipeline-core/.../controller/`、`backend/server/.../ws/`、`docs/pipeline/pipeline-core-api.md`
 
@@ -11,6 +11,7 @@
 |------|------|----------|
 | v0.1 | 2026-10-17 | 初版：11 个 Controller 的方法与路径清单（含依赖分析与 Argo） |
 | v0.2 | 2026-10-18 | 补齐请求/响应、状态枚举、错误码与 Postman；与 canonical API 文档对齐 |
+| v0.3 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
 
 ---
 
@@ -27,7 +28,7 @@
 | 项目 | 说明 |
 |------|------|
 | Base URL | `http://localhost:8089`（后端直连）；前端经 `/api` 代理 |
-| 鉴权 | `Authorization: Bearer <Keycloak JWT>` |
+| 鉴权 | `Authorization: Bearer <本地 JWT>` |
 | 租户 | `X-Tenant-Id`；缺省取 JWT/默认租户 |
 | 响应 | `BaseResult<T>{code,msg,data,requestId}` |
 | 分页 | 默认 `pageNo=1`、`pageSize=10`，上限 100 |

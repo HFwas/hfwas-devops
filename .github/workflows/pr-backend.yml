@@ -9,7 +9,6 @@ on:
     paths:
       - "pom.xml"
       - "backend/**"
-      - "keycloak/**"
       - "deploy/charts/backend/files/db/**"
       - "scripts/check-migrations.sh"
       - "scripts/migrations.lock"
@@ -38,22 +37,6 @@ jobs:
       # 与 maven.yml 保持一致：编译 + 全量单元/集成测试（Testcontainers 使用 runner 自带的 Docker）
       - name: Build and test backend modules
         run: mvn -B -f backend/pom.xml clean verify
-
-  keycloak-listener:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v6
-        with:
-          java-version: "21"
-          distribution: "temurin"
-          cache: maven
-
-      # 独立 pom，不在 root reactor 内，需要单独构建
-      - name: Build keycloak http-event-listener
-        run: mvn -B -f keycloak/http-event-listener/pom.xml package
 
   migrations:
     runs-on: ubuntu-latest

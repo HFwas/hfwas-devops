@@ -1,7 +1,7 @@
 # HFWAS DevOps 产品文档总索引
 
-> 日期：2026-10-20
-> 版本：v0.9
+> 日期：2026-12-16
+> 版本：v0.10
 > 状态：首批（骨架 + 核心内容）
 > 适用范围：HFWAS DevOps 全部 8 个已上线子系统
 > 数据来源：`README.md`、`frontend/src/router.tsx`、`frontend/src/shared/console/products.ts`、`backend/*/controller`、`backend/*/src/main/resources/db/*.sql`
@@ -19,6 +19,7 @@
 | v0.7 | 2026-10-18 | 新增流水线用户操作手册入口 `docs/pipeline/pipeline-user-manual.md` |
 | v0.8 | 2026-10-18 | 新增 AI 用户走查标准与首份流水线原型走查报告入口 |
 | v0.9 | 2026-10-20 | PM 详细设计入口补充模块文档索引，指向按原型 v1.7 重构的 pm-design v2.0 |
+| v0.10 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
 
 ---
 
@@ -73,7 +74,7 @@
 | [walkthrough-report.md](../superpowers/features/20261018-ai-ux-walkthrough-pilot/walkthrough-report.md) | 第一份流水线原型 AI 用户走查报告（10 条发现，含证据与下一阶段建议） |
 | [architecture.md](07-operations/architecture.md) | 系统架构、模块划分、部署拓扑与数据流 |
 | [deployment-ops.md](07-operations/deployment-ops.md) | 本地/Helm/集群部署与运维索引 |
-| [third-party-integrations.md](07-operations/third-party-integrations.md) | Keycloak、K8s、Tekton、Harbor 等集成清单 |
+| [third-party-integrations.md](07-operations/third-party-integrations.md) | K8s、Tekton、Harbor 等集成清单 |
 | [non-functional.md](07-operations/non-functional.md) | 性能、可用性、安全、可观测性现状 |
 | [dependency-vulnerability-remediation.md](../general/dependency-vulnerability-remediation.md) | 依赖漏洞修复固定流程：分级、影响评估、版本选择、升级检查项、测试与记录模板 |
 | [release-notes.md](07-operations/release-notes.md) | 版本发布记录与发布检查单 |

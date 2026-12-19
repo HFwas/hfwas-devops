@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { podApi } from '@/modules/container/api/pod'
 import { downloadTextFile, logDownloadName, tokenizeLog } from '@/modules/container/pod-log/session'
 import { TENANT_ID_KEY } from '@/modules/user/types'
-import { getToken } from '@/shared/keycloak'
+import { getToken } from '@/shared/session'
 
 const TONE_CLASS = {
   plain: '',

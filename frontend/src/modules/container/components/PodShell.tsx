@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { podApi } from '@/modules/container/api/pod'
 import { TENANT_ID_KEY } from '@/modules/user/types'
-import { getToken } from '@/shared/keycloak'
+import { getToken } from '@/shared/session'
 
 export function PodShell({
   clusterId,

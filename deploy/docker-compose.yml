@@ -5,19 +5,14 @@
 #   ./scripts/start-dev.sh
 #   docker compose -f deploy/docker-compose.yml up -d --build
 #
-# 仅网关（宿主机另起前后端时）:
-#   ./scripts/start-kong.sh
+# 首次启动空库时设置 AUTH_ADMIN_PASSWORD，默认账号 admin。
 #
 # 构建产物写出到 artifacts/，日志写出到 logs/
 #
 # 访问:
-#   http://localhost:8000            → 前端 SPA（经 Kong）
-#   http://localhost:8000/api/xxx    → 后端 API（经 Kong）
-#   http://localhost:8000/auth/      → Keycloak（经 Kong）
+#   http://localhost:8000/login      → 本地账号登录
 #   http://localhost:80              → 前端 nginx 直连
 #   http://localhost:8089            → 后端直连
-#   http://localhost:8000/argo          → Argo 工作流编辑器（经 Kong）
-#   http://localhost:8001            → Kong Admin API
 #
 # 流水线执行集群（可选）:
 #   ./scripts/start-pipeline-cluster.sh
@@ -28,24 +23,21 @@
 name: hfwas-devops
 
 services:
-  gateway-init:
+  app-init:
     image: busybox:1.37
-    container_name: devops-gateway-init
+    container_name: devops-app-init
     restart: "no"
     volumes:
-      - ../logs/kong:/mnt/kong-logs
-      - ../logs/keycloak:/mnt/keycloak-logs
       - ../logs/backend:/mnt/backend-logs
       - ../logs/frontend:/mnt/frontend-logs
       - ../logs/dumps:/mnt/dumps
-      - ../keycloak/providers:/mnt/providers
       - ../artifacts/backend:/mnt/backend-artifacts
       - ../artifacts/frontend:/mnt/frontend-artifacts
     command:
       [
         "sh",
         "-c",
-        "chmod 0777 /mnt/kong-logs /mnt/keycloak-logs /mnt/backend-logs /mnt/frontend-logs /mnt/dumps /mnt/providers /mnt/backend-artifacts /mnt/frontend-artifacts && touch /mnt/kong-logs/access.log /mnt/kong-logs/error.log /mnt/kong-logs/admin-access.log /mnt/kong-logs/admin-error.log /mnt/kong-logs/request.log /mnt/keycloak-logs/keycloak.log /mnt/backend-logs/devops.log /mnt/frontend-logs/access.log /mnt/frontend-logs/error.log && chmod 0666 /mnt/kong-logs/* /mnt/keycloak-logs/* /mnt/backend-logs/* /mnt/frontend-logs/*",
+        "chmod 0777 /mnt/backend-logs /mnt/frontend-logs /mnt/dumps /mnt/backend-artifacts /mnt/frontend-artifacts && touch /mnt/backend-logs/devops.log /mnt/frontend-logs/access.log /mnt/frontend-logs/error.log && chmod 0666 /mnt/backend-logs/* /mnt/frontend-logs/*",
       ]
 
   backend-build:
@@ -59,7 +51,7 @@ services:
     volumes:
       - ../artifacts/backend:/host
     depends_on:
-      gateway-init:
+      app-init:
         condition: service_completed_successfully
 
   frontend-build:
@@ -73,7 +65,7 @@ services:
     volumes:
       - ../artifacts/frontend:/host
     depends_on:
-      gateway-init:
+      app-init:
         condition: service_completed_successfully
 
   mysql:
@@ -101,7 +93,7 @@ services:
       retries: 20
       start_period: 30s
     depends_on:
-      gateway-init:
+      app-init:
         condition: service_completed_successfully
 
   backend:
@@ -114,8 +106,8 @@ services:
       - "8089:8089"
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      USER_JWT_SECRET: change-me-in-production
-      USER_JWT_EXPIRE_SECONDS: "86400"
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-}
+      AUTH_ADMIN_PASSWORD: ${AUTH_ADMIN_PASSWORD:-}
       DOCGEN_OUTPUT_DIR: /app/files
       MALLOC_ARENA_MAX: "2"
       JAVA_TOOL_OPTIONS: "-DLOG_DIR=/app/logs -Duser.timezone=UTC"
@@ -123,10 +115,6 @@ services:
       SPRING_DATASOURCE_USERNAME: devops
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-devops}
       SPRING_FLYWAY_ENABLED: "true"
-      # 容器内 localhost:8000 是 backend 自己；JWT 公钥直接打 Keycloak
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/auth/realms/hfwas-devops/protocol/openid-connect/certs
-      # issuer-uri 需与 JWT token 的 iss 字段一致，生产由 Helm values 注入
-      OAUTH2_ISSUER_URI: http://localhost:8000/auth/realms/hfwas-devops
       # 由 start-pipeline-cluster.sh 写出；文件不存在时后端仍可启动，运行记「未配置执行集群」
       PIPELINE_KUBECONFIG: /app/pipeline/kubeconfig.compose.yaml
       PIPELINE_NAMESPACE: hfwas-pipeline
@@ -156,8 +144,6 @@ services:
         condition: service_healthy
       backend-build:
         condition: service_completed_successfully
-      keycloak:
-        condition: service_healthy
     restart: unless-stopped
 
   frontend:
@@ -168,6 +154,7 @@ services:
     container_name: devops-frontend
     ports:
       - "80:80"
+      - "8000:80"
     volumes:
       - ../artifacts/frontend:/usr/share/nginx/html:ro
       - ../logs/frontend:/var/log/nginx
@@ -183,103 +170,6 @@ services:
       backend:
         condition: service_healthy
     restart: unless-stopped
-
-  keycloak-spi:
-    build:
-      context: ../keycloak/http-event-listener
-      dockerfile: ../../deploy/docker/keycloak-http-listener/Dockerfile
-    image: hfwas/keycloak-http-listener:latest
-    container_name: devops-keycloak-spi
-    restart: "no"
-    volumes:
-      - ../keycloak/providers:/out
-    depends_on:
-      gateway-init:
-        condition: service_completed_successfully
-
-  kong:
-    image: kong:3.9
-    container_name: devops-kong
-    restart: unless-stopped
-    ports:
-      - "8000:8000"
-      - "8443:8443"
-      - "8001:8001"
-      - "8444:8444"
-      - "8002:8002"
-    environment:
-      KONG_DATABASE: off
-      KONG_DECLARATIVE_CONFIG: /etc/kong/kong.yml
-      KONG_PROXY_ACCESS_LOG: /usr/local/kong/logs/access.log
-      KONG_ADMIN_ACCESS_LOG: /usr/local/kong/logs/admin-access.log
-      KONG_PROXY_ERROR_LOG: /usr/local/kong/logs/error.log
-      KONG_ADMIN_ERROR_LOG: /usr/local/kong/logs/admin-error.log
-      KONG_ADMIN_LISTEN: 0.0.0.0:8001, 0.0.0.0:8444 ssl
-      KONG_PLUGINS: bundled,cors,key-auth,rate-limiting,ip-restriction
-      KONG_DNS_ORDER: LAST, A, CNAME
-      KONG_DNS_STALE_TTL: 5
-      KONG_DNS_NOT_FOUND_TTL: 1
-      KONG_DNS_ERROR_TTL: 1
-      KONG_NGINX_HTTP_RESOLVER: 127.0.0.11 ipv6=off valid=5s
-      KONG_LOG_LEVEL: debug
-    volumes:
-      - ./kong/kong.yml:/etc/kong/kong.yml:ro
-      - ../logs/kong:/usr/local/kong/logs
-    healthcheck:
-      test: ["CMD", "kong", "health"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 15s
-    depends_on:
-      gateway-init:
-        condition: service_completed_successfully
-      keycloak:
-        condition: service_healthy
-      backend:
-        condition: service_healthy
-      frontend:
-        condition: service_healthy
-
-  keycloak:
-    image: quay.io/keycloak/keycloak:26.7.3
-    container_name: devops-keycloak
-    restart: unless-stopped
-    ports:
-      - "8081:8080"
-    environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
-      KC_HTTP_RELATIVE_PATH: /auth
-      KC_HOSTNAME: http://localhost:8000/auth
-      KC_HOSTNAME_ADMIN: http://localhost:8081/auth
-      KC_HOSTNAME_STRICT: "false"
-      KC_PROXY_HEADERS: xforwarded
-      KC_HEALTH_ENABLED: "true"
-      KEYCLOAK_HTTP_LISTENER_URL: http://backend:8089/internal/keycloak/events
-      KEYCLOAK_HTTP_LISTENER_SECRET: ${KEYCLOAK_WEBHOOK_SECRET:-dev-keycloak-webhook}
-      KC_LOG: console,file
-      KC_LOG_FILE: /opt/keycloak/data/log/keycloak.log
-      KC_LOG_LEVEL: INFO
-    volumes:
-      - ../keycloak/hfwas-devops-realm.json:/opt/keycloak/data/import/hfwas-devops-realm.json:ro
-      - ../keycloak/themes/hfwas:/opt/keycloak/themes/hfwas:ro
-      - ../keycloak/providers:/opt/keycloak/providers:ro
-      - ../logs/keycloak:/opt/keycloak/data/log
-    healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e \"GET /auth/health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n\" >&3 && head -1 <&3 | grep -q 200",
-        ]
-      interval: 15s
-      timeout: 5s
-      retries: 12
-      start_period: 180s
-    depends_on:
-      keycloak-spi:
-        condition: service_completed_successfully
-    command: start-dev --import-realm
 
   k3s:
     profiles: ["pipeline"]

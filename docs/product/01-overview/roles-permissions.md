@@ -1,7 +1,7 @@
 # 角色与权限矩阵
 
-> 日期：2026-10-17
-> 版本：v0.1
+> 日期：2026-12-16
+> 版本：v0.2
 > 状态：已完成
 > 数据来源：`backend/server/src/main/java/com/hfwas/devops/config/SecurityConfig.java`、`backend/user-core/.../security/`、`AuthService.java`、`TenantMemberService.java`、`SysTenantMember.java`
 
@@ -10,6 +10,7 @@
 | 版本 | 日期 | 变更说明 |
 |------|------|----------|
 | v0.1 | 2026-10-17 | 初版：平台/租户角色、鉴权规则与模块权限矩阵 |
+| v0.2 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
 
 ---
 
@@ -17,10 +18,10 @@
 
 | 项目 | 说明 |
 |------|------|
-| 协议 | Spring Security OAuth2 Resource Server，Keycloak 签发 JWT |
+| 协议 | Spring Security OAuth2 Resource Server，平台签发 JWT |
 | 请求头 | `Authorization: Bearer <access_token>` |
-| 用户落库 | `KeycloakJwtAuthConverter` 按 JWT 的 `sub` / `preferred_username` / `email` 自动创建或更新 `sys_user` |
-| 登录事件 | Keycloak SPI 回调 `POST /internal/keycloak/events` 写入登录日志 |
+| 用户落库 | 初始化管理员或后台创建，禁止自动注册 |
+| 登录事件 | 本地记录登录成功、失败和注销 |
 | 会话 | 无状态（`SessionCreationPolicy.STATELESS`） |
 | CORS | 允许 `http://localhost:*`、`http://127.0.0.1:*`，方法 GET/POST/PUT/DELETE/OPTIONS |
 
@@ -31,7 +32,7 @@
 | 平台管理员 | `admin` | `sys_user.role` | 用户管理、租户管理、登录/操作日志、身份集成、通知渠道、管理员站内信 |
 | 普通用户 | `user` | `sys_user.role` | 使用已认证的业务模块；只能查看自己的消息与所在租户数据 |
 
-首个 Keycloak 登录用户或用户名为 `admin` 的用户会被初始化为 `admin`（`KeycloakUserProvisioningService`）。
+空库通过 AUTH_ADMIN_PASSWORD 初始化平台管理员。
 
 ## 3. 租户角色
 
@@ -60,7 +61,6 @@
 | 路径 | 规则 |
 |------|------|
 | `/health/check` | 免认证 |
-| `/internal/keycloak/events` | 免认证（由 Keycloak SPI 调用，另有 webhook secret 校验） |
 | `POST /pipeline/runs/*/artifacts` | 免认证（Tekton 集群内回传 SBOM） |
 | `/ws/exec/**`、`/ws/container/**` | 免认证（WebSocket 由前端携带 token 或集群内访问，待确认具体校验） |
 | `/container/**` | 已认证 |

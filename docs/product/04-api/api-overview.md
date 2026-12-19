@@ -1,7 +1,7 @@
 # 接口总览与通用约定
 
-> 日期：2026-10-18
-> 版本：v0.2
+> 日期：2026-12-15
+> 版本：v0.3
 > 状态：已完成
 > 数据来源：`backend/server/src/main/resources/application.yml`、`SecurityConfig.java`、`BaseResult.java`、`ResultCode.java`、`RequestIdFilter.java`、`RequestIdResponseAdvice.java`、`ExceptionAdvice.java`、`frontend/vite.config.ts`
 
@@ -11,6 +11,7 @@
 |------|------|----------|
 | v0.1 | 2026-10-17 | 初版：基础地址、认证、统一响应、错误码、分页、鉴权白名单与文档缺口 |
 | v0.2 | 2026-10-18 | P0 权限错误 HTTP 映射：11010/11006/12012/20002/30005/30202；补 401/403/404 约定 |
+| v0.3 | 2026-12-15 | 本地 JWT 登录、注销和租户切换 |
 
 ---
 
@@ -20,7 +21,6 @@
 |------|------|------|
 | 本地后端直连 | `http://localhost:8089` | `server.port=8089`，无 context-path |
 | 本地前端 | `http://localhost:5173` | 前端请求统一加 `/api` 前缀，Vite 代理去前缀后转发 |
-| Kong | 见 `docs/devops/kong-local-dev-guide.md` | 生产/本地网关，上游为 `devops-backend` / `devops-frontend` / `keycloak` |
 
 所有路径均为后端实际路径，例如前端调用 `/api/pm/projects/page`，代理后为 `/pm/projects/page`。
 
@@ -28,12 +28,12 @@
 
 | Header | 必填 | 说明 |
 |--------|------|------|
-| `Authorization` | 是（白名单除外） | `Bearer <Keycloak JWT>` |
+| `Authorization` | 是（白名单除外） | `Bearer <JWT>` |
 | `X-Tenant-Id` | 推荐 | 当前租户 ID；缺省时依次取 JWT 租户声明、用户默认租户 |
 | `X-Request-Id` | 否 | 客户端可传入；不传由后端生成 |
 | `Content-Type` | 按接口 | JSON 接口 `application/json`；上传接口 `multipart/form-data` |
 
-> 认证由 Keycloak 完成，后端**没有** `/user/auth/login` 接口。登录、登出、刷新令牌均走 Keycloak；后端 `/user/auth/*` 只提供当前用户、我的租户与切换租户。`README.md` 中“除 `/health/check`、`/user/auth/login` 外”的表述已过时。
+> 通过 POST /user/auth/login 登录。详见 [用户认证](modules/user.md)。
 
 鉴权失败：
 
@@ -133,7 +133,6 @@
 | 路径 | 方法 | 说明 |
 |------|------|------|
 | `/health/check` | GET | 健康检查 |
-| `/internal/keycloak/events` | POST | Keycloak SPI 回调（另有 webhook secret 校验） |
 | `/pipeline/runs/*/artifacts` | POST | Tekton 集群内回传产物 |
 | `/ws/exec/**` | WS | 流水线 Pod 终端 |
 | `/ws/container/**` | WS | 容器平台 watch/logs/shell |

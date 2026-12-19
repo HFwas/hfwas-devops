@@ -1,4 +1,4 @@
-﻿# 应用镜像构建 + Helm 升级（backend / frontend）
+# 应用镜像构建 + Helm 升级（backend / frontend）
 # 与 deploy-app.sh 同一套流程，给 Windows PowerShell / Docker Desktop 用。
 #
 # 用法:
@@ -22,7 +22,7 @@ $ErrorActionPreference = "Stop"
 $ChartsDir = $PSScriptRoot
 $RepoRoot = (Resolve-Path (Join-Path $ChartsDir "..\..")).Path
 $Namespace = if ($env:NAMESPACE) { $env:NAMESPACE } else { "devops" }
-$JwtSecret = if ($env:JWT_SECRET) { $env:JWT_SECRET } else { "desktop-dev-jwt-secret" }
+$JwtSecret = if ($env:JWT_SECRET) { $env:JWT_SECRET } else { "" }
 $ImageBackend = if ($env:IMAGE_BACKEND) { $env:IMAGE_BACKEND } else { "hfwas/devops-backend" }
 $ImageFrontend = if ($env:IMAGE_FRONTEND) { $env:IMAGE_FRONTEND } else { "hfwas/devops-frontend" }
 $HealthUrl = if ($env:HEALTH_URL) { $env:HEALTH_URL } else { "http://localhost:30889/health/check" }

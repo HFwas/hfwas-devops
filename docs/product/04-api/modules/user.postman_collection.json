@@ -1,0 +1,569 @@
+{
+  "info": {
+    "name": "本地登录",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "newPassword",
+      "value": ""
+    },
+    {
+      "key": "memberToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/user/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "demo-1"
+          }
+        ],
+        "description": "username 必填字符串，非空且不超过 100 字符。password 必填非空字符串。",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"admin\", \"password\": \"{{password}}\"}"
+        }
+      },
+      "response": [
+        {
+          "name": "成功",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/user/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "demo-1"
+              }
+            ],
+            "description": "username 必填字符串，非空且不超过 100 字符。password 必填非空字符串。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"admin\", \"password\": \"{{password}}\"}"
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"code\": 0, \"msg\": null, \"data\": {\"token\": \"example.jwt.token\"}, \"requestId\": \"demo-1\", \"success\": true}"
+        },
+        {
+          "name": "缺失必填字段",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/user/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "demo-1"
+              }
+            ],
+            "description": "username 必填字符串，非空且不超过 100 字符。password 必填非空字符串。",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "code": 400,
+          "status": "Bad Request",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"code\": 10002, \"msg\": \"请填写账号和密码\", \"data\": null, \"requestId\": \"demo-1\", \"success\": false}"
+        },
+        {
+          "name": "密码错误或账号停用",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/user/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "demo-1"
+              }
+            ],
+            "description": "username 必填字符串，非空且不超过 100 字符。password 必填非空字符串。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"admin\", \"password\": \"wrong\"}"
+            }
+          },
+          "code": 401,
+          "status": "Unauthorized",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"code\": 11001, \"msg\": \"账号或密码错误，请重试\", \"data\": null, \"requestId\": \"demo-1\", \"success\": false}"
+        }
+      ]
+    },
+    {
+      "name": "logout",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/user/auth/logout",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "demo-1"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "description": "撤销当前会话，重复请求返回 401。"
+      },
+      "response": [
+        {
+          "name": "成功",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/user/auth/logout",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "demo-1"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "撤销当前会话，重复请求返回 401。"
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"code\": 0, \"msg\": null, \"data\": null, \"requestId\": \"demo-1\", \"success\": true}"
+        },
+        {
+          "name": "省略 Authorization",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/user/auth/logout",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "demo-1"
+              }
+            ],
+            "description": "撤销当前会话，重复请求返回 401。"
+          },
+          "code": 401,
+          "status": "Unauthorized",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"code\": 11001, \"msg\": \"未登录或登录已过期\", \"data\": null, \"requestId\": \"demo-1\", \"success\": false}"
+        }
+      ]
+    },
+    {
+      "name": "switch-tenant",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/user/auth/switch-tenant",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "demo-1"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "description": "tenantId 必填，Long 租户编号。",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tenantId\": 1}"
+        }
+      },
+      "response": [
+        {
+          "name": "成功",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/user/auth/switch-tenant",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "demo-1"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "tenantId 必填，Long 租户编号。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tenantId\": 1}"
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"code\": 0, \"msg\": null, \"data\": {\"token\": \"rotated.jwt.token\", \"profile\": {\"id\": \"1\", \"username\": \"admin\", \"displayName\": \"管理员\", \"email\": null, \"phone\": null, \"role\": \"admin\", \"enabled\": 1, \"tenantId\": \"1\", \"tenantCode\": \"default\", \"tenantName\": \"默认租户\", \"tenantNames\": null, \"authSource\": \"local\", \"connectorName\": null}}, \"requestId\": \"demo-1\", \"success\": true}"
+        },
+        {
+          "name": "缺失租户",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/user/auth/switch-tenant",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "demo-1"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "tenantId 必填，Long 租户编号。",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"code\": 11007, \"msg\": \"租户 ID 不能为空\", \"data\": null, \"requestId\": \"demo-1\", \"success\": false}"
+        },
+        {
+          "name": "非管理员未加入目标租户",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/user/auth/switch-tenant",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "demo-1"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "tenantId 必填，Long 租户编号。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tenantId\": 2}"
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"code\": 11008, \"msg\": \"您尚未加入该租户\", \"data\": null, \"requestId\": \"demo-1\", \"success\": false}"
+        },
+        {
+          "name": "省略 Authorization",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/user/auth/switch-tenant",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "demo-1"
+              }
+            ],
+            "description": "tenantId 必填，Long 租户编号。",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tenantId\": 1}"
+            }
+          },
+          "code": 401,
+          "status": "Unauthorized",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"code\": 11001, \"msg\": \"未登录或登录已过期\", \"data\": null, \"requestId\": \"demo-1\", \"success\": false}"
+        }
+      ]
+    },
+    {
+      "name": "save",
+      "description": "",
+      "response": [
+        {
+          "name": "成功",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/user/users/save",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"demo-user\", \"displayName\": \"演示用户\", \"password\": \"{{newPassword}}\", \"role\": \"user\", \"enabled\": 1}"
+            },
+            "description": "id 可选 Long，缺省创建。username、displayName 为非空字符串。password 新建必填，更新本地账号时非空才重设。role 可选 admin 或 user，默认 user。enabled 可选整数 1/0，默认 1。email、phone 可选字符串，tenantId 为可选 Long，成员关系单独维护。返回用户 ID。"
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"code\": 0, \"msg\": null, \"data\": \"2\", \"requestId\": \"demo-1\", \"success\": true}"
+        },
+        {
+          "name": "请输入密码",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/user/users/save",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"demo-user\", \"displayName\": \"演示用户\"}"
+            },
+            "description": "id 可选 Long，缺省创建。username、displayName 为非空字符串。password 新建必填，更新本地账号时非空才重设。role 可选 admin 或 user，默认 user。enabled 可选整数 1/0，默认 1。email、phone 可选字符串，tenantId 为可选 Long，成员关系单独维护。返回用户 ID。"
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"code\": 10002, \"msg\": \"请输入密码\", \"data\": null, \"requestId\": \"demo-1\", \"success\": false}"
+        },
+        {
+          "name": "用户名已存在",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/user/users/save",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"admin\", \"displayName\": \"演示用户\", \"password\": \"{{newPassword}}\", \"role\": \"user\", \"enabled\": 1}"
+            },
+            "description": "id 可选 Long，缺省创建。username、displayName 为非空字符串。password 新建必填，更新本地账号时非空才重设。role 可选 admin 或 user，默认 user。enabled 可选整数 1/0，默认 1。email、phone 可选字符串，tenantId 为可选 Long，成员关系单独维护。返回用户 ID。"
+          },
+          "code": 200,
+          "status": "OK",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"code\": 12005, \"msg\": \"用户名已存在\", \"data\": null, \"requestId\": \"demo-1\", \"success\": false}"
+        },
+        {
+          "name": "省略 Authorization",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/user/users/save",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"demo-user\", \"displayName\": \"演示用户\", \"password\": \"{{newPassword}}\", \"role\": \"user\", \"enabled\": 1}"
+            },
+            "description": "id 可选 Long，缺省创建。username、displayName 为非空字符串。password 新建必填，更新本地账号时非空才重设。role 可选 admin 或 user，默认 user。enabled 可选整数 1/0，默认 1。email、phone 可选字符串，tenantId 为可选 Long，成员关系单独维护。返回用户 ID。"
+          },
+          "code": 401,
+          "status": "Unauthorized",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"code\": 11001, \"msg\": \"未登录或登录已过期\", \"data\": null, \"requestId\": \"demo-1\", \"success\": false}"
+        },
+        {
+          "name": "普通成员访问",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{memberToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/user/users/save",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"demo-user\", \"displayName\": \"演示用户\", \"password\": \"{{newPassword}}\", \"role\": \"user\", \"enabled\": 1}"
+            },
+            "description": "id 可选 Long，缺省创建。username、displayName 为非空字符串。password 新建必填，更新本地账号时非空才重设。role 可选 admin 或 user，默认 user。enabled 可选整数 1/0，默认 1。email、phone 可选字符串，tenantId 为可选 Long，成员关系单独维护。返回用户 ID。"
+          },
+          "code": 403,
+          "status": "Forbidden",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\"code\": 11002, \"msg\": \"无权访问\", \"data\": null, \"requestId\": \"demo-1\", \"success\": false}"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/user/users/save",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"demo-user\", \"displayName\": \"演示用户\", \"password\": \"{{newPassword}}\", \"role\": \"user\", \"enabled\": 1}"
+        },
+        "description": "id 可选 Long，缺省创建。username、displayName 为非空字符串。password 新建必填，更新本地账号时非空才重设。role 可选 admin 或 user，默认 user。enabled 可选整数 1/0，默认 1。email、phone 可选字符串，tenantId 为可选 Long，成员关系单独维护。返回用户 ID。"
+      }
+    }
+  ]
+}

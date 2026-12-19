@@ -45,8 +45,5 @@ filePersistence:
 extraEnv:
   - name: MALLOC_ARENA_MAX
     value: "2"
-  - name: OAUTH2_JWK_SET_URI
-    value: "http://keycloak:8080/auth/realms/hfwas-devops/protocol/openid-connect/certs"
 
-# hostAliases 在部署时按 compose 中 keycloak 容器 IP 注入
 hostAliases: []

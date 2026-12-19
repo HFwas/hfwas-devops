@@ -21,7 +21,7 @@ public class TenantContextService {
 
     /**
      * Resolves the effective tenant: {@link TenantHttpHeaders#TENANT_ID} first, then JWT,
-     * then the user's default membership (Keycloak tokens have no tenant claim).
+     * then the user's default membership.
      */
     public Long resolveAndValidate(HttpServletRequest request, Long userId, String role, Long jwtTenantId) {
         Long tenantId = jwtTenantId;

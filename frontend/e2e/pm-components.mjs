@@ -48,10 +48,9 @@ try {
     const req = route.request()
     const { origin, pathname } = new URL(req.url())
     if (origin !== base) return route.abort()
-    if (pathname === '/src/shared/keycloak/index.ts') {
+    if (pathname === '/src/shared/session.ts') {
       return route.fulfill({ contentType: 'text/javascript', body: `
-        export const getToken=()=>'sample',getKeycloak=()=>({token:'sample'}),
-          initKeycloak=async()=>true,isAuthenticated=()=>true,login=()=>{},logout=()=>{},appRedirectUri=()=>''
+        export const getToken=()=>'sample',isAuthenticated=()=>true,redirectToLogin=()=>{},clearSession=()=>{},saveToken=()=>{}
       ` })
     }
     if (!pathname.startsWith('/api/')) return route.continue()

@@ -15,7 +15,6 @@ import com.hfwas.devops.user.model.TenantOptionVO;
 import com.hfwas.devops.user.model.UserPageRequest;
 import com.hfwas.devops.user.model.UserProfile;
 import com.hfwas.devops.user.model.UserSaveRequest;
-import com.hfwas.devops.user.security.KeycloakUserProvisioningService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -139,7 +138,10 @@ public class AuthService {
             user = new SysUser();
             user.setUsername(username);
             user.setEnabled(request.getEnabled() == null ? 1 : request.getEnabled());
-            user.setAuthSource(KeycloakUserProvisioningService.AUTH_SOURCE);
+            user.setAuthSource("local");
+            if (StringUtils.isBlank(request.getPassword())) {
+                throw new IllegalArgumentException("请输入密码");
+            }
             if (StringUtils.isNotBlank(request.getPassword())) {
                 user.setPassword(passwordEncoder.encode(request.getPassword()));
             }
@@ -150,7 +152,7 @@ public class AuthService {
             }
             user.setUsername(username);
             if (StringUtils.isNotBlank(request.getPassword())
-                    && !KeycloakUserProvisioningService.AUTH_SOURCE.equalsIgnoreCase(user.getAuthSource())) {
+                    && "local".equalsIgnoreCase(user.getAuthSource())) {
                 user.setPassword(passwordEncoder.encode(request.getPassword()));
             }
             if (request.getEnabled() != null) {
