@@ -1,14 +1,23 @@
 # Tekton 详解
 
-> 日期：2026-09-07
+> 日期：2026-12-25
+> 版本：v0.2
 > 定位：CI/CD 执行引擎调研的展开，配合 [cicd-tech-selection.md](./cicd-tech-selection.md)
 > 交互对照：Cursor canvas `tekton-deep-dive.canvas.tsx`
+
+### 变更记录
+
+| 版本 | 日期 | 变更说明 |
+|---|---|---|
+| v0.1 | 2026-09-07 | 初版 |
+| v0.2 | 2026-12-25 | 清理下线产品相关引用 |
+
+---
 
 Tekton 是 **Kubernetes 原生的 CI/CD 框架**：流水线是集群里的 Custom Resource，一次运行就是一次调谐。它 **不是** GitHub Actions 那种开箱产品，也 **不是** Jenkins 那种带 UI 的服务器。平台团队用它的积木拼自己的流水线系统；红帽 OpenShift Pipelines 是最完整的企业发行版。
 
 2026-03 从 CDF 迁入 **CNCF Incubating**（此前已在 CDF 毕业）。出身是 Google Knative Build（约 2018）。
 
----
 
 ## 1. 框架 vs 产品
 
@@ -180,6 +189,6 @@ Argo Workflows 更能干动态 fan-out 和数据作业；**纯 CI**（clone、�
 | Git 事件 | 第一期 Spring 收 webhook 即可 |
 | 镜像签名 | 制品仓库上线时接 Chains |
 
-当前仓库「零外部依赖可启动」只覆盖 PM / 接口测试等现有模块。流水线模块 **执行引擎即 Tekton**：控制面编译 Stage/Job 为 PipelineRun，不把 CRD 暴露给业务用户。本地开发用可选的 k3d/kind + Tekton（compose profile），不要再做一层 Docker Agent 双后端。
+当前仓库「零外部依赖可启动」只覆盖 PM等现有模块。流水线模块 **执行引擎即 Tekton**：控制面编译 Stage/Job 为 PipelineRun，不把 CRD 暴露给业务用户。本地开发用可选的 k3d/kind + Tekton（compose profile），不要再做一层 Docker Agent 双后端。
 
 离线 / 隔离网：官方包已落在 `deploy/tekton/`（Pipelines `v1.15.1` 的 `release.yaml` + 镜像清单）。有网机 `scripts/pack-tekton-offline.sh` 打 tar，离线机 `scripts/load-tekton-offline.sh` 导入后再 apply，不访问 `infra.tekton.dev` / `ghcr.io`。说明见 [deploy/tekton/README.md](../deploy/tekton/README.md)。

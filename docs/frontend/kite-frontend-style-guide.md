@@ -1,9 +1,9 @@
 # 前端样式规范（参照 Kite，全产品共用）
 
-> 日期：2026-10-12
-> 版本：v0.8
+> 日期：2026-12-25
+> 版本：v0.9
 > 来源参照：[kite-org/kite](https://github.com/kite-org/kite)（默认分支 `main`，许可证 Apache-2.0）；产品站 [kitehq.dev](https://kitehq.dev/)
-> 适用范围：**hfwas-devops 全部前端产品面**（工作台、用户中心、PM、流水线/CI、容器平台、API 测试、文档生成、文件解析、图片处理等）
+> 适用范围：**hfwas-devops 全部前端产品面**（工作台、用户中心、PM、流水线/CI、容器平台、文档生成、文件解析、图片处理等）
 > 原则：**学规范与模式，不整仓拷贝**。本文是 `frontend/` 视觉的唯一真相。落地节奏见 [frontend-style-unification-plan.md](./frontend-style-unification-plan.md)，组件用法见 [shared-ui-patterns.md](./shared-ui-patterns.md)
 
 ### 变更记录
@@ -18,6 +18,7 @@
 | v0.6 | 2026-10-07 | 指标卡挂在详情 Tab 下；圆点变体的 Running 用成功绿 |
 | v0.7 | 2026-10-12 | 纠正字体：kite 默认整站 Maple Mono，本仓库推荐默认保持系统 sans + 代码区 mono；纳入 tabular-nums，display-scale 95% 只作可选密度档；补齐 token、材质、信息层级与可复制片段，并标明已落地 / 待落地 |
 | v0.8 | 2026-10-12 | Phase 6：指标卡与字段名收到 `text-xs`，数值与 `DataTable` 单元格补 `tabular-nums`；用量条落地为 `UsageBar`。默认字体仍是系统 sans |
+| v0.9 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -46,7 +47,7 @@
 | 全局壳 | `AppShell`、导航、顶栏、侧栏、主题 |
 | 设计 token | 颜色、圆角、字体、间距、sidebar 语义色 |
 | 共享组件 | `components/ui` 的 Button / Table / Badge / Dialog 等，以及 `components/console/` |
-| 业务模块 | PM、流水线、容器、API 测试、用户中心、工作台，同一套视觉语言 |
+| 业务模块 | PM、流水线、容器、用户中心、工作台，同一套视觉语言 |
 | 等宽区 | 日志流、Web 终端、YAML / JSON / 脚本 |
 
 业务接口、领域状态机、各模块路由结构不在本文。交付运维若另开仓库，复用同一 token 与组件库。

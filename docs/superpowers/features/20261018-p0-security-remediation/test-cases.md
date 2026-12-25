@@ -1,7 +1,7 @@
 # P0 租户隔离与迁移安全修复 —— 测试用例
 
-> 日期：2026-10-18
-> 版本：v0.1
+> 日期：2026-12-25
+> 版本：v0.2
 > 状态：随实现维护
 > 关联：[design.md](./design.md) v0.6
 
@@ -10,6 +10,7 @@
 | 版本 | 日期 | 变更说明 |
 |------|------|----------|
 | v0.1 | 2026-10-18 | 初版：按 design v0.6 的 AC 建立用例与自动化映射 |
+| v0.2 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -60,23 +61,6 @@
 | TC-2-17 | P1 | 用户 B | `sort.field` 注入串 | 400/拒绝，不执行 SQL | `QueryEngineTest::unsupportedSortFieldIsRejected` |
 | TC-2-18 | P0 | 用户 B | modules/fields/views update-by-id 改 projectId | 403，归属不变 | `手工（待补）` |
 
-## 4. P0-3 API 测试项目隔离
-
-| 编号 | 优先级 | 前置条件 | 步骤 / 输入 | 预期结果 | 自动化位置 |
-|------|--------|----------|-------------|----------|-----------|
-| TC-3-01 | P0 | 用户 B、A 定义 | `GET/PUT/DELETE /apitest/definitions/{A}` | 403 | `ApiDefinitionServiceTest::crossProjectForbidden` |
-| TC-3-02 | P0 | 用户 B | `POST /apitest/definitions?userId=999` | userId 被忽略，createBy=当前用户 | `ApiDefinitionServiceTest::userIdFromContext` |
-| TC-3-03 | P0 | 用户 B、A 分组 | `GET /apitest/groups/{A}` | 403 | `ApiGroupServiceTest::getDetailCrossProjectForbidden` |
-| TC-3-04 | P0 | 用户 B | 定义/集合/环境 page 不带 projectId | 只返回可见项目；空集合空页 | `ApiTestIsolationTest::listScopedToAccessibleProjects` |
-| TC-3-05 | P0 | 用户 B、A 集合 | 条目 add/batchAdd 引用 A definition | 403/跳过，不写入 | `CollectionItemServiceTest::definitionMustMatchCollectionProject` |
-| TC-3-06 | P0 | 用户 B、A 环境 | debug execute 用 A environmentId | 403，不读取 A 变量 | `ApiDebugServiceTest::environmentMustMatchProject` |
-| TC-3-07 | P0 | 用户 B、A 环境 | collection run 用 A environmentId | 403 | `CollectionRunServiceTest::environmentMustMatchCollectionProject` |
-| TC-3-08 | P0 | 用户 B、A 运行记录 | `GET/DELETE /apitest/collections/runs/{A}` | 403 | `CollectionRunServiceTest::runIdScopedByCollectionProject` |
-| TC-3-09 | P0 | 用户 B、A 历史 | `GET /apitest/debug-history/{A}`、by-definition、deleteBatch | 403 | `DebugHistoryServiceTest::crossProjectForbidden` |
-| TC-3-10 | P0 | 用户 B | 历史 keyword 命中 A requestUrl | 不返回 A 记录 | `DebugHistoryServiceTest::keywordDoesNotBypassProject` |
-| TC-3-11 | P0 | 用户 B | 环境 getVariableMap(A env) | 403 | `EnvironmentServiceTest::variableMapProjectGuard` |
-| TC-3-12 | P1 | 前端 | 全局 grep `userId=` in api-test api | 0 处 | `npm run build` + 手工 grep |
-
 ## 5. P0-4 容器租户隔离
 
 | 编号 | 优先级 | 前置条件 | 步骤 / 输入 | 预期结果 | 自动化位置 |
@@ -118,5 +102,5 @@
 |------|------|------|
 | MV-01 | staging 执行 DB `.backup` + `PRAGMA integrity_check`，升级后抽样用户模板 | 数据保留，校验 ok |
 | MV-02 | staging 演练 Helm rollback 到升级前版本 | 按 runbook 先恢复备份；不得直接 rollback |
-| MV-03 | 两租户浏览器手工走查 PM/API 测试/容器/Argo | 非 admin 看不到 Argo；跨租户 403 |
+| MV-03 | 两租户浏览器手工走查 PM/容器/Argo | 非 admin 看不到 Argo；跨租户 403 |
 | MV-04 | 前端 WS 日志/Shell 打开 | 正常连接，localStorage tenantId 生效 |

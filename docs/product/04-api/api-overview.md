@@ -1,7 +1,7 @@
 # 接口总览与通用约定
 
-> 日期：2026-12-15
-> 版本：v0.3
+> 日期：2026-12-25
+> 版本：v0.4
 > 状态：已完成
 > 数据来源：`backend/server/src/main/resources/application.yml`、`SecurityConfig.java`、`BaseResult.java`、`ResultCode.java`、`RequestIdFilter.java`、`RequestIdResponseAdvice.java`、`ExceptionAdvice.java`、`frontend/vite.config.ts`
 
@@ -12,6 +12,7 @@
 | v0.1 | 2026-10-17 | 初版：基础地址、认证、统一响应、错误码、分页、鉴权白名单与文档缺口 |
 | v0.2 | 2026-10-18 | P0 权限错误 HTTP 映射：11010/11006/12012/20002/30005/30202；补 401/403/404 约定 |
 | v0.3 | 2026-12-15 | 本地 JWT 登录、注销和租户切换 |
+| v0.4 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -83,7 +84,7 @@
 | 22000–22999 | 字段与方案 |
 | 23000–23999 | 模块 |
 
-> 流水线、容器、API 测试、Docgen、File Parser、Image 模块的错误码多复用通用段或使用模块内枚举（如 `ContainerErrorCode`），需按模块补充。
+> 流水线、容器、Docgen、File Parser、Image 模块的错误码多复用通用段或使用模块内枚举（如 `ContainerErrorCode`），需按模块补充。
 
 ### 3.1 P0 权限错误 HTTP 状态（2026-10-18）
 
@@ -154,7 +155,7 @@
 
 | 项目 | 状态 |
 |------|------|
-| Controller/路径清单 | 已完成（67 个 Controller） |
+| Controller/路径清单 | 已完成（57 个 Controller） |
 | 请求参数与响应报文 | 待按模块补充 |
 | 正常响应示例 | 待补充 |
 | 失败响应示例（参数/业务/鉴权） | 待补充 |

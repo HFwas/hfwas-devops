@@ -10,7 +10,6 @@ describe('resolveShellScope', () => {
     expect(resolveShellScope('/pm/projects/12/items/task')).toBe('pm')
     expect(resolveShellScope('/pipeline/credentials')).toBe('pipeline')
     expect(resolveShellScope('/container/clusters/c1/pods')).toBe('container')
-    expect(resolveShellScope('/api-test/collections')).toBe('api-test')
   })
 })
 
@@ -30,11 +29,6 @@ describe('menuForScope', () => {
       '流水线',
       '任务市场',
       '凭证',
-    ])
-    expect(menuForScope('api-test', { isAdmin: false }).flatMap((group) => group.items.map((item) => item.label))).toEqual([
-      '接口',
-      '集合',
-      '环境',
     ])
     expect(menuForScope('workbench', { isAdmin: true }).flatMap((group) => group.items.map((item) => item.label))).toEqual([
       '工作台',
@@ -71,9 +65,6 @@ describe('isMenuItemActive', () => {
     expect(isMenuItemActive('/pipeline/credentials', item('pipeline', 'credentials'))).toBe(true)
     expect(isMenuItemActive('/pipeline/credentials', item('pipeline', 'pipelines'))).toBe(false)
     expect(isMenuItemActive('/pm/projects/12/items/task', item('pm', 'projects'))).toBe(true)
-    expect(isMenuItemActive('/api-test', item('api-test', 'definitions'))).toBe(true)
-    expect(isMenuItemActive('/api-test/collections/1', item('api-test', 'definitions'))).toBe(false)
-    expect(isMenuItemActive('/api-test/collections/1', item('api-test', 'collections'))).toBe(true)
   })
 })
 
@@ -123,10 +114,6 @@ describe('resolveBreadcrumbs', () => {
       { label: '流水线', to: '/pipeline/pipelines' },
       { label: '运行详情' },
     ])
-    expect(resolveBreadcrumbs('/api-test/definitions/3')).toEqual([
-      { label: '接口测试', to: '/api-test' },
-      { label: '接口详情' },
-    ])
     expect(resolveBreadcrumbs('/pm/projects/12/board/task')).toEqual([
       { label: '项目管理', to: '/pm/projects' },
       { label: '看板' },
@@ -134,10 +121,6 @@ describe('resolveBreadcrumbs', () => {
     expect(resolveBreadcrumbs('/pipeline/task-kinds/BUILD')).toEqual([
       { label: '流水线', to: '/pipeline/pipelines' },
       { label: '任务详情' },
-    ])
-    expect(resolveBreadcrumbs('/api-test/collections/9')).toEqual([
-      { label: '接口测试', to: '/api-test' },
-      { label: '集合详情' },
     ])
     expect(resolveBreadcrumbs('/user/settings')).toEqual([
       { label: '用户中心', to: '/user/settings' },

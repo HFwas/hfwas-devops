@@ -1,7 +1,7 @@
 # 视觉回归清单
 
-> 日期：2026-10-12
-> 版本：v0.1
+> 日期：2026-12-25
+> 版本：v0.2
 > 关联：[frontend-style-unification-plan.md](./frontend-style-unification-plan.md) v0.10、[kite-frontend-style-guide.md](./kite-frontend-style-guide.md) v0.8
 
 ### 变更记录
@@ -9,6 +9,7 @@
 | 版本 | 日期 | 变更说明 |
 |------|------|----------|
 | v0.1 | 2026-10-12 | 初版：Phase 6 关键屏清单。手测留给可登录环境，本阶段以类型检查、单测和构建为准 |
+| v0.2 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -68,15 +69,6 @@ Phase 6 不在无登录环境里代点这些屏。可登录之后，按下面每
 | Deployment 详情 | `/container/clusters/:clusterId/deployments/:namespace/:name` | 概览指标卡同上。容器 Tab 的 CPU / 内存仍显示「请求 / 上限」；能解析时有一条高 `h-2` 的 Requests 条（低用量为冷蓝，超过约 60% 黄、超过约 90% 红） |
 
 节点详情的容量 / 可分配是字段，标签 `text-xs`，数值 `tabular-nums`。环境变量和挂载卷仍是行内表单。
-
-## 7. API 测试
-
-| 屏 | 路径 | 看什么 |
-|----|------|--------|
-| 接口列表 | `/api-test` | `PageHeader` + `DataTable` + 状态 |
-| 接口详情 | `/api-test/definitions/:definitionId` | `DetailShell`；调试响应在 `LogPanel` |
-| 环境列表 | `/api-test/environments` | 与接口列表同一套表密度 |
-| 集合详情（建议加看） | `/api-test/collections/:collectionId` | 耗时列走 `DataTable` 的 `tabular-nums` |
 
 ## 8. 不在本次手测里判失败
 

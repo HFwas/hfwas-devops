@@ -1,7 +1,7 @@
 # 角色与权限矩阵
 
-> 日期：2026-12-16
-> 版本：v0.2
+> 日期：2026-12-25
+> 版本：v0.3
 > 状态：已完成
 > 数据来源：`backend/server/src/main/java/com/hfwas/devops/config/SecurityConfig.java`、`backend/user-core/.../security/`、`AuthService.java`、`TenantMemberService.java`、`SysTenantMember.java`
 
@@ -11,6 +11,7 @@
 |------|------|----------|
 | v0.1 | 2026-10-17 | 初版：平台/租户角色、鉴权规则与模块权限矩阵 |
 | v0.2 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
+| v0.3 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -73,7 +74,7 @@
 | `/user/tenants/**` | `ROLE_admin` |
 | 其他 | 已认证 |
 
-> 注意：PM、流水线、API 测试、Docgen、File Parser、Image 的接口目前只要求“已认证”，模块内细粒度权限（如项目成员、流水线所有者）尚未在网关层强制，部分规则由 Service 层按租户/项目校验。
+> 注意：PM、流水线、Docgen、File Parser、Image 的接口目前只要求“已认证”，模块内细粒度权限（如项目成员、流水线所有者）尚未在网关层强制，部分规则由 Service 层按租户/项目校验。
 
 ## 6. 模块 × 角色能力矩阵
 
@@ -91,7 +92,6 @@
 | 项目管理 | ✅ | ⚠️ | 按项目成员/租户隔离，Service 层校验 |
 | 流水线 | ✅ | ⚠️ | 按租户隔离；凭证/运行受租户约束 |
 | 容器平台 | ✅ | ⚠️ | 接口仅要求认证；集群按 `tenant_id` 过滤 |
-| API 测试 | ✅ | ⚠️ | 按 `project_id` 隔离，无 `tenant_id` |
 | Docgen / File Parser / Image | ✅ | ✅ | 已认证即可用；图片历史按用户过滤 |
 | 制品仓库 / 安全审计 | ❌ | ❌ | 产品占位（comingSoon），未上线 |
 | Argo 工作流 | ✅ | ⚠️ | 后端接口存在，前端未注册路由 |
@@ -104,7 +104,6 @@
 | PM | `tenant_id` + `project_id` | 项目属于租户，事项属于项目 |
 | 流水线 | `tenant_id` | 流水线、凭证、任务类型、集群均带租户 |
 | 容器 | `tenant_id` | 集群、镜像仓库、Helm 仓库 |
-| API 测试 | `project_id` | **没有** `tenant_id`，跨租户隔离依赖项目归属 |
 | 图片处理 | `user_id` + `tenant_id` | 历史记录按用户与租户过滤 |
 | Docgen / File Parser | 无持久化业务表 | 以请求上下文为准 |
 

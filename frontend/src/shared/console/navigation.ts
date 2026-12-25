@@ -1,7 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   Clock,
-  FileCode,
   FileDown,
   FileText,
   FolderKanban,
@@ -13,7 +12,6 @@ import {
   Package,
   Settings,
   Users,
-  Variable,
   Workflow,
 } from 'lucide-react'
 import { resolveActiveProductKey } from '@/shared/console/products'
@@ -122,37 +120,6 @@ const MENUS: Record<string, ProductMenuGroup[]> = {
           icon: KeyRound,
           to: '/pipeline/credentials',
           matches: [{ prefix: '/pipeline/credentials' }],
-        },
-      ],
-    },
-  ],
-  'api-test': [
-    {
-      key: 'api-test',
-      items: [
-        {
-          key: 'definitions',
-          label: '接口',
-          icon: FileCode,
-          to: '/api-test',
-          matches: [
-            { prefix: '/api-test', end: true },
-            { prefix: '/api-test/definitions' },
-          ],
-        },
-        {
-          key: 'collections',
-          label: '集合',
-          icon: Layers,
-          to: '/api-test/collections',
-          matches: [{ prefix: '/api-test/collections' }],
-        },
-        {
-          key: 'environments',
-          label: '环境',
-          icon: Variable,
-          to: '/api-test/environments',
-          matches: [{ prefix: '/api-test/environments' }],
         },
       ],
     },

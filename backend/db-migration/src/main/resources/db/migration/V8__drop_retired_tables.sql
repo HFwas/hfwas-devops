@@ -1,0 +1,16 @@
+DROP TABLE IF EXISTS api_collection_run_item;
+DROP TABLE IF EXISTS api_collection_run;
+DROP TABLE IF EXISTS api_collection_item;
+DROP TABLE IF EXISTS api_collection_folder;
+DROP TABLE IF EXISTS api_collection;
+DROP TABLE IF EXISTS api_debug_history;
+DROP TABLE IF EXISTS api_environment_variable;
+DROP TABLE IF EXISTS api_environment;
+DROP TABLE IF EXISTS api_definition_extract;
+DROP TABLE IF EXISTS api_definition_assertion;
+DROP TABLE IF EXISTS api_definition_script;
+DROP TABLE IF EXISTS api_definition_version;
+DROP TABLE IF EXISTS api_definition_response;
+DROP TABLE IF EXISTS api_definition_param;
+DROP TABLE IF EXISTS api_definition;
+DROP TABLE IF EXISTS api_group;

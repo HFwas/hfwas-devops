@@ -1,7 +1,7 @@
 # Agent instructions
 
-> 日期：2026-10-21
-> 版本：v0.26
+> 日期：2026-12-25
+> 版本：v0.27
 
 ### 变更记录
 
@@ -33,6 +33,7 @@
 | v0.24 | 2026-10-18 | 原型先行补契约：每个功能填写 `prototype-contract.md`；默认 A2 对齐，共享组件先对账，视觉差异按分类登记并做真实应用截图校验 |
 | v0.25 | 2026-10-20 | 迁移编号修正：目录已用到 `17-clone-job-config.sql`，下一个编号为 `18`；补充分支内新增迁移前先复核目录最大编号 |
 | v0.26 | 2026-10-21 | 数据库切换为 MySQL 8 + Flyway：删除 SQLite/embedded/external 双模式，迁移文件改为 `backend/db-migration` 下的 `Vn__*.sql`，重建库不迁旧数据 |
+| v0.27 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -65,7 +66,6 @@ HFWAS DevOps：从 0 到 1 的 DevOps 平台。后端 Spring Boot 3 / Java 21。
 | 文件解析 / OCR | `docs/file-parser/` |
 | 文档生成 | `docs/docgen/` |
 | 图片处理 | `docs/image/` |
-| API 测试平台 | `docs/api-test/` |
 | 测试 / 进度 / 安全 | `docs/general/` |
 | 设计稿与实现计划 | `docs/superpowers/`；功能目录规范与 `progress.md` 见 `docs/superpowers/features/README.md` |
 | 交付运维平台 | `docs/superpowers/specs/2026-09-16-delivery-ops-platform-design.md`（**独立产品**，禁止在本仓库 `backend/` `frontend/` 落地） |
@@ -145,7 +145,7 @@ docs/superpowers/features/YYYYMMDD-<feature>/
 | Markdown | `<module>-api.md` | 人读，随版本发布 |
 | Postman Collection | `<module>-api.postman_collection.json` | Postman 直接 Import，调试与回归 |
 
-- 已有模块沿用现有位置与文件名，不要另起一套：`docs/backend/api_spec.md`、`docs/pipeline/pipeline-core-api.md`、`docs/pm/pm-api.md`。
+- 已有模块沿用现有位置与文件名，不要另起一套：`docs/pipeline/pipeline-core-api.md`、`docs/pm/pm-api.md`。
 - 新模块统一放在 `docs/api/<module>/` 下，文件名 `<module>-api.md` 与 `<module>-api.postman_collection.json`。
 - Postman 文件必须是 v2.1 collection 格式，可按模块合并，按功能用 folder 分组。
 

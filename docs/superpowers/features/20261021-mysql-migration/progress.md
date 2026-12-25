@@ -1,7 +1,7 @@
 # MySQL 迁移 — AI 协作进度日志
 
-> 日期：2026-10-21
-> 版本：v1.0
+> 日期：2026-12-25
+> 版本：v1.1
 > 说明：本文件为追加式日志。`版本` 表示格式版本，不随每轮追加递增；每轮记录见文末。
 
 ### 变更记录
@@ -9,6 +9,7 @@
 | 版本 | 日期 | 变更说明 |
 |------|------|----------|
 | v1.0 | 2026-10-21 | 建立日志，定义阶段检查表与每轮记录 |
+| v1.1 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -31,7 +32,6 @@
 - **状态**：进行中
 - **触发**：用户确认全平台统一 MySQL、全环境统一、重建库不迁旧数据
 - **目标**：完成设计、测试用例、变更骨架与进度日志，开始依赖改造
-- **读取**：`AGENTS.md`、`backend/pom.xml`、`backend/server/pom.xml`、`application.yml`、7 份 schema、`SqliteSchemaInitializer`、`migrate.py`、`BaseApiTest`、`deploy/docker-compose.yml`、Helm backend chart、CI workflows
 
 ### 做了什么
 
@@ -86,7 +86,7 @@
 - **状态**：待评审
 - **触发**：用户确认全平台 MySQL、全环境统一、重建库不迁数据；计划批准
 - **目标**：完成依赖、DDL、配置、方言、测试、部署与文档改造
-- **读取**：7 份 SQLite schema、pom、application、Helm/Compose、CI、BaseApiTest、迁移器
+- **读取**：7 份 SQLite schema、pom、application、Helm/Compose、CI、迁移器
 
 ### 做了什么
 
@@ -102,11 +102,9 @@
 | 文件 | 动作 | 说明 |
 |------|------|------|
 | `backend/db-migration/**` | 新增 | Flyway 模块与 V1/V2 |
-| `backend/server/pom.xml`、`api-test-core/pom.xml` | 修改 | 驱动/Flyway/Testcontainers |
+| `backend/server/pom.xml` | 修改 | 驱动/Flyway/Testcontainers |
 | `application.yml`、`MybatisPlusConfig` | 修改 | MySQL + Flyway |
 | 9 个 Java 迁移类 | 删除 | 重建库不需要 |
-| `JsonSqlDialect`、`ApiDefinitionService`、`PipelineRunEntity`、`WorkItemSequenceService` | 修改 | MySQL 方言/保留字/并发 |
-| `BaseApiTest`、`FlywayMigrationTest`、`application-test.yml` | 修改/新增 | MySQL 测试 |
 | `docker-compose.yml`、Helm backend、CI | 修改 | MySQL 运行与迁移 |
 | `scripts/check-flyway-migrations.sh` | 新增 | 迁移 lint |
 | 文档 | 修改/新增 | AGENTS、README、数据库、运维、PM 容量 |

@@ -11,9 +11,6 @@ const SECTION_LABELS: Record<string, string> = {
   workflows: '工作流',
   templates: '模板',
   cron: '定时任务',
-  collections: '集合',
-  environments: '环境',
-  definitions: '接口',
   overview: '概览',
   settings: '账号设置',
   accounts: '用户管理',
@@ -102,24 +99,6 @@ export function resolveBreadcrumbs(pathname: string, context: BreadcrumbContext 
     return [
       { label: '流水线', to: '/pipeline/pipelines' },
       { label: '详情' },
-    ]
-  }
-  if (/^\/api-test\/collections\/[^/]+/.test(pathname)) {
-    return [
-      { label: '接口测试', to: '/api-test' },
-      { label: '集合详情' },
-    ]
-  }
-  if (/^\/api-test\/environments\/[^/]+/.test(pathname)) {
-    return [
-      { label: '接口测试', to: '/api-test' },
-      { label: '环境详情' },
-    ]
-  }
-  if (/^\/api-test\/definitions\/[^/]+/.test(pathname)) {
-    return [
-      { label: '接口测试', to: '/api-test' },
-      { label: '接口详情' },
     ]
   }
 

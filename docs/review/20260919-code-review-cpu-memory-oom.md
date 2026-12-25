@@ -1,13 +1,14 @@
 # 代码审查报告：CPU 飙升 / 内存告警 / 对外内存暴涨 / OOM 风险
 
-> 日期：2026-09-19
-> 版本：v0.1
+> 日期：2026-12-25
+> 版本：v0.2
 
 ### 变更记录
 
 | 版本 | 日期 | 变更说明 |
 |------|------|----------|
 | v0.1 | 2026-09-19 | 初版：审查 761 个 Java 源文件，深入阅读 30+ 个高风险模块 |
+| v0.2 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -21,9 +22,7 @@
 | 图片处理（ImageMagick / ImageIO） | 堆内/对外内存、子进程 runaway |
 | 文件解析（Tika / OCR / RapidOCR） | Native 内存、大对象分配 |
 | 流水线执行（Tekton） | 线程泄漏、轮询开销 |
-| API 测试引擎 | 大响应体 OOM |
 | Prometheus 监控 | 查询风暴、结果解析 |
-| 脚本沙箱（GraalVM） | 引擎创建开销 |
 | 后台心跳任务 | 调度器阻塞 |
 
 ---
@@ -81,47 +80,6 @@ private final ExecutorService watchPool = Executors.newCachedThreadPool(r -> {
 - 有界线程池 + 及时清理已完成任务的线程
 - 改为单线程定时器统一轮询所有活跃 run
 - 设置最大并发 run 数
-
----
-
-### 3. `HttpDebugEngine` — `readAllBytes()` 先读后截断 → OOM
-
-**文件**：`backend/api-test-core/src/main/java/com/hfwas/devops/apitest/debugger/engine/HttpDebugEngine.java:64-71`
-
-```java
-byte[] bodyBytes = clientResponse.getBody().readAllBytes();       // ← 先全读入堆
-long maxSize = 10 * 1024 * 1024L;
-if (bodyBytes.length > maxSize) {                                 // ← 后检查
-    debugResponse.setBody("[响应体超过10MB限制，已截断]");
-```
-
-**风险**：`readAllBytes()` 在内存检查之前执行。攻击者或配置错误的服务器返回数 GB 响应时，JVM 会在 10MB 截断逻辑到达之前直接 OOM。
-
-**复现条件**：API 调试功能请求一个返回大文件（ISO/视频）的 URL。
-
-**修复建议**：
-
-```java
-// 方式一：用有限读取 + 超额检测
-InputStream is = clientResponse.getBody();
-byte[] bodyBytes = is.readNBytes(MAX_SIZE + 1); // 最多读 MAX_SIZE+1 字节
-if (bodyBytes.length > MAX_SIZE) {
-    // 截断处理
-}
-
-// 方式二：用 raw 流逐块读取并提前终止
-byte[] buf = new byte[8192];
-int total = 0;
-ByteArrayOutputStream baos = new ByteArrayOutputStream();
-while ((n = is.read(buf)) != -1) {
-    total += n;
-    if (total > MAX_SIZE) {
-        baos.write(buf, 0, n);
-        break; // 或继续读完但不写入
-    }
-    baos.write(buf, 0, n);
-}
-```
 
 ---
 
@@ -307,7 +265,6 @@ result.getRaster().setPixels(0, 0, width, height, pixels);
 |---|------|------|------|------|
 | 11 | `MonitorService` | 单次监控页面刷新发起 ~20 次独立的 HTTP 范围查询 | Prometheus 瞬时 CPU/连接压力 | 合并 PromQL 查询（`sum by()` 替代多个 query）、加 30s 缓存 |
 | 12 | `TikaDocumentParser` | `Files.readString()` 全量加载解析文本到堆 | 并发解析大文档堆压力大 | 已有 `maxTextLength` 限制但可降低默认值 |
-| 13 | `ScriptSandbox` | 每次脚本执行创建新 GraalVM Context | Context 构建开销（~50-200ms 首次编译） | 使用 Context 池复用（参考 GraalVM 多线程模式） |
 | 14 | `ImageIoTransformer.subsampleFactor` | 同一文件打开 2 次 `ImageInputStream` | 重复文件 IO | 合并为一次读取，`ImageReader` 可复用 input |
 | 15 | `RegistryHeartbeatJob` | 5 分钟一轮，HTTP client 无显式超时 | 注册中心不可达时线程阻塞 | 为 `RestTemplate` / `WebClient` 设置 connect/read timeout |
 
@@ -335,7 +292,6 @@ result.getRaster().setPixels(0, 0, width, height, pixels);
 |--------|------|-------|--------|
 | **P0** | 修复 LogTailHandler 无界线程池 | #1 | 小（~10 行改动） |
 | **P0** | 修复 TektonPipelineExecutor 无界线程池 | #2 | 中（~30 行） |
-| **P0** | 修复 HttpDebugEngine readAllBytes OOM | #3 | 小（~15 行） |
 | **P0** | ImageSessionService 加最大会话数 | #4 | 小（~5 行） |
 | **P1** | 分离 PodExecWebSocketHandler 异步等待线程池 | #5 | 中（~20 行） |
 | **P1** | PodShellWebSocketHandler 加最大会话限制 | #8 | 小（~5 行） |
@@ -344,7 +300,6 @@ result.getRaster().setPixels(0, 0, width, height, pixels);
 | **P2** | OcrPreprocessor 改用 Raster 批量像素操作 | #10 | 小（~15 行） |
 | **P2** | OcrPythonWorker 改用阻塞 readLine | #6 | 小（~10 行） |
 | **P2** | MonitorService 加查询缓存 | #11 | 中（~40 行） |
-| **P3** | ScriptSandbox GraalVM Context 池化 | #13 | 中 |
 | **P3** | RegistryHeartbeatJob 加超时 | #15 | 小 |
 
 ---
@@ -352,7 +307,6 @@ result.getRaster().setPixels(0, 0, width, height, pixels);
 ## 验证方法
 
 1. **线程池问题 (#1, #2)**：启动后压测 WebSocket 连接，`jstack` 检查线程数
-2. **OOM 问题 (#3)**：调用 API 调试接口请求一个大文件 URL，检查堆使用
 3. **会话泄漏 (#4, #8, #13)**：持续发起请求后检查 `/actuator/health` 和 `jmap -histo`
 4. **对外内存 (#1, #2, OcrService)**：监控 `jstat -gcutil` + NMT (`-XX:NativeMemoryTracking=summary`)
 5. **CPU 热点 (#10)**：用 `async-profiler` 火焰图验证像素操作热点

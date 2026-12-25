@@ -1,7 +1,7 @@
 # 共享界面模式
 
-> 日期：2026-10-21
-> 版本：v0.12
+> 日期：2026-12-25
+> 版本：v0.13
 > 关联：[kite-frontend-style-guide.md](./kite-frontend-style-guide.md) v0.8、[frontend-style-unification-plan.md](./frontend-style-unification-plan.md) v0.10
 
 ### 变更记录
@@ -17,9 +17,10 @@
 | v0.7 | 2026-10-11 | LogPanel 增加 terminal 变体，描边状态色与圆点共用同一套语义色 |
 | v0.8 | 2026-10-12 | 对齐规范 v0.7：字体默认仍是系统 sans；数字列与指标值应加 tabular-nums，指标卡标签目标是 text-xs，组件尚未改 |
 | v0.9 | 2026-10-12 | Phase 6：指标卡与字段名改为 text-xs，数值与 DataTable 补 tabular-nums；新增 UsageBar。画布、行内编辑和趋势图仍延期 |
-| v0.10 | 2026-10-13 | 新增 `Pagination` 分页组件与 `pageCountOf` 工具；容器、PM、用户、接口测试、流水线的列表页统一改用它做服务端分页 |
+| v0.10 | 2026-10-13 | 新增 `Pagination` 分页组件与 `pageCountOf` 工具；容器、PM、用户、流水线的列表页统一改用它做服务端分页 |
 | v0.11 | 2026-10-13 | 新增 `AsyncSelect`（可检索、下拉到底加载下一页）；实体下拉（项目、命名空间、集群、调试环境、Helm 仓库、流水线凭证）统一改用它；节点/StorageClass/命名空间列表与集群/Registry/凭证/Helm 仓库接口补服务端分页与检索；分页默认每页 10 条 |
 | v0.12 | 2026-10-21 | 移除项目监控页面登记；项目内导航改由左侧菜单承载 |
+| v0.13 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -84,8 +85,6 @@ PM 自定义工作流码不在字典里时，给 `StatusIcon` 传 `tone`，不�
 | 4 | 流水线 | 运行详情 | `DetailShell`、`StatusIcon`、`LogPanel`（任务 `logText`，不改协议） |
 | 4 | 容器 | Pod 列表 | `PageHeader`、`DataTable`、`StatusBadge` |
 | 4 | 容器 | StatefulSet 详情 | `DetailShell` |
-| 4 | API 测试 | `/api-test` 接口列表 | `PageHeader`、`DataTable`、`StatusIcon` |
-| 4 | API 测试 | 接口详情 | `DetailShell`、`StatusIcon`、`DataTable` |
 | 4 | 工作台 | `/workbench` | `PageHeader`，产品卡片 `p-4` |
 | 4 | 用户中心 | 用户管理、账号设置 | `PageHeader` / `DataTable` / `StatusIcon`，设置页 `DetailShell` |
 
@@ -100,8 +99,6 @@ PM 自定义工作流码不在字典里时，给 `StatusIcon` 传 `tone`，不�
 | 容器 | 节点、Deployment、StatefulSet、Service、ConfigMap、Secret、PVC、StorageClass | `PageHeader`、`DataTable`、`StatusBadge` |
 | 容器 | 节点、Pod、Service、ConfigMap 详情 | `DetailShell`；Pod 日志 / 终端仍是 `LogPanel` / `TerminalChrome` |
 | 容器 | 集群概览、仓库、仓库项目、制品、镜像搜索 | `PageHeader` 或 `DetailShell`，列表用 `DataTable` |
-| API 测试 | 集合、环境 | `PageHeader`、`DataTable`、`DetailShell`、`StatusIcon` |
-| API 测试 | 接口详情「调试」 | 紧凑表单（`h-8`）+ `LogPanel` 响应 + 历史 `DataTable` |
 | PM | `/pm/projects/:id/board/:type` | `PageHeader`；列本身是卡片，不进 `DataTable` |
 | PM | 工作流状态与流转 | `PageHeader`、`DataTable`、`StatusIcon`。画布不在此页 |
 | 文件解析 / 文档生成 / 图片 | 工具页 | `PageHeader`、`StatusIcon`；图片记录与解析分页、生成结果用 `DataTable` |

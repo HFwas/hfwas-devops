@@ -1,7 +1,7 @@
 # 功能清单
 
-> 日期：2026-12-16
-> 版本：v0.4
+> 日期：2026-12-25
+> 版本：v0.5
 > 状态：骨架（能力清单已完成，逐功能验收标准待细化）
 > 数据来源：`README.md`、`frontend/src/router.tsx`、`frontend/src/shared/console/products.ts`、`backend/*/controller`、各模块设计文档
 
@@ -13,6 +13,7 @@
 | v0.2 | 2026-10-17 | 修正流水线“运行日志与终端”“运行产物”状态为部分可用（后端可用、前端未接入） |
 | v0.3 | 2026-10-21 | 移除项目监控功能项与 `/pm/monitor` 入口；项目内导航改由左侧菜单承载 |
 | v0.4 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
+| v0.5 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -102,23 +103,6 @@
 | Helm Release | 列表、详情、dry-run、安装、升级、回滚、历史、values、manifest、资源、卸载 | 可用 | `/container/clusters/{id}/helm/releases/*` |
 | 资源占位页 | DaemonSet/Job/CronJob/Ingress/HPA/CRD 等 16 类 | 占位 | 前端 `ResourceStubPage` |
 
-## 6. API 测试平台
-
-页面入口：`/api-test`、`/api-test/definitions`、`/collections`、`/environments`
-
-| 功能项 | 说明 | 状态 | 主要 API |
-|--------|------|------|----------|
-| 接口分组 | 树、创建、编辑、删除 | 可用 | `/apitest/groups/*` |
-| 接口定义 | 分页、详情、创建、编辑、删除、发布/废弃/回退草稿 | 可用 | `/apitest/definitions/*` |
-| 参数与响应 | Path/Query/Header/Body 参数、响应定义 | 可用 | 随定义保存 |
-| 脚本与断言 | 前置/后置脚本、断言、变量提取 | 可用 | 随定义保存 |
-| 单接口调试 | 执行请求、查看响应/耗时/断言日志 | 可用 | `/apitest/debug/execute` |
-| cURL 导入 | 解析 cURL 为请求 | 可用 | `/apitest/curl/parse` |
-| 调试历史 | 分页、详情、按接口查询、删除、批量删除 | 可用 | `/apitest/debug-histories/*` |
-| 环境管理 | 分页、列表、详情、创建、编辑、删除 | 可用 | `/apitest/environments/*` |
-| 集合管理 | 集合 CRUD、文件夹树、集合项、排序、批量添加 | 可用 | `/apitest/collections/*` |
-| 集合运行 | 触发运行、运行列表、运行详情、删除 | 可用 | `/apitest/collections/{id}/run` |
-
 ## 7. 文档生成（Docgen）
 
 页面入口：`/docgen`
@@ -157,7 +141,7 @@
 
 | 能力 | 说明 | 状态 |
 |------|------|------|
-| 统一产品切换器 | 控制台顶部切换 8 个产品 | 可用 |
+| 统一产品切换器 | 控制台顶部切换产品 | 可用 |
 | 工作台 | 快捷入口、最近访问、我的事项 | 可用 |
 | 租户上下文 | `X-Tenant-Id` 全链路传递 | 可用 |
 | 统一响应与错误码 | `BaseResult` + `ResultCode` | 可用 |

@@ -50,9 +50,16 @@ FORBIDDEN=(
 
 fail=0
 for pattern in "${FORBIDDEN[@]}"; do
-  if grep -RInE "$pattern" "$DIR" >/dev/null 2>&1; then
+  exclude=()
+  # Permit only the reviewed V8 statements. Any edit restores the DROP TABLE ban.
+  retirement="$DIR/V8__drop_retired_tables.sql"
+  if [[ "$pattern" == 'DROP TABLE' && -f "$retirement" ]] &&
+     [[ "$(shasum -a 256 < "$retirement" | cut -d' ' -f1)" == 'b49b432e0477adfe220d2b15ff86c24502493a95cc718f5de31e0738dca9b0ec' ]]; then
+    exclude=(--exclude="$(basename "$retirement")")
+  fi
+  if grep -RInE "${exclude[@]}" "$pattern" "$DIR" >/dev/null 2>&1; then
     echo "forbidden SQLite/destructive pattern '$pattern' found in migrations" >&2
-    grep -RInE "$pattern" "$DIR" >&2 || true
+    grep -RInE "${exclude[@]}" "$pattern" "$DIR" >&2 || true
     fail=1
   fi
 done

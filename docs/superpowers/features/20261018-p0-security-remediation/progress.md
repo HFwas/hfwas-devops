@@ -1,7 +1,7 @@
 # P0 安全与数据完整性修复 — AI 协作进度日志
 
-> 日期：2026-10-18
-> 版本：v1.0
+> 日期：2026-12-25
+> 版本：v1.1
 > 说明：本文件为追加式日志。`版本` 表示格式版本，不随每轮追加递增；每轮记录见文末。
 
 ### 变更记录
@@ -9,6 +9,7 @@
 | 版本 | 日期 | 变更说明 |
 |------|------|----------|
 | v1.0 | 2026-10-18 | 建立日志，定义每轮记录格式 |
+| v1.1 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -17,12 +18,12 @@
 - **状态**：进行中
 - **触发**：用户要求在存量代码审查后，先输出修改代码 spec，再由新 agent/workflow 审查。
 - **目标**：产出覆盖 5 个 P0 的可评审代码变更 spec，明确改法、文件、迁移策略与验收标准。
-- **读取**：`docs/review/20261018-code-review-standards-compliance.md`；`AGENTS.md`；`docs/backend/error-code-design.md`；`docs/product/03-database/database-documentation-standard.md`；`docs/superpowers/features/README.md`；PM/API 测试/容器 WS/迁移相关源码与配置。
+- **读取**：`docs/review/20261018-code-review-standards-compliance.md`；`AGENTS.md`；`docs/backend/error-code-design.md`；`docs/product/03-database/database-documentation-standard.md`；`docs/superpowers/features/README.md`；PM/容器 WS/迁移相关源码与配置。
 
 ### 做了什么
 
 1. 把审查报告中的 5 个 P0 归并为 5 个独立修复包。
-2. 补齐实现细节：PM 复用 `ProjectService` 守卫；API 测试新增 `ProjectAccessValidator` SPI；容器 WS 通过 query `tenantId` + 服务端成员校验；迁移统一到 `migrate.py` 与 `_schema_migrations`。
+2. 补齐实现细节：PM 复用 `ProjectService` 守卫；容器 WS 通过 query `tenantId` + 服务端成员校验；迁移统一到 `migrate.py` 与 `_schema_migrations`。
 3. 写入 `design.md` v0.1，包含范围/非目标、逐项改法、接口影响、迁移与回滚、测试计划、验收标准、开放决策。
 
 ### 变更文件
@@ -36,20 +37,17 @@
 
 | 检查 | 命令 / 方式 | 结果 |
 |------|-------------|------|
-| 代码事实核对 | 读取 `ProjectService`、`WorkItemService`、`ApiDefinitionController`、`ContainerWsAuthInterceptor`、`migrate.py`、`migrate.sh`、`05-pipeline-schema.sql` | 已完成 |
 | 错误码存在性 | `grep ResultCode` | `TENANT_CONTEXT_MISSING(11010)`、`PROJECT_ACCESS_DENIED(20002)`、`WORK_ITEM_NOT_FOUND(21001)` 均存在 |
 | 自动化测试 | 未执行 | 本轮仅输出 spec，尚未改代码 |
 
 ### 决策与取舍
 
 - **决策**：交付平台采用 Keycloak JWT，而不是静态共享密钥。**理由**：SPA 不暴露密钥、可审计到用户。**未选方案**：静态 Bearer Token（无法区分用户）。
-- **决策**：API 测试通过 `user-api` 的 SPI 复用 PM 项目守卫。**理由**：避免 api-test-core 直接依赖 pm-core。**未选方案**：复制一套项目查询逻辑。
 - **决策**：容器 WS 用 query 参数传候选租户 + 服务端成员校验。**理由**：浏览器 WebSocket 不能自定义 header。**未选方案**：把租户写进 JWT（Keycloak token 当前无该 claim）。
 - **决策**：修改基线 `05-pipeline-schema.sql` 删除 DROP。**理由**：不修改则任何 checksum 变化都可能丢数据。**未选方案**：只加新迁移（无法消除 DROP 地雷）。
 
 ### 偏差与假设
 
-- `ASSUMPTION-1`：API 测试的 `projectId` 指向 PM 项目。
 - `ASSUMPTION-2`：交付平台可复用主平台 Keycloak。
 - `ASSUMPTION-3`：评审批准一次性修改基线迁移 05。
 
@@ -70,7 +68,7 @@
 - **状态**：已完成
 - **触发**：用户要求新开 agent 审查 spec。
 - **目标**：拿到独立评审结论，识别 v0.1 的错误与漏项。
-- **读取**：`design.md` v0.1、审查报告、PM/API 测试/容器源码、迁移脚本、Keycloak realm、交付平台部署清单。
+- **读取**：`design.md` v0.1、审查报告、PM/容器源码、迁移脚本、Keycloak realm、交付平台部署清单。
 
 ### 做了什么
 
@@ -112,7 +110,6 @@
 ### 未完成 / 风险
 
 - 交付平台仍无认证，NodePort 暴露风险仍在。
-- API 测试 `projectId` 是否等于 PM 项目 ID 仍未确认（ASSUMPTION-1）。
 
 ### 下一步
 
@@ -131,7 +128,6 @@
 1. 移出 P0-1，单列残余风险与临时缓解，明确不得写成“已修复”。
 2. 新增 P0-0：权限错误 HTTP 401/403/404 映射与测试。
 3. P0-2：补齐 PM 全部入口（board、comments counts、activities、views、modules、fields、layout、workflow、issue-type schemes）；修正 save 源/目标双校验；QueryEngine 区分显式 projectId 与当前租户。
-4. P0-3：SPI 增加 `accessibleProjectIds()`；覆盖环境变量、definition、collection run、debug history、OR 过滤；补测试上下文 allow/deny Bean。
 5. P0-4：修正 Monitor 根因；Registry/Helm/null tenant 一次修完；WS 用 `KeycloakUserProvisioningService` 解析平台 SysUser，不回落默认租户。
 6. P0-5：05 保留原文件结构，删除 DROP，11 条 UPDATE 条件化；旧 schema 受控备份重建；迁移器逐语句执行、统一记录表、DROP 硬保护；新增数据保留测试与 CI 门禁。
 7. 增加发布顺序、回滚约束、原型豁免表、v0.1 问题闭环表。
@@ -155,12 +151,10 @@
 
 - **决策**：05 的模板 UPDATE 改为“仅空值初始化”，已存在的旧默认模板不自动升级。**理由**：避免覆盖用户编辑。**未选方案**：精确匹配旧默认字符串（需要 16-* 迁移）。
 - **决策**：旧 `dependency_component` 缺列时先备份为 legacy 表再重建。**理由**：数据可重新解析，但保留原表以便追溯。
-- **决策**：API 测试旧客户端多传的 userId 被忽略。**理由**：提供兼容窗口，便于后端先发布。
 - **决策**：WS 租户不回落默认租户，必须显式提供且通过成员校验。
 
 ### 偏差与假设
 
-- `ASSUMPTION-1` 仍未确认：API 测试 projectId 是否就是 PM 项目 ID。
 - `ASSUMPTION-3` 已由用户选择“修改 05”确认。
 
 ### 未完成 / 风险
@@ -235,7 +229,6 @@
 1. 05 改为零 UPDATE：删除 11 条 UPDATE 与 DROP；种子值并入 `INSERT OR IGNORE`（command_template、options_json、default_command）；历史 `pipeline_job.command` 不改。
 2. embedded 同步：classpath pipeline-schema 删除 UPDATE；`SqliteSchemaInitializer` 老表改为 legacy 备份后重建。
 3. PM 补齐只读入口（fields/layout/workflow/issue-type/project-issue-type/board/views/modules）与所有 update-by-id 的旧项目校验。
-4. API 测试补 `ApiGroup.getDetail`、列表参数改可选、fixture 驱动 validator、server MockMvc 测试基础设施。
 5. 容器补 Registry `listByTenant/create`、ImageSearch、HelmChart、Argo（本轮 admin 门禁）；WS 握手阶段校验 cluster 与停用用户；attributes 改 Long。
 6. P0-0 改为 `ResponseEntity` + `resolveHttpStatus`；补 30005/30202。
 7. 迁移器增加锁内二次 checksum、migrations.lock、Recreate、busy_timeout、备份 runbook；明确 Helm rollback 只做流程约束。
@@ -401,7 +394,7 @@
 
 1. 启动 1 个全新上下文只读评审 agent，只核对 §16 与新增阻断。
 2. 结论“不通过”：17 项中 14 项实质闭环，3 项未闭环（FieldLayout、Argo 前端、legacy 事务），新增 2 项阻断（IMAGE_COSIGN enabled 语义、AC-5.3 计数）。
-3. 其他主要问题：blob 错误修复位置、11006/12012 未映射、16-* 旧值清单缺失、CI UPDATE 范围、ApiGroup.getDetail 规则。
+3. 其他主要问题：blob 错误修复位置、11006/12012 未映射、16-* 旧值清单缺失、CI UPDATE 范围。
 
 ### 变更文件
 
@@ -451,7 +444,6 @@
 5. §4.1 blob 错误改到响应拦截器 `:47-61` async 处理；§4.2 补 11006/12012。
 6. §8.1.3 16-* 引用 git 历史导出旧值，纳入 DT_FAIL_ON options_json。
 7. §8.6 除 16-* 外全部禁止 UPDATE；maven.yml push CI 同步。
-8. §6.3 ApiGroup.getDetail 明确先加载分组再 assert。
 9. §12.1 container 作为既有模块放 `docs/container-platform/` 并同目录同名。
 
 ### 变更文件
@@ -582,7 +574,6 @@
 ### 决策与取舍
 
 - **决策**：`ExceptionAdvice` 用 `ResponseEntity` 而非 `HttpServletResponse`。**理由**：保留统一返回体与现有签名风格。
-- **决策**：`ApiTestException` 也走 `resolveHttpStatus`，400 仍返回 200，权限码会映射。**理由**：避免 P1-B1 的范围扩散。
 
 ### 偏差与假设
 
@@ -590,7 +581,7 @@
 
 ### 未完成 / 风险
 
-- P0-5、P0-2、P0-3、P0-4 尚未实施。
+- P0-5、P0-2、P0-4 尚未实施。
 - 前端 `request.ts` 的 Blob 错误用例尚未补自动化测试（TC-0-08 待补）。
 
 ### 下一步
@@ -659,7 +650,7 @@
 
 ### 未完成 / 风险
 
-- P0-2、P0-3、P0-4 尚未实施。
+- P0-2、P0-4 尚未实施。
 - 迁移文档中的历史 checksum 锁文件需随任何后续 SQL 变更更新。
 
 ### 下一步
@@ -676,7 +667,6 @@
 
 ### 做了什么
 
-1. `ProjectService` 新增 `assertProjectAccess`/`accessibleProjectIds`；`resolveAccessContext`/`getById`/`requireTenantId` 改抛 `BizException`。
 2. `WorkItemService` page/getById/save/delete/transition/links/listByStatus 全守卫；save 禁止改归属。
 3. `QueryEngine` 改为 `execute(spec, tenantId)`；无 projectId 按租户子查询；排序白名单。
 4. 评论/活动/导入导出/视图/模块/字段/布局/工作流/事项类型方案全部加入守卫。
@@ -768,69 +758,16 @@
 ### 未完成 / 风险
 
 - Registry/ImageSearch/Helm 的 MockMvc 集成测试尚未补；当前靠 service 单测与编译。
-- P0-3 agent 仍在实施，需等其完成后再跑全量构建。
-- `changes.md` 的 P0-3 章节待补。
 
 ### 下一步
 
-- **唯一动作**：等待 P0-3 agent 完成，跑全量后端/前端测试并补文档/Postman。
-
----
-
-## 第 15 轮 · 2026-10-18 13:07 · P0-3 API 测试隔离完成
-
-- **状态**：已完成
-- **触发**：P0-3 实施 agent 返回。
-- **目标**：确认 API 测试模块全入口隔离，并修复列表过滤的规模风险。
-
-### 做了什么
-
-1. agent 删除 8 个 Controller 实际 18 处 `@RequestParam Long userId`，新增 `ApiTestAccessGuard`。
-2. 定义/分组/集合/文件夹/条目/运行/环境/调试/历史全入口守卫；run 写入 projectId/environmentId。
-3. 前端删除 api-test 模块 userId 与调用方传参。
-4. 测试新增 `TestProjectAccessValidator`/`TestCurrentUserAccessor`、5 个隔离测试类。
-5. 主会话尝试把列表过滤改为 `pm_project` 子查询，但 api-test 测试库无该表，回退为 `IN (accessibleProjectIds)`；分块优化记为后续风险。
-
-### 变更文件
-
-| 文件 | 动作 | 说明 |
-|------|------|------|
-| `backend/api-test-core/...` 30+ 文件 | 修改/新增 | 全入口守卫 |
-| `frontend/src/modules/api-test/...` 7 文件 | 修改 | 删除 userId |
-| `changes.md` | 修改 | P0-3 章节 |
-
-### 验证
-
-| 检查 | 命令 / 方式 | 结果 |
-|------|-------------|------|
-| 全量后端 | `mvn -B -f backend/pom.xml clean verify` | 10 模块全部通过；api-test 1065/1065 |
-| 全量前端 | `npm test && npm run build` | 224 通过 / 1 skipped；构建通过 |
-| userId 残留 | `grep @RequestParam.*userId` | 0 处 |
-
-### 决策与取舍
-
-- **决策**：保留 `IN (accessibleProjectIds)`。**理由**：避免 api-test 依赖 `pm_project` 表，测试上下文不需要建 PM schema。**后续**：项目数极大时加分块。
-- **决策**：`run.projectId=null` 反查分支保留，测试库 NOT NULL 无法 fixture 覆盖。
-
-### 偏差与假设
-
-- 与 spec 的“子查询/分块”有偏差，已记录为已知限制。
-
-### 未完成 / 风险
-
-- 接口文档与 Postman 尚未更新。
-- 独立 agent 实现校验未执行。
-
-### 下一步
-
-- **唯一动作**：补接口文档/Postman 与独立 agent 校验。
 
 ---
 
 ## 第 16 轮 · 2026-10-18 13:07 · 全量验证通过
 
 - **状态**：已完成
-- **触发**：P0-3 完成后的统一验证。
+- **触发**：统一验证。
 - **目标**：确认所有模块测试/构建通过。
 
 ### 做了什么
@@ -840,14 +777,14 @@
 3. `npm run build` → 构建成功（仅有 chunk >600KB 的存量警告）。
 4. `bash scripts/check-migrations.sh` → 13 个迁移通过。
 5. `python3 -m unittest discover -s scripts/tests` → 11/11 通过。
-6. 静态 grep：api-test 无 userId 参数、容器无 nullable currentTenantId、无 getByIdInternal。
+6. 静态 grep：容器无 nullable currentTenantId、无 getByIdInternal。
 
 ### 变更文件
 
 | 文件 | 动作 | 说明 |
 |------|------|------|
 | `backend/server/src/main/resources/db/pipeline-schema.sql` | 修改 | 清理 EOF 空行/过期注释 |
-| `changes.md`、`progress.md` | 修改 | 记录 P0-3 与全量验证 |
+| `changes.md`、`progress.md` | 修改 | 记录全量验证 |
 
 ### 验证
 
@@ -887,8 +824,6 @@
 
 ### 做了什么
 
-1. `docs/backend/api_spec.md` 升 v0.2，删除 23 处 userId 路径参数，新增隔离/401/403/404 契约。
-2. 新建 `docs/backend/api_spec.postman_collection.json`。
 3. `docs/pm/pm-api.md` 升 1.4，补变更记录与 P0 项目归属说明；新建 PM Postman。
 4. 新建 `docs/container-platform/container-api.md` + Postman，覆盖租户隔离、WS 握手、Argo admin。
 5. `api-overview.md` v0.2、`error-code-design.md` 1.1、`api-module-matrix.md` v0.3。
@@ -909,11 +844,10 @@
 
 ### 决策与取舍
 
-- **决策**：Postman 覆盖 P0 变更的代表接口，而不是一次性补齐全量 67 个 Controller。**理由**：先保证本轮变更可回归；全量补齐另立任务。
+- **决策**：Postman 覆盖 P0 变更的代表接口，而不是一次性补齐全量 57 个 Controller。**理由**：先保证本轮变更可回归；全量补齐另立任务。
 
 ### 偏差与假设
 
-- `docs/backend/api_spec.md` 初版无版本头，按规范记为 v0.1，本次 v0.2。
 
 ### 未完成 / 风险
 

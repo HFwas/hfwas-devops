@@ -33,12 +33,6 @@ import {
   ServiceDetailPage,
   StatefulSetDetailPage,
 } from '@/modules/container/pages/WorkloadDetailPages'
-import { CollectionDetailPage } from '@/modules/api-test/pages/CollectionDetailPage'
-import { CollectionListPage } from '@/modules/api-test/pages/CollectionListPage'
-import { DefinitionDetailPage } from '@/modules/api-test/pages/DefinitionDetailPage'
-import { DefinitionListPage } from '@/modules/api-test/pages/DefinitionListPage'
-import { EnvironmentDetailPage } from '@/modules/api-test/pages/EnvironmentDetailPage'
-import { EnvironmentListPage } from '@/modules/api-test/pages/EnvironmentListPage'
 import { DocgenPage } from '@/modules/docgen/pages/DocgenPage'
 import { FileParserPage } from '@/modules/file-parser/pages/FileParserPage'
 import { ImageToolPage } from '@/modules/image/pages/ImageToolPage'
@@ -95,13 +89,6 @@ export const router = createBrowserRouter([
           { path: 'pipeline/credentials/:credentialId', element: <CredentialDetailPage /> },
           { path: 'pipeline/task-kinds', element: <TaskKindListPage /> },
           { path: 'pipeline/task-kinds/:kind', element: <TaskKindDetailPage /> },
-          { path: 'api-test', element: <DefinitionListPage /> },
-          { path: 'api-test/definitions', element: <DefinitionListPage /> },
-          { path: 'api-test/definitions/:definitionId', element: <DefinitionDetailPage /> },
-          { path: 'api-test/collections', element: <CollectionListPage /> },
-          { path: 'api-test/collections/:collectionId', element: <CollectionDetailPage /> },
-          { path: 'api-test/environments', element: <EnvironmentListPage /> },
-          { path: 'api-test/environments/:environmentId', element: <EnvironmentDetailPage /> },
           { path: 'file-parser', element: <FileParserPage /> },
           { path: 'docgen', element: <DocgenPage /> },
           { path: 'image', element: <ImageToolPage /> },

@@ -1,7 +1,7 @@
 # HFWAS DevOps
 
-> 日期：2026-12-16
-> 版本：v0.13
+> 日期：2026-12-25
+> 版本：v0.14
 
 ### 变更记录
 
@@ -10,7 +10,7 @@
 | v0.1 | 2026-09-12 | 现有 README 内容 |
 | v0.2 | 2026-09-13 | Helm 部署指向 `deploy/charts/deploy-app` 脚本 |
 | v0.3 | 2026-09-13 | 本机 GitLab 代码同步用 `scripts/sync-gitlab` |
-| v0.4 | 2026-09-15 | 补齐容器平台、流水线/CI、API 测试平台、图片处理四大新增子系统；更新项目结构与 API 索引 |
+| v0.4 | 2026-09-15 | 补齐容器平台、流水线/CI、图片处理三大新增子系统；更新项目结构与 API 索引 |
 | v0.5 | 2026-10-01 | 各服务 Dockerfile 集中到 `deploy/docker/<服务名>/` |
 | v0.6 | 2026-10-07 | 文档索引补充 Helm 包上传推仓与安装/升级实施计划 |
 | v0.7 | 2026-10-17 | 新增 `docs/product/` 产品文档体系索引；修正前端技术栈（React 19）、认证说明与失效文档链接 |
@@ -20,10 +20,11 @@
 | v0.11 | 2026-10-21 | 移除 `/pm/monitor` 路由；项目内菜单改由左侧栏承载 |
 | v0.12 | 2026-12-15 | 恢复本地密码认证，调整 Compose 与 Helm 入口 |
 | v0.13 | 2026-12-16 | 删除短密钥示例，默认使用自动生成的密钥 |
+| v0.14 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
-可扩展的 DevOps 平台，当前包含 **项目管理（PM）**、**用户/租户中心**、**流水线/CI**、**容器平台**、**API 测试平台**、**文档生成（Docgen）**、**文件解析（File Parser）** 与 **图片处理** 八大子系统。后端为单体 Spring Boot 服务，前端为 React 19 SPA，本地开发使用 MySQL 8（Compose 提供），Flyway 自动迁移。产品级文档（总览、功能、数据库、接口、测试、原型、运维）见 [docs/product/README.md](docs/product/README.md)。
+可扩展的 DevOps 平台，当前包含 **项目管理（PM）**、**用户/租户中心**、**流水线/CI**、**容器平台**、**文档生成（Docgen）**、**文件解析（File Parser）** 与 **图片处理** 七大子系统。后端为单体 Spring Boot 服务，前端为 React 19 SPA，本地开发使用 MySQL 8（Compose 提供），Flyway 自动迁移。产品级文档（总览、功能、数据库、接口、测试、原型、运维）见 [docs/product/README.md](docs/product/README.md)。
 
 ---
 
@@ -85,18 +86,6 @@
 | 注册中心 | 镜像仓库管理（Harbor），镜像/仓库浏览，漏洞扫描结果查看 |
 | 事件 | Kubernetes 事件流实时展示 |
 
-### API 测试平台
-
-| 能力 | 说明 |
-|------|------|
-| API 调试 | 类 Postman 工作台：请求构建、响应查看、断言、脚本、认证编辑 |
-| API 定义管理 | 接口分组、定义 CRUD、Swagger/OpenAPI 兼容 |
-| 集合管理 | 集合树形组织、批量运行、运行历史 |
-| 环境管理 | 多环境变量管理，变量插值替换 |
-| cURL 导入 | 粘贴 cURL 命令自动解析为 API 请求 |
-| 请求历史 | 调试历史记录与回放 |
-| Shell 工作台 | 集成式工作区：API 树、集合面板、环境面板、历史记录 |
-
 ### 文档生成（Docgen）
 
 | 能力 | 说明 |
@@ -151,7 +140,6 @@ hfwas-devops/
 │   ├── pm-core/                     # PM 内核：事项、字段、查询引擎、工作流
 │   ├── pipeline-core/               # 流水线内核：编排、Tekton 编译、凭证、任务、依赖分析
 │   ├── container-core/              # 容器平台：K8s 集群管理、Pod/Deployment/Service 等资源
-│   ├── api-test-core/               # API 测试平台：调试、定义、集合、环境管理
 │   ├── image-core/                  # 图片处理：格式转换、批量处理
 │   ├── file-parser/                 # 文件解析：图片 OCR、文件压缩、MIME 格式检测
 │   ├── server/                      # Spring Boot 启动入口 + REST Controllers
@@ -163,7 +151,6 @@ hfwas-devops/
 │   │   ├── pm/                      # 项目管理
 │   │   ├── pipeline/                # 流水线 / CI
 │   │   ├── container/               # 容器平台
-│   │   ├── api-test/                # API 测试平台
 │   │   ├── image/                   # 图片处理
 │   │   ├── docgen/                  # 文档生成
 │   │   └── file-parser/             # 文件解析
@@ -193,7 +180,7 @@ hfwas-devops/
 └── docs/                            # 设计文档与 API 说明
 ```
 
-**分层原则：** `pm-core` / `user-core` / `pipeline-core` / `container-core` / `api-test-core` / `image-core` 承载领域逻辑，`server` 仅做 HTTP 适配；前端按模块划分路由与 API Client。
+**分层原则：** `pm-core` / `user-core` / `pipeline-core` / `container-core` / `image-core` 承载领域逻辑，`server` 仅做 HTTP 适配；前端按模块划分路由与 API Client。
 
 ---
 
@@ -320,7 +307,6 @@ BACKEND_PORT=8089 FRONTEND_PORT=5173 ./scripts/start-dev.sh
 | `/pipeline/*` | 流水线编排、凭证、任务市场、工具链 |
 | `/dependency/*` | 依赖分析、组件管理 |
 | `/container/*` | 容器平台（集群、Pod、Deployment、Service 等） |
-| `/apitest/*` | API 测试（调试、定义、集合、环境） |
 | `/api/docgen/*` | 文档生成 |
 | `/api/image/*` | 图片处理 |
 
@@ -394,20 +380,6 @@ BACKEND_PORT=8089 FRONTEND_PORT=5173 ./scripts/start-dev.sh
 | RegistryController | `/container/registries` | 镜像仓库注册 |
 | ImageController | `/container/registries/{registryId}` | 镜像/仓库浏览 |
 | ImageSearchController | `/container/images` | 镜像搜索 |
-
-**API 测试平台**
-
-| Controller | Base Path | 说明 |
-|------------|-----------|------|
-| ApiDebugController | `/apitest/debug` | API 调试（发送请求） |
-| ApiDefinitionController | `/apitest/definitions` | API 定义管理 |
-| ApiGroupController | `/apitest/groups` | API 分组 |
-| CollectionController | `/apitest/collections` | 集合管理 |
-| CollectionFolderController | `/apitest/collections/{id}/folders` | 集合文件夹 |
-| CollectionItemController | `/apitest/collections/{id}/items` | 集合项 |
-| CurlImportController | `/apitest/curl` | cURL 导入解析 |
-| EnvironmentController | `/apitest/environments` | 环境变量管理 |
-| DebugHistoryController | `/apitest/debug-histories` | 调试历史 |
 
 **文档生成模块**
 
@@ -605,10 +577,6 @@ helm uninstall dependency-track
 | `/container/registries` | 镜像仓库列表 |
 | `/container/registries/:id` | 仓库详情（项目 / 仓库 / 镜像） |
 | `/container/images` | 镜像搜索 |
-| `/apitest/workspace` | API 测试工作台 |
-| `/apitest/definitions` | API 定义管理 |
-| `/apitest/collections` | 集合管理 |
-| `/apitest/environments` | 环境管理 |
 | `/docgen` | 文档生成 |
 | `/file-parser` | 文件解析 |
 | `/image` | 图片处理 |
@@ -662,7 +630,6 @@ helm uninstall dependency-track
 | [docs/docgen/](docs/docgen/) | 文档生成设计 |
 | [docs/file-parser/](docs/file-parser/) | 文件解析设计 |
 | [docs/image/](docs/image/) | 图片处理设计 |
-| [docs/api-test/](docs/api-test/) | API 测试平台设计 |
 | [docs/general/](docs/general/) | 测试、进度、安全 |
 | [docs/superpowers/](docs/superpowers/) | 设计稿与实现计划 |
 
@@ -677,7 +644,7 @@ GitHub Actions（`.github/workflows/maven.yml`）在 `master` / `dev` 分支 pus
 ## 开发说明
 
 - 本项目为 **绿野（从 0 到 1）** 模式：改 schema / API 时直接改单一真相，不做存量兼容；本地库可随时删除重建。
-- 后端模块边界：`pm-core` / `pipeline-core` / `container-core` / `api-test-core` 不依赖 HTTP；新增能力优先在内核实现，Controller 只做 DTO 转换。
+- 后端模块边界：`pm-core` / `pipeline-core` / `container-core` 不依赖 HTTP；新增能力优先在内核实现，Controller 只做 DTO 转换。
 - 前端按模块划分，共享请求封装在 `frontend/src/shared/api/`。
 
 ---

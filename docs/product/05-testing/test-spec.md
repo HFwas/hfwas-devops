@@ -1,9 +1,9 @@
 # 测试规范
 
-> 日期：2026-12-16
-> 版本：v0.3
+> 日期：2026-12-25
+> 版本：v0.4
 > 状态：已完成
-> 数据来源：`docs/general/test_strategy.md`、各模块 `src/test`、前端 `*.test.tsx`、`docs/superpowers/features/20261017-pm-frontend-spec-cleanup/test-cases.md`
+> 数据来源：各模块 `src/test`、前端 `*.test.tsx`、`docs/superpowers/features/20261017-pm-frontend-spec-cleanup/test-cases.md`
 
 ### 变更记录
 
@@ -12,6 +12,7 @@
 | v0.1 | 2026-10-17 | 初版：用例编号、优先级、环境、准入准出、自动化映射与执行方式 |
 | v0.2 | 2026-10-19 | 编排文件迁入 `deploy/`：更新 Compose 启动命令 |
 | v0.3 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
+| v0.4 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -36,7 +37,6 @@
 | `USER` | 用户 / 租户 |
 | `PIPE` | 流水线 |
 | `CON` | 容器平台 |
-| `API` | API 测试 |
 | `DOC` | 文档生成 |
 | `FP` | 文件解析 |
 | `IMG` | 图片处理 |
@@ -98,7 +98,6 @@
 | 用户 / 租户 | `backend/user-core/src/test/java/` | `frontend/src/modules/user/**/*.test.ts(x)` |
 | 流水线 | `backend/pipeline-core/src/test/java/` | `frontend/src/modules/pipeline/**/*.test.ts(x)` |
 | 容器 | `backend/container-core/src/test/java/` | `frontend/src/modules/container/**/*.test.ts(x)` |
-| API 测试 | `backend/api-test-core/src/test/java/` | `frontend/src/modules/api-test/**/*.test.ts(x)` |
 | Docgen | `backend/server/src/test/java/.../docgen/` | `frontend/src/modules/docgen/**/*.test.ts(x)` |
 | 文件解析 | `backend/file-parser/src/test/java/` | `frontend/src/modules/file-parser/**/*.test.ts(x)` |
 | 图片 | `backend/image-core/src/test/java/` | `frontend/src/modules/image/**/*.test.ts(x)` |

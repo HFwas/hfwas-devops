@@ -17,8 +17,6 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
 public class ProjectService {
@@ -42,19 +40,6 @@ public class ProjectService {
      */
     public void assertProjectAccess(Long projectId) {
         projectAccessGuard.assertAccess(projectId);
-    }
-
-    /** Project ids visible in the given tenant, for cross-module list filtering. */
-    public List<Long> accessibleProjectIds(Long tenantId) {
-        if (tenantId == null) {
-            throw new BizException(ResultCode.TENANT_CONTEXT_MISSING);
-        }
-        return projectMapper.selectList(Wrappers.<PmProject>lambdaQuery()
-                        .eq(PmProject::getTenantId, tenantId)
-                        .select(PmProject::getId))
-                .stream()
-                .map(PmProject::getId)
-                .toList();
     }
 
     public IPage<PmProject> page(PmPageRequest request, String keyword) {

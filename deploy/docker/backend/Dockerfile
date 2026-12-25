@@ -16,7 +16,6 @@ COPY backend/pom.xml backend/
 COPY backend/user-api/pom.xml backend/user-api/
 COPY backend/user-core/pom.xml backend/user-core/
 COPY backend/pm-core/pom.xml backend/pm-core/
-COPY backend/api-test-core/pom.xml backend/api-test-core/
 COPY backend/file-parser/pom.xml backend/file-parser/
 COPY backend/image-core/pom.xml backend/image-core/
 COPY backend/pipeline-core/pom.xml backend/pipeline-core/

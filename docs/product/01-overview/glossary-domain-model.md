@@ -1,9 +1,9 @@
 # 术语表与领域模型
 
-> 日期：2026-12-16
-> 版本：v0.2
+> 日期：2026-12-25
+> 版本：v0.3
 > 状态：已完成
-> 数据来源：8 个模块 schema SQL、`backend/*/controller`、`README.md`、模块设计文档
+> 数据来源：7 个模块 schema SQL、`backend/*/controller`、`README.md`、模块设计文档
 
 ### 变更记录
 
@@ -11,6 +11,7 @@
 |------|------|----------|
 | v0.1 | 2026-10-17 | 初版：统一术语、核心实体与关系 |
 | v0.2 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
+| v0.3 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -79,27 +80,6 @@
 | Helm 发布 | Helm Release | 集群中的 Helm release，通过 Helm API 实时操作，不落库 |
 | 监控 | Monitor | 基于 Prometheus 的集群/节点/Pod/JVM 指标查询 |
 
-## 5. API 测试平台
-
-| 术语 | 代码 / 表 | 定义 |
-|------|-----------|------|
-| 接口分组 | API Group / `api_group` | 接口定义的树形分组 |
-| 接口定义 | API Definition / `api_definition` | 一个 HTTP 接口的路径、方法、状态、版本与元数据 |
-| 参数定义 | `api_definition_param` | Path/Query/Header/Body 参数 |
-| 响应定义 | `api_definition_response` | 状态码、Content-Type、响应体 schema/示例 |
-| 接口版本 | `api_definition_version` | 发布时的快照（路径、方法、参数、响应） |
-| 前置/后置脚本 | `api_definition_script` | 调试前后的 JavaScript 脚本 |
-| 断言 | `api_definition_assertion` | 响应断言规则 |
-| 变量提取 | `api_definition_extract` | 从响应中提取变量供后续请求使用 |
-| 环境 | Environment / `api_environment` | 一套变量集合（如 dev/test/prod） |
-| 环境变量 | `api_environment_variable` | 环境中的键值对，支持 secret 标记 |
-| 调试历史 | Debug History / `api_debug_history` | 单次调试的请求、响应、耗时、断言与日志 |
-| 集合 | Collection / `api_collection` | 可批量执行的接口集合 |
-| 集合文件夹 | `api_collection_folder` | 集合内的树形文件夹 |
-| 集合项 | `api_collection_item` | 集合中引用的一条接口定义及启用状态/顺序 |
-| 集合运行 | Collection Run / `api_collection_run` | 一次批量执行及其汇总结果 |
-| 集合运行项 | `api_collection_run_item` | 批量执行中单条接口的结果 |
-
 ## 6. 效率工具
 
 | 术语 | 代码 / 表 | 定义 |
@@ -132,16 +112,6 @@ pm_work_item 1 ── N pm_work_item_comment
              1 ── N pm_work_item_activity
              1 ── N pm_work_item_link
 
-api_group 1 ── N api_definition 1 ── N api_definition_param
-                                ├── N api_definition_response
-                                ├── N api_definition_version
-                                ├── N api_definition_script / assertion / extract
-
-api_collection 1 ── N api_collection_folder
-               1 ── N api_collection_item ── 1 api_definition
-               1 ── N api_collection_run 1 ── N api_collection_run_item
-
-api_environment 1 ── N api_environment_variable
 ```
 
 ## 8. 命名与约定
@@ -151,8 +121,8 @@ api_environment 1 ── N api_environment_variable
 | 表前缀 | `sys_`（用户/租户）、`pm_`、`api_`、`pipeline_`、`cluster_`、`registry_`、`helm_`、`image_`、`dependency_` |
 | 主键 | 统一 `INTEGER PRIMARY KEY`；user/container/helm 使用自增，其余由 MyBatis-Plus 雪花 ID 生成 |
 | 时间字段 | 多数表用 `create_time` / `update_time`（`DATETIME`，默认 `CURRENT_TIMESTAMP`）；container/helm 用 `created_at` / `updated_at` |
-| 逻辑删除 | PM/user 用 `del_flag`（0/1）；api-test/pipeline/image 用 `deleted`（0/1）；container/helm 无逻辑删除 |
-| 租户字段 | `tenant_id`；api-test 使用 `project_id` 而**没有** `tenant_id` |
+| 逻辑删除 | PM/user 用 `del_flag`（0/1）；pipeline/image 用 `deleted`（0/1）；container/helm 无逻辑删除 |
+| 租户字段 | `tenant_id` |
 | 状态值 | 统一使用小写英文/下划线，如 `draft`、`published`、`deprecated`、`succeeded`、`failed` |
 
 详细字段见 [data-dictionary.md](../03-database/data-dictionary.md)。

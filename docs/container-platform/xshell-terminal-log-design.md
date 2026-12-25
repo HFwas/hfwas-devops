@@ -1,8 +1,8 @@
 # 终端 / 日志界面设计方案（参考 Xshell）
 
-> 日期：2026-10-11  
+> 日期：2026-12-25
 > 状态：待评审  
-> 版本：v0.2  
+> 版本：v0.3
 > 适用仓库：hfwas-devops  
 > 关联：`docs/frontend/shared-ui-patterns.md`、`docs/container-platform/pod-console-upload-download-design.md`、`docs/frontend/kite-frontend-style-guide.md`
 
@@ -12,6 +12,7 @@
 |------|------|----------|
 | v0.1 | 2026-10-11 | 初版：对照现状与 Xshell，统一终端/日志表面、工具栏、多会话与分期 |
 | v0.2 | 2026-10-11 | 拍板：默认深色；多会话 Tab→P2；ERROR/WARN 可开关默认开；落库 container-platform |
+| v0.3 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -19,7 +20,7 @@
 
 ### 1.1 诉求
 
-容器、流水线、Helm、API 调试等页面都有「像终端一样看输出 / 进容器敲命令」的需求。希望视觉和操作接近 **Xshell**：深色会话区、清晰工具栏、可搜索滚动缓冲、连接状态明确，而不是一块普通白底 `pre`。
+容器、流水线、Helm等页面都有「像终端一样看输出 / 进容器敲命令」的需求。希望视觉和操作接近 **Xshell**：深色会话区、清晰工具栏、可搜索滚动缓冲、连接状态明确，而不是一块普通白底 `pre`。
 
 ### 1.2 目标
 
@@ -42,7 +43,7 @@
 |------|------|------|-------------------------|
 | Pod 终端 | `PodShell` + `TerminalChrome` + xterm.js | 浅色面板内嵌 xterm，Maple Mono | 无清屏/搜索/字号/多 Tab；工具栏混入路径+上传下载；断线后需切容器重挂 |
 | Pod 日志 | `PodLogPanel` + `LogPanel` | REST 拉 tail + WS follow，`<pre>` 拼接 | 无搜索/高亮/下载；follow 关开粗暴；浅色等宽区 |
-| 流水线运行 / Helm / API 调试 | 各自塞进 `LogPanel` | 多为静态文本 | 工具栏不统一；无「会话」感 |
+| 流水线运行 / Helm | 各自塞进 `LogPanel` | 多为静态文本 | 工具栏不统一；无「会话」感 |
 | 共享壳 | `LogPanel` / `TerminalChrome` | 40vh、可拖高、顶栏连接灯 | 仅外壳；无标准工具栏语义；内容区未规定深色主题 |
 | 上传下载 | `PodShell` 工具栏 + 既有设计文档 | 路径 Input + 按钮 | 与「终端会话动作」挤在同一行，信息架构乱 |
 
@@ -180,7 +181,7 @@ modules/container/components/
   PodLogPanel.tsx           → 接入 TerminalSurface(stream)
 ```
 
-业务页（Workload 详情、Pipeline 运行、Helm、API 调试）只换壳与工具栏，不改各自数据源。
+业务页（Workload 详情、Pipeline 运行、Helm）只换壳与工具栏，不改各自数据源。
 
 ---
 

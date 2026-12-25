@@ -1,7 +1,7 @@
 # 非功能需求与现状
 
-> 日期：2026-12-16
-> 版本：v0.4
+> 日期：2026-12-25
+> 版本：v0.5
 > 状态：骨架（仓库无可验证的 SLO/容量基线，缺失项标“待采集”）
 > 数据来源：`application.yml`、`SecurityConfig.java`、`deploy/docker-compose.yml`、`deploy/charts/`、模块设计文档
 
@@ -13,6 +13,7 @@
 | v0.2 | 2026-10-19 | 编排文件迁入 `deploy/`：更新 `docker-compose.yml` 路径引用 |
 | v0.3 | 2026-10-21 | 数据库切换 MySQL 8 + Flyway；更新并发、可用性与待采集指标 |
 | v0.4 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
+| v0.5 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -47,7 +48,7 @@
 | 认证 | 本地 JWT；会话可撤销 |
 | 授权 | 平台 `admin`/`user` + 租户隔离；模块内细粒度 RBAC 未实现 |
 | 传输 | 生产应由 Ingress 提供 TLS |
-| 敏感数据 | 凭证 `secret_enc` 加密；kubeconfig、镜像仓库密码、调试历史报文未确认加密/脱敏 |
+| 敏感数据 | 凭证 `secret_enc` 加密；kubeconfig、镜像仓库密码未确认加密/脱敏 |
 | CSRF | 已禁用（`csrf.ignoringRequestMatchers("/**")`），依赖 Bearer Token |
 | CORS | 仅允许 localhost/127.0.0.1 通配（生产需调整） |
 | 审计 | 登录日志、操作日志；部分模块 `@OperLog` 覆盖 |
@@ -81,7 +82,6 @@
 
 | 项目 | 现状 |
 |------|------|
-| 后端测试 | api-test 较完整；其他模块覆盖待补 |
 | 前端测试 | Vitest 就近测试（pipeline/container 等） |
 | 文档 | 本产品文档体系 + 模块设计文档 |
 | 代码规范 | 前端见 `docs/frontend/ai-collaboration-frontend.md` |

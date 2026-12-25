@@ -1,15 +1,16 @@
 # 容器化 MySQL 性能瓶颈测试与数据库性能测试指南
 
-> 日期：2026-10-20
-> 版本：v0.1
+> 日期：2026-12-25
+> 版本：v0.2
 > 适用范围：以 Docker / Docker Compose / Kubernetes 方式部署的 MySQL 8.x（Percona Server、MariaDB 可参考）
-> 关联：`docs/general/test_strategy.md`
+> 关联：`docs/product/05-testing/test-spec.md`
 
 ### 变更记录
 
 | 版本 | 日期 | 变更说明 |
 |------|------|----------|
 | v0.1 | 2026-10-20 | 初版：分层测试模型、容器公平性检查、cgroup 瓶颈定位、sysbench / go-tpc / HammerDB 选型与执行流程 |
+| v0.2 | 2026-12-25 | 更新测试规范入口 |
 
 ---
 

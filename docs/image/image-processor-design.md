@@ -1,7 +1,7 @@
 # 图片处理模块 — 技术设计方案
 
-> 版本：v1.3
-> 日期：2026-10-19
+> 版本：v1.4
+> 日期：2026-12-25
 > 状态：待评审
 > 相关：`docs/file-parser-design.md`（文件解析 / OCR，职责不同，勿合并）
 
@@ -12,6 +12,7 @@
 | v1.1 | 2026-09-07 | 本地 Docker 作为验收环境，运行时镜像必须预装 ImageMagick、libheif、Perl、ExifTool |
 | v1.2 | 2026-10-01 | 运行时镜像 Dockerfile 路径改为 `deploy/docker/backend/Dockerfile` |
 | v1.3 | 2026-10-19 | 编排文件迁入 `deploy/`：更新 `docker-compose.yml` 路径与验收命令 |
+| v1.4 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -359,7 +360,7 @@ Content-Type: application/json
 
 `resolveActiveProductKey` 已按 `/${product.key}` 前缀匹配，无需改算法。
 
-本产品是单路由工作台，**不占用** `CONSOLE_TABS`（与 file-parser、docgen 相同）。不要做成 api-test 那种复杂 Shell。
+本产品是单路由工作台，**不占用** `CONSOLE_TABS`（与 file-parser、docgen 相同）。
 
 ### 5.2 路由
 

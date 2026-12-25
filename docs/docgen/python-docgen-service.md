@@ -1,7 +1,15 @@
 # Python 文档生成服务方案
 
-> 日期：2026-08-27
+> 日期：2026-12-25
+> 版本：v0.2
 > 说明：基于 Python 实现文档生成服务，通过 HTTP API 与现有 Java 后端集成
+
+### 变更记录
+
+| 版本 | 日期 | 变更说明 |
+|---|---|---|
+| v0.1 | 2026-08-27 | 初版 |
+| v0.2 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -147,7 +155,6 @@ with open('output.md', 'w', encoding='utf-8') as f:
 ```text
 backend/
   server/                          # Java 主服务（已有）
-  api-test-core/                   # 已有模块
   file-parser/                     # 已有模块
   pm-core/                         # 已有模块
   ...

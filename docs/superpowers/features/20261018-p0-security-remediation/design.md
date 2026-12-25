@@ -1,7 +1,7 @@
 # P0 租户隔离与迁移安全修复 —— 代码变更规格（Spec）
 
-> 日期：2026-10-18
-> 版本：v0.6
+> 日期：2026-12-25
+> 版本：v0.7
 > 状态：已通过最终聚焦评审（v0.5 无 Blocker；v0.6 仅修 4 条 Major）
 > 关联审查：[20261018-code-review-standards-compliance.md](../../review/20261018-code-review-standards-compliance.md)
 
@@ -13,8 +13,9 @@
 | v0.2 | 2026-10-18 | 按首轮评审重写：P0-1 移出、纳入 401/403、P0-5 条件化 UPDATE、容器一次修完 |
 | v0.3 | 2026-10-18 | 按二轮评审重写：05 零 UPDATE、补 PM/API/容器入口、WS 握手、embedded 同步 |
 | v0.4 | 2026-10-18 | 按三轮评审与用户四项决策定稿：零 UPDATE + 16-*；Argo admin-only + 前端隐藏；PM 禁止改归属/禁止新建全局字段；补齐双模式种子；修 filter 500、work-item GET、字段删除、布局回退、busy_timeout、文档落点、legacy 事务 |
-| v0.5 | 2026-10-18 | 按第四轮聚焦评审修正：FieldLayout 回退写进正文；Argo 前端三层隐藏；legacy 事务 2 回滚语义；IMAGE_COSIGN enabled=0 与 AC 计数；blob 拦截器；11006/12012 映射；16-* 旧值清单与 DT_FAIL_ON；CI UPDATE 全量拦截；ApiGroup.getDetail 守卫 |
+| v0.5 | 2026-10-18 | 按第四轮聚焦评审修正：FieldLayout 回退写进正文；Argo 前端三层隐藏；legacy 事务 2 回滚语义；IMAGE_COSIGN enabled=0 与 AC 计数；blob 拦截器；11006/12012 映射；16-* 旧值清单与 DT_FAIL_ON；CI UPDATE 全量拦截 |
 | v0.6 | 2026-10-18 | 最终验收通过后修 4 条 Major：§4.1 补 11006/12012→400；Argo 补 WorkbenchPage 卡片过滤并取消不存在的 argo 路由要求；迁移门禁只匹配语句开头；§8.2 明确 IMAGE_COSIGN enabled=0 |
+| v0.7 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -22,7 +23,7 @@
 
 `20261018` 存量审查确认 5 个 P0。v0.1～v0.3 经三轮独立评审均不通过，暴露了错误假设与漏项。本版目标：
 
-1. 修复 **P0-2 PM、P0-3 API 测试、P0-4 容器、P0-5 迁移**。
+1. 修复 **P0-2 PM、P0-4 容器、P0-5 迁移**。
 2. 覆盖**全部**按 id/projectId/clusterId 的入口，包括只读配置、delete-by-id、update-by-id。
 3. 迁移做到 **05 零 UPDATE**：历史库不因重跑被改写；旧默认模板升级走独立的 `16-*`。
 4. 双模式（embedded/external）种子一致。
@@ -47,7 +48,6 @@
 |------|------|
 | P0-0 | 权限类错误统一 HTTP 401/403/404 |
 | P0-2 | PM 全部读/写/删除入口的租户/项目归属校验 |
-| P0-3 | API 测试全部项目隔离入口、环境变量跨项目、运行记录归属 |
 | P0-4 | 容器 WS + HTTP（Cluster/Registry/ImageSearch/Helm/Monitor/Argo）fail closed |
 | P0-5 | 05 零 UPDATE + 16-* 升级 + 旧 schema 重建 + 迁移器修正 + 双模式一致 |
 
@@ -62,7 +62,6 @@
 
 ### 2.4 已确认事实
 
-- API 测试的 `projectId` 就是 PM 项目 ID（`ProjectSelect.tsx:27` 使用 `pmProjectApi.page`）。
 - `pm_work_item` 无 `tenant_id`，租户归属经 `pm_project.tenant_id` 推导。
 - 允许一次性修改 `05-pipeline-schema.sql`。
 
@@ -71,7 +70,6 @@
 ## 3. 总体原则
 
 1. **fail closed**：租户/项目上下文缺失即拒绝；禁止 `tenantId != null` 才过滤。
-2. **单一守卫**：按 id/projectId 的读写统一走 `ProjectService.assertProjectAccess` 或 `ProjectAccessValidator`。
 3. **不信任客户端身份**：`userId` 从认证上下文解析。
 4. **update/delete-by-id 必须校验旧实体**：先加载旧记录、校验旧 `projectId`；禁止改变 `project_id`。
 5. **入口清单化**：`changes.md` 维护“入口 → 守卫 → 测试”表。
@@ -86,7 +84,6 @@
 | 文件 | 改动 |
 |------|------|
 | `ApiErrorWriter.java` | 补映射：11001/11010→401；**11006/12012→400**；11005/20002/30005/30202/11003/11004→403；20001/21001/30001/10003/12001/13001→404；其它→200 |
-| `ExceptionAdvice.java` | `BizException`/`IllegalArgumentException` handler 返回 `ResponseEntity<BaseResult<Void>>`，状态由 `resolveHttpStatus` 决定；`ApiTestException` 权限码同样映射，其它保持 200 |
 | `TenantContextFilter.java` | **同时捕获 `IllegalArgumentException` 与 `BizException`**；用 `resolveHttpStatus` 写响应。`BizException` 不会进入 `@RestControllerAdvice`，必须在此处理，否则 500 |
 | `DefaultTenantAccessValidator.java` | 改抛 `BizException(TENANT_FORBIDDEN)`；filter 已能捕获 |
 | `frontend/src/shared/api/request.ts` | **响应错误拦截器 `:47-61` 改为 async**：`error.response.data` 为 Blob 时先 `await blob.text()` 再解析 JSON，避免 blob 请求的 403/业务错误退化为 INTERNAL_ERROR；401 触发登录；403 显示无权限。仅在 `getBlob/postBlob` 调用处改不够，必须改拦截器 |
@@ -225,89 +222,6 @@ execute(QuerySpec spec, Long tenantId)
 | AC-2.6 | 全局字段只读；禁止新建；写删仅 admin |
 | AC-2.7 | 导入项目无权整批拒绝 |
 | AC-2.8 | 排序白名单拒绝注入 |
-
----
-
-## 6. P0-3 API 测试项目隔离
-
-### 6.1 SPI
-
-```java
-public interface ProjectAccessValidator {
-    void assertAccess(Long projectId);
-    List<Long> accessibleProjectIds();
-    Long currentTenantId();
-}
-```
-
-- `PmProjectAccessValidator` 查询 `pm_project WHERE tenant_id=? AND del_flag=0`。
-- `accessibleProjectIds()` 超过 900 个分块。
-- 不提供生产 NoOp。
-
-### 6.2 身份
-
-- 删除 8 个 Controller 的 17 处 `@RequestParam Long userId`。
-- 用 `CurrentUserAccessor.currentUserId()`；为空 11010。
-- 写路径显式当前用户，不只依赖 MyBatis SYSTEM 回退。
-- 旧客户端多传 userId 被忽略；文档标注废弃。
-
-### 6.3 入口清单
-
-| 模块 | 规则 |
-|------|------|
-| API 定义 | page（projectId 可空）；getDetail/get/update/delete/publish/deprecate/revert（按实体 projectId）；create（DTO.projectId 必填）；update 不允许改 projectId |
-| API 分组 | create/update/delete/tree/**getDetail**；**getDetail 必须先加载分组 → assert 分组 projectId** |
-| 集合 | page/detail/create/update/delete；detail 校验子资源 |
-| 文件夹 | create/update/delete/tree；父集合 projectId |
-| 条目 | add/batchAdd/update/delete/reorder；集合项目；`definition.projectId == collection.projectId` |
-| 集合运行 | execute：集合项目 + `environment.projectId == collection.projectId`；写入 `run.projectId/environmentId`；runs/detail/delete 按 runId→collection→assert；存量 run 通过 collectionId 反查 |
-| 环境 | page/list/detail/create/update/delete；projectId 必填/assert；`getVariableMap` assert `env.projectId`；null environmentId 空 Map 短路 |
-| 调试执行 | projectId 必填；definitionId/environmentId 非空时 projectId 一致 |
-| 调试历史 | page OR 条件用 `.and(w -> ...)` 包裹；detail/getByDefinitionId/delete/deleteBatch 按父资源 |
-| cURL | 不纳入 |
-
-### 6.4 列表规则
-
-| 条件 | 规则 |
-|------|------|
-| projectId 非空 | 先 assert；按 projectId |
-| projectId 为空 | `project_id IN (accessibleProjectIds())`；空集合空页 |
-| currentTenantId null | 11010 |
-
-- `CollectionController`、`ApiGroupController.tree` 等必填 projectId 改为 `required=false`。
-
-### 6.5 前端
-
-- 删除 `frontend/src/modules/api-test/**/api/*.ts` 的 userId 及所有调用方传参。
-- 清理 `CollectionListPage.tsx`、`EnvironmentListPage.tsx`、`DefinitionDetailPage.tsx` 等的 userId 状态；`canMutate` 基于当前用户/权限。
-- 更新 `createRequestInCollection.ts` 及其测试。
-- `npm test` + `npm run build`。
-
-### 6.6 文档
-
-- `docs/backend/api_spec.md`：无版本头，先记 v0.1，本次 v0.2；删 userId、补 401/403。
-- 新建 `docs/backend/api_spec.postman_collection.json`。
-- 更新 `docs/product/04-api/modules/api-test.md`、`api-module-matrix.md`。
-
-### 6.7 测试基础设施
-
-- `BaseApiTest.TestConfig` 增加：
-  - `TestProjectAccessValidator`：可配置可访问项目集合；不在集合抛 20002；`accessibleProjectIds` 返回集合。
-  - `CurrentUserAccessor` 测试实现：固定 userId/tenantId/role，可切换。
-  - `DenyAllProjectAccessValidator` 用于单点否定。
-- `server/src/test/resources/application-test.yml`：SQLite 临时库、关闭真实 Keycloak issuer、测试 `JwtDecoder`/`AuthUserPrincipal`、两租户/两项目 fixture。
-- MockMvc 放 `server`；Service 单测放 core。
-
-### 6.8 验收
-
-| ID | 标准 |
-|----|------|
-| AC-3.1 | 17 处 userId 全部移除 |
-| AC-3.2 | 全部按 id 的读写越权 403（含 `GET /apitest/groups/{id}`） |
-| AC-3.3 | 列表无 projectId 只返回可见项目；空集合空页 |
-| AC-3.4 | 环境/definition/run/调试历史跨项目全部拒绝 |
-| AC-3.5 | 前端不再发送 userId；测试与构建通过 |
-| AC-3.6 | 文档 + Postman 同步 |
 
 ---
 
@@ -521,7 +435,6 @@ embedded 同步：`SqliteSchemaInitializer.dropStaleDependencyComponentTable()` 
 | 1 | P0-0 映射 | 后端 | 直接回退 |
 | 2 | P0-5 迁移 + 05 + 16-* | 备份 DB；staging；生产 | 禁止 rollback 旧 05；恢复备份 |
 | 3 | P0-2 PM | 后端 | 直接回退 |
-| 4 | P0-3 API 测试 | 后端先、前端后 | 后端+前端一起回退 |
 | 5 | P0-4 容器 | 前端先、后端后 | 后端+前端一起回退 |
 
 - P0-5 升级前：`.backup` + `PRAGMA integrity_check`；记录备份路径。
@@ -532,7 +445,7 @@ embedded 同步：`SqliteSchemaInitializer.dropStaleDependencyComponentTable()` 
 
 | 层 | 命令 |
 |----|------|
-| 后端单测 | `mvn -B -f backend/pom.xml -pl pm-core,api-test-core,container-core -am test` |
+| 后端单测 | `mvn -B -f backend/pom.xml -pl pm-core,container-core -am test` |
 | 后端全量 | `mvn -B -f backend/pom.xml clean verify` |
 | 前端 | `cd frontend && npm test && npm run build` |
 | 迁移 | `python3 -m unittest discover -s scripts/tests -p 'test_*.py'` |
@@ -550,7 +463,6 @@ embedded 同步：`SqliteSchemaInitializer.dropStaleDependencyComponentTable()` 
 
 | 变更 | Markdown | Postman |
 |------|----------|---------|
-| P0-3 删 userId | `docs/backend/api_spec.md`（v0.1→v0.2） | `docs/backend/api_spec.postman_collection.json` |
 | P0-2 403/404 | `docs/pm/pm-api.md`（v1.3→v1.4，补变更记录） | `docs/pm/pm-api.postman_collection.json` |
 | P0-4 容器 | `docs/container-platform/container-api.md`（新建，含 WS handshake 参数） | `docs/container-platform/container-api.postman_collection.json`（新建） |
 | 说明 | container 视为**既有模块**，按 AGENTS「已有模块沿用现有位置」放 `docs/container-platform/`；Markdown 与 Postman 同目录同名。新模块才用 `docs/api/<module>/` | 同左 |
@@ -563,7 +475,6 @@ embedded 同步：`SqliteSchemaInitializer.dropStaleDependencyComponentTable()` 
 
 | 改动 | 判定 | 理由 |
 |------|------|------|
-| API 测试删 userId | 豁免 | 参数变化，无 UI/布局 |
 | 容器 WS 加 tenantId | 豁免 | URL 参数变化 |
 | canMutate 权限来源 | 豁免 | 无布局变化；若按钮可见性变化，补无权限态截图 |
 | Argo 菜单/路由 adminOnly | 豁免 | 仅可见性/守卫变化，无新页面；在 changes.md 记录 |
@@ -582,11 +493,9 @@ embedded 同步：`SqliteSchemaInitializer.dropStaleDependencyComponentTable()` 
 |------|-----------|------|
 | R1 | 05 零 UPDATE，历史库不自动升级模板 | 16-* 精确匹配旧默认值；用户编辑保留 |
 | R2 | Helm rollback 可能执行旧 DROP | 禁止 rollback + 备份 runbook + staging 演练 |
-| R3 | API 测试 userId 删除 | 旧参数忽略；后端先发 |
 | R4 | 多租户深链 | 显式 projectId 按项目租户；无 projectId 当前租户 |
 | R5 | pm-core 零测试 | 引入 starter-test；单测 core，MockMvc server |
 | R6 | WS query tenantId 可篡改 | 服务端成员 + cluster 校验 |
-| R7 | api-test 测试 Bean | fixture 驱动 validator + accessor |
 | R8 | admin 判定 | DB `sys_user.role` |
 | R9 | 全局元数据类型 | 本轮 admin 门禁 |
 | R10 | 交付平台认证未做 | §9；不得写成已修复 |
@@ -603,7 +512,6 @@ embedded 同步：`SqliteSchemaInitializer.dropStaleDependencyComponentTable()` 
 |----|---------|----------|
 | P0-0 | 401/403/404；filter 403；blob 错误 | `server` ExceptionAdviceTest/FilterTest；前端测试 |
 | P0-2 | 全读/写/删除、update 旧项目、深链、排序、全局字段 | `pm-core` 单测 + `server` MockMvc |
-| P0-3 | 17 处 userId、全入口 403、env/definition/run/history、测试 Bean | `api-test-core` 参数化 + `server` |
 | P0-4 | WS 握手 403、handler attributes、Registry/ImageSearch/Helm/Monitor/Argo | `container-core` + `server` + 前端 |
 | P0-5 | 05 零 UPDATE、16-*、数据保留、旧表、双模式、CI | `scripts/tests/test_migrate.py` + CI |
 | 通用 | 文档/Postman/原型豁免/progress | 评审逐项 |
@@ -612,8 +520,6 @@ embedded 同步：`SqliteSchemaInitializer.dropStaleDependencyComponentTable()` 
 
 ### 新增
 
-- `backend/user-api/.../user/spi/ProjectAccessValidator.java`
-- `backend/pm-core/.../project/service/PmProjectAccessValidator.java`
 - `backend/container-core/.../service/cluster/ClusterSystemAccess.java`
 - `backend/server/src/test/resources/application-test.yml`
 - `backend/server/src/test/.../TestSecurityConfig.java`
@@ -621,7 +527,6 @@ embedded 同步：`SqliteSchemaInitializer.dropStaleDependencyComponentTable()` 
 - `scripts/check-migrations.sh`
 - `scripts/migrations.lock`
 - `scripts/tests/test_migrate.py`
-- `docs/backend/api_spec.postman_collection.json`
 - `docs/pm/pm-api.postman_collection.json`
 - `docs/container-platform/container-api.md`
 - `docs/container-platform/container-api.postman_collection.json`
@@ -633,9 +538,7 @@ embedded 同步：`SqliteSchemaInitializer.dropStaleDependencyComponentTable()` 
 - `backend/pm-core/pom.xml`
 - `backend/pm-core/.../ProjectService.java`、`WorkItemService.java`、`WorkItemCommentService.java`、`WorkItemActivityService.java`、`WorkItemImportExportService.java`、`QueryEngine.java`、`JsonSqlDialect.java`、`SavedViewService.java`、`ProjectModuleService.java`、`FieldDefinitionService.java`、`FieldLayoutService.java`、`StatusDefinitionService.java`、`IssueTypeSchemeService.java`、`ProjectIssueTypeService.java`
 - `backend/server/.../SqliteSchemaInitializer.java`、`resources/db/pipeline-schema.sql`
-- `backend/api-test-core/.../controller/*.java`、`service/*.java`、`BaseApiTest.java`
 - `backend/container-core/.../ws/*.java`、`ClusterService.java`、`RegistryService.java`、`ImageSearchService.java`、`ImageSearchController.java`、`HelmChartService.java`、`HelmReleaseService.java`、`MonitorService.java`、`MonitorController.java`、`SecurityHelper.java`、`ArgoWorkflowController.java`、`ArgoWorkflowService.java`、相关测试
-- `frontend/src/modules/api-test/**/api/*.ts` 及调用方、`PodLogPanel.tsx`、`PodShell.tsx`
 - `frontend/src/shared/console/products.ts`、`navigation.ts`、`router.tsx`
 - `deploy/charts/backend/files/db/05-pipeline-schema.sql`、`migrate.py`、`migrate.sh`
 - `deploy/charts/backend/values.yaml`、`templates/configmap.yaml`、`templates/deployment.yaml`
@@ -673,4 +576,3 @@ embedded 同步：`SqliteSchemaInitializer.dropStaleDependencyComponentTable()` 
 | 11006/12012 映射 | §4.2 增加 400 |
 | 16-* 旧值清单/DT_FAIL_ON | §8.1.3 引用 git 历史、纳入 DT_FAIL_ON options_json |
 | CI UPDATE 范围/push | §8.6 除 16-* 外全禁；maven.yml 同步 |
-| ApiGroup.getDetail 守卫规则 | §6.3 明确先加载分组再 assert |

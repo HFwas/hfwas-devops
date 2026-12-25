@@ -22,7 +22,6 @@ backend/server/target/
 backend/user-api/target/
 backend/user-core/target/
 backend/pm-core/target/
-backend/api-test-core/target/
 backend/file-parser/target/
 backend/scripts/venv/
 backend/scripts/__pycache__/

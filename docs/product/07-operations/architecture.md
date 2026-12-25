@@ -1,9 +1,9 @@
 # 系统架构
 
-> 日期：2026-12-16
-> 版本：v0.4
+> 日期：2026-12-25
+> 版本：v0.5
 > 状态：已完成
-> 数据来源：`pom.xml`、`backend/*/pom.xml`、`frontend/src/`、`deploy/docker-compose.yml`、`deploy/charts/`、`docs/backend/module_arch.md`
+> 数据来源：`pom.xml`、`backend/*/pom.xml`、`frontend/src/`、`deploy/docker-compose.yml`、`deploy/charts/`
 
 ### 变更记录
 
@@ -13,6 +13,7 @@
 | v0.3 | 2026-10-21 | 数据库由 SQLite 切换为 MySQL 8 + Flyway，更新拓扑与数据流 |
 | v0.4 | 2026-12-16 | 同步本地账号密码认证与前端直连入口 |
 | v0.2 | 2026-10-19 | 编排文件迁入 `deploy/`：更新 `docker-compose.yml` 路径引用 |
+| v0.5 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -27,7 +28,6 @@
 | `backend/user-api` | 跨模块 SPI/契约：`BaseResult`、`ErrorCode`、租户头、操作日志注解 | `com.hfwas.devops.common.*`、`user.spi` |
 | `backend/user-core` | 用户、租户、认证、租户上下文、通知、操作日志 | `com.hfwas.devops.user.*` |
 | `backend/pm-core` | 项目、事项、字段、工作流、类型方案 | `com.hfwas.devops.pm.*`（实体/服务） |
-| `backend/api-test-core` | 接口定义、调试、环境、调试历史、集合 | `com.hfwas.devops.apitest.*` |
 | `backend/pipeline-core` | 流水线定义、凭证、任务类型、Tekton 编译运行、产物、依赖扫描 | `com.hfwas.devops.pipeline.*` |
 | `backend/container-core` | 多集群 K8s、Helm、Registry、监控、WebSocket | `com.hfwas.devops.container.*` |
 | `backend/image-core` | 图片会话、元数据、格式转换 | `com.hfwas.devops.image.*` |
@@ -55,7 +55,6 @@ frontend/src/
 │   ├── pm/               # 页面、API、类型、工具
 │   ├── pipeline/         # 含 graph/ 流水线图与测试
 │   ├── container/
-│   ├── api-test/
 │   ├── user/
 │   ├── docgen/
 │   ├── file-parser/
@@ -81,7 +80,7 @@ frontend/src/
 
 | 数据 | 存储位置 | 说明 |
 |------|----------|------|
-| 业务数据 | MySQL 8 `hfwas_devops` | 用户、PM、流水线、容器连接信息、API 测试、图片历史 |
+| 业务数据 | MySQL 8 `hfwas_devops` | 用户、PM、流水线、容器连接信息、图片历史 |
 | 上传/生成文件 | `data/uploads`、`files/`、Pod 文件系统 | 通过卷挂载持久化 |
 | 流水线日志 | `pipeline_run_job.log_text` + 日志文件 | `logs/` |
 | K8s 资源 | 集群 API（实时） | 不落库 |
@@ -123,4 +122,3 @@ Compose 将 8000 与 80 映射到前端 Nginx，后端监听 8089。Desktop 使�
 1. PM/user Controller 与领域模块分离，依赖关系不够清晰。
 2. 单体 + MySQL，写入并发由数据库与索引支撑；迁移由 Flyway 管理。
 3. 流水线/容器与 K8s 强耦合，本地未启动集群时相关功能降级。
-4. 部分模块（api-test）缺少 `tenant_id`，隔离依赖 `project_id`。

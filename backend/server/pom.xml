@@ -32,11 +32,6 @@
         </dependency>
         <dependency>
             <groupId>com.hfwas.devops</groupId>
-            <artifactId>api-test-core</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.hfwas.devops</groupId>
             <artifactId>file-parser</artifactId>
             <version>${project.version}</version>
         </dependency>

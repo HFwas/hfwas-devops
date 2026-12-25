@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { Beaker, Boxes, FileText, FileDown, GitBranch, GitGraph, Image, ServerCog, ShieldCheck, SquareKanban } from 'lucide-react'
+import { Boxes, FileText, FileDown, GitBranch, GitGraph, Image, ServerCog, ShieldCheck, SquareKanban } from 'lucide-react'
 
 /**
  * 控制台产品目录（产品切换器）
@@ -25,14 +25,6 @@ export const CONSOLE_PRODUCTS: ConsoleProduct[] = [
     icon: SquareKanban,
     path: '/pm/projects',
     group: '研发协同',
-  },
-  {
-    key: 'api-test',
-    name: '接口测试',
-    description: 'API 定义、调试与集合管理',
-    icon: Beaker,
-    path: '/api-test',
-    group: '质量保障',
   },
   {
     key: 'file-parser',

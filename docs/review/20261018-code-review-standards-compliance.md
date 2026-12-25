@@ -1,7 +1,7 @@
 # 存量代码规范符合性审查报告
 
-> 日期：2026-10-18
-> 版本：v0.2
+> 日期：2026-12-25
+> 版本：v0.3
 
 ### 变更记录
 
@@ -9,6 +9,7 @@
 |------|------|----------|
 | v0.1 | 2026-10-18 | 初版：按 `AGENTS.md` 及关联规范，六维度并行审查 `dev` 分支存量代码；去重后 5 个 P0、29 个 P1、53 个 P2 |
 | v0.2 | 2026-10-18 | 追加 P0 实施后复核结论；P0-0/2/3/4/5 已完成，P0-1 按用户决定未实施 |
+| v0.3 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -54,7 +55,7 @@
 | 维度 | P0 | P1 | P2 | 核心结论 |
 |------|----|----|----|----------|
 | 安全与仓库边界 | 1 | 5 | 8 | 交付运维平台无认证；容器 WS 跨租户；默认加密密钥与明文 kubeconfig |
-| 后端接口契约 | 2 | 7 | 5 | PM 与 API 测试模块存在按 ID 越权；错误码/HTTP 状态大量偏离规范 |
+| 后端接口契约 | 2 | 7 | 5 | PM 模块存在按 ID 越权；错误码/HTTP 状态大量偏离规范 |
 | 数据库 | 1 | 5 | 8 | 破坏性迁移可丢数据；双模式结构/种子不一致；7 份库文档不合规 |
 | 前端 | 0 | 3 | 10 | 技术栈合规；图表硬编码色、危险删除绕过共享组件、原生控件泛滥 |
 | 功能文档与原型 | 0 | 2 | 13 | PM 功能缺原型且未记豁免；流水线原型缺冻结记录；docs 历史存量缺版本头 |
@@ -104,24 +105,6 @@
 **影响**：任意登录用户可按自增 ID 跨租户读取、修改、删除事项；导入可写入任意项目。
 
 **修复方向**：所有按 id 的读写入口统一校验 `project.tenantId == currentTenantId`；SQL 条件强制带 tenant/project；补跨租户越权测试。
-
----
-
-### P0-3 API 测试模块信任客户端 `userId`，且不校验项目归属
-
-**位置**
-- `backend/api-test-core/src/main/java/com/hfwas/devops/apitest/apidefine/controller/ApiDefinitionController.java:53-91`
-- `backend/api-test-core/src/main/java/com/hfwas/devops/apitest/apidefine/service/ApiDefinitionService.java:188-205`
-- `backend/api-test-core/src/main/java/com/hfwas/devops/apitest/collection/controller/CollectionController.java:54-57`
-
-**证据（已复核）**
-- `getDetail/update/delete/publish/deprecate/revert-draft` 仅 `getById(id)` 后直接操作，无项目/租户校验。
-- `create/update/publish/deprecate/revert-draft` 用 `@RequestParam Long userId` 决定操作人，调用方可任意伪造。
-- 全模块共 16 处客户端传入 `userId`。
-
-**影响**：可伪造操作人，并跨项目/租户读写接口定义、集合与环境。
-
-**修复方向**：`userId` 从 SecurityContext 获取并删除公开参数；所有 `projectId` 入口复用 PM 项目访问校验；补越权测试。
 
 ---
 
@@ -181,13 +164,11 @@
 
 | ID | 结论 | 位置 | 依据 | 修复方向 |
 |----|------|------|------|----------|
-| P1-B1 | `ApiTestException` 固定 `code=400`，42 处业务错误返回 HTTP 200 + 400 | `ApiTestException.java:15-18`、`ExceptionAdvice.java:31-36` | error-code §3/§4.5/§5.4 | 改用 `BizException + ResultCode`；同步文档与测试 |
 | P1-B2 | 权限类 `BizException` 仍返回 HTTP 200，未映射 401/403 | `ExceptionAdvice.java:24-29`、`ClusterService.java:87`、`RegistryService.java:98` | error-code §4.3/§4.4/§4.5 | 在 Advice 中复用 `ApiErrorWriter.resolveHttpStatus` |
 | P1-B3 | 缺参/类型不匹配/约束校验异常落入 10001 | `ExceptionAdvice.java:68-77` | error-code §4.2 | 补 `MissingServletRequestParameterException`、`ConstraintViolationException`、`MethodArgumentTypeMismatchException` |
 | P1-B4 | 资源不存在返回 `code=0`（PM 项目/事项、PodExec） | `ProjectService.java:84-88`、`WorkItemService.java:58-61`、`PodExecController.java:62-71,201-208` | pm-api §3.3；error-code §8 | 抛 NOT_FOUND；删除“空 VO 成功”分支 |
 | P1-B5 | FileParser/Docgen 使用 400/500 magic code | `FileParserController.java:37,46`、`DocgenController.java:105-107` | error-code §3/§5.4 | 改用 `ResultCode`；修正模块文档与 Postman |
 | P1-B6 | 7/8 模块无 Postman collection；流水线数量/覆盖不符 | `docs/product/04-api/api-module-matrix.md:21-29`、`docs/pipeline/pipeline-core-api.postman_collection.json` | AGENTS「接口变更」 | 按矩阵补齐；每接口正常+失败 example |
-| P1-B7 | api-test 断言/提取实体映射了不存在的列 | `ApiDefinitionAssertionEntity.java:44,47`、`ApiDefinitionExtractEntity.java:41,44`、`sql/api-test-schema.sql:102-130` | database standard §3.3/§6.1 | 新增迁移补 `description`/`sort_order`，或临时 `@TableField(exist=false)` |
 
 ### 4.3 数据库
 
@@ -271,15 +252,13 @@
 
 | ID | 结论 | 位置 |
 |----|------|------|
-| P2-F1 | 原型索引中 PM/用户/容器/API 测试/Docgen/文件解析/图片/工作台均为“无/待建” | `docs/product/06-prototype/prototype-index.md:50-57` |
-| P2-F2 | API 测试模块残留 Element Plus 色板且已成死代码（13 个 `color: '#...'`） | `api-test/define/types/definition.ts:150-165`、`debug/types/debug.ts:5-9` |
+| P2-F1 | 原型索引中 PM/用户/容器/Docgen/文件解析/图片/工作台均为“无/待建” | `docs/product/06-prototype/prototype-index.md:50-57` |
 | P2-F3 | 流水线 `runStatusTagType`/`stackTone`/`jobKindTone` 与空 `CONSOLE_TABS` 为死代码 | `pipeline/status.ts:14-30`、`shared/console/tabs.ts:22-27` |
 | P2-F4 | 5 个未使用依赖；Radix 伞包与单独包并存 | `frontend/package.json:14-34` |
 | P2-F5 | 3 个表单用 useState，未走 RHF + Zod | `WorkItemDetailPage.tsx:179-198`、`DocgenPage.tsx:42-72`、`HelmUploadPage.tsx:58-63` |
 | P2-F6 | `tsconfig.app.json` 残留 `src/**/*.vue` 与 `jsx: preserve`，且未被引用 | `frontend/tsconfig.app.json:13,20` |
 | P2-F7 | 3 个业务 UI 文件超过 500 行（最大 1088 行） | `PipelineEditorPage.tsx`、`WorkloadDetailPages.tsx`、`ResourceMonitors.tsx` |
 | P2-F8 | 详情字段渲染重复实现，未复用 `InfoGrid`/`InfoPairs` | `WorkloadDetailPages.tsx:152-161`、`HelmReleaseDetailPage.tsx:226-233` |
-| P2-F9 | 生产类型 5 处 `any` | `api-test/define/types/definition.ts:35-36,102-103`、`debugHistory.ts:36` |
 | P2-F10 | 路由 45 个页面全静态导入，无 `React.lazy` 分包 | `frontend/src/router.tsx:3-64` |
 
 ### 5.5 功能文档与原型（13）
@@ -296,7 +275,7 @@
 | P2-DOC8 | `prototype-spec.json` 缺 `viewport.scale`、`pages[].hash`、`acceptance` | `pipeline-management-prototype-spec.json:6,68` |
 | P2-DOC9 | 连线表引用不存在的 `P03_PipelineEditor_New_Desktop` 画板 | `prototype/README.md:129` |
 | P2-DOC10 | 原型 README 缺 hash ↔ 生产路由对应表 | `prototype/README.md:40` |
-| P2-DOC11 | 65 份历史 docs 缺日期/版本/变更记录至少一项（均 ≤ 2026-09-12） | 代表：`docs/backend/api_spec.md:1`、`docs/evolution/*` |
+| P2-DOC11 | 65 份历史 docs 缺日期/版本/变更记录至少一项（均 ≤ 2026-09-12） | 代表：`docs/evolution/*` |
 | P2-DOC12 | 流水线 `changes.md` 校验结论仍写“初步”，与“独立校验通过”口径不一致 | `changes.md:127` |
 | P2-DOC13 | 前端测试数口径差 1（77 通过 + 1 跳过，共 78 条声明） | `changes.md:92` |
 
@@ -304,12 +283,11 @@
 
 | ID | 结论 | 位置 |
 |----|------|------|
-| P2-T1 | api-test 约 174 个测试方法在测 getter/setter 与枚举常量 | `CollectionEntityTest.java:66-93`、`EnumTest.java:49-56` |
-| P2-T2 | 时序测试用固定 `Thread.sleep(50/80/1500)`，CI 抖动风险 | `ImageWorkLimiterTest.java:43`、`HttpDebugEngineTest.java:155` |
+| P2-T2 | 时序测试用固定 `Thread.sleep(50/80/1500)`，CI 抖动风险 | `ImageWorkLimiterTest.java:43` |
 | P2-T3 | 存在 `it.skip` + `expect(true)` 空断言占位（PIPE-910） | `PipelineFlow.test.tsx:219-221` |
 | P2-T4 | `delivery-platform` Go 后端 0 测试，CI 空跑通过 | `.github/workflows/pr-go.yml:58-59` |
 | P2-T5 | `cn-app-operator` 4 个 Controller 与 status 聚合器无测试 | `cn-app-operator/controllers/`、`pkg/status/aggregator.go` |
-| P2-T6 | 5 个模块测试用例表整表“待补”，与已有测试脱节 | `docs/product/05-testing/cases/{api-test,container,file-parser,image,user-tenant}.md` |
+| P2-T6 | 4 个模块测试用例表整表“待补”，与已有测试脱节 | `docs/product/05-testing/cases/{container,file-parser,image,user-tenant}.md` |
 | P2-T7 | CodeQL 不覆盖 dev 分支 PR，仍用 v2 action | `.github/workflows/codeql-analysis.yml:9-13,37-69` |
 | P2-T8 | `pr-backend` 路径过滤漏掉迁移 SQL；`maven.yml` 不构建 keycloak listener | `pr-backend.yml:9-12`、`maven.yml:4-8` |
 | P2-T9 | 无 JaCoCo/覆盖率阈值，前端无 `--coverage` | `backend/pom.xml`、`frontend/package.json:10` |
@@ -320,7 +298,7 @@
 
 1. **止血（P0）**
    - 交付运维平台加认证并收敛 NodePort。
-   - 修复 PM、API 测试、容器 WebSocket 的租户/项目隔离。
+   - 修复 PM、容器 WebSocket 的租户/项目隔离。
    - 移除 `05-pipeline-schema.sql` 的 DROP，统一迁移记录表。
 2. **凭证与默认配置（P1-S3/S4/S5）**
    - 移除代码内默认密钥；kubeconfig 真正加密；停止挂载整个 `~/.kube`。
@@ -340,7 +318,7 @@
 | 覆盖率 | 后端 JaCoCo 按模块设最低阈值；前端 `vitest --coverage` 并在 PR 输出摘要 |
 | 文档元信息 | 新增/修改 docs 时校验日期、版本、文首变更记录 |
 | 接口文档 | 对比 Controller 映射与模块文档/Postman，缺失即失败 |
-| 租户隔离 | 为 PM、API 测试、容器资源增加“跨租户访问应 403”的集成测试 |
+| 租户隔离 | 为 PM、容器资源增加“跨租户访问应 403”的集成测试 |
 
 ## 8. 本次未验证项
 
@@ -358,7 +336,6 @@ P0-0/2/3/4/5 已按 `docs/superpowers/features/20261018-p0-security-remediation/
 |----|------|
 | P0-0 权限错误映射 | 已实施；server 定向测试 17/17 |
 | P0-2 PM 守卫 | 已实施核心守卫；pm-core 10/10；MockMvc 全入口待补 |
-| P0-3 API 测试隔离 | 已实施；api-test 1065/1065 |
 | P0-4 容器隔离 | 已实施；container 73/73；WS/Argo 单测通过 |
 | P0-5 迁移安全 | 已实施；迁移单测 12/12、门禁通过 |
 | 全量后端 | `mvn -B -f backend/pom.xml clean verify` 通过 |
@@ -369,4 +346,4 @@ P0-0/2/3/4/5 已按 `docs/superpowers/features/20261018-p0-security-remediation/
 
 **第二轮独立复验**：有条件通过。修复全局字段绑定、WS 缺租户提示、Helm 死回退、迁移锁内 checksum、16-* 精确匹配、Postman/文档路径与测试映射后，全量后端 `clean verify`、前端 `npm test/build`、迁移门禁/单测、3 个 Postman JSON 均通过；残余仅为非阻断文档/映射问题，已在 `changes.md` §7.3 记录。
 
-**已知限制**：见 `changes.md` §5（PM MockMvc、部分容器集成测试、accessibleProjectIds 分块、Argo 前端无页面等）。
+**已知限制**：见 `changes.md` §5（PM MockMvc、部分容器集成测试、Argo 前端无页面等）。

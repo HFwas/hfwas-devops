@@ -1,16 +1,17 @@
 # 数据库文档规范
 
-> 日期：2026-10-18
-> 版本：v0.1
+> 日期：2026-12-25
+> 版本：v0.2
 > 状态：生效（新建/变更数据库文档必须遵循）
 > 适用范围：`docs/product/03-database/` 及所有模块的数据库设计、数据字典、ER 图与迁移说明
-> 数据来源：仓库现有 schema、`docs/backend/db_design.md`、GitLab Database Dictionary、DBML/dbdocs、tbls、SchemaSpy、llmschema、公开数据库设计模板
+> 数据来源：仓库现有 schema、GitLab Database Dictionary、DBML/dbdocs、tbls、SchemaSpy、llmschema、公开数据库设计模板
 
 ### 变更记录
 
 | 版本 | 日期 | 变更说明 |
 |------|------|----------|
 | v0.1 | 2026-10-18 | 初版：文档结构、命名、10 列数据字典、ER/枚举/JSON/迁移规范、评审清单与模板 |
+| v0.2 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -96,7 +97,6 @@
 | 日志/快照 | `_log`、`_version`、`_history` 后缀，如 `sys_oper_log`、`pipeline_task_kind_version` |
 | 禁止 | 保留字裸用、拼音、无模块前缀的新表、大小写混用 |
 
-> 历史表名（如 `api_definition`、`cluster_info`）保持不变；新表必须遵循本规范。
 
 ### 4.2 字段命名
 
@@ -132,7 +132,7 @@
 | 表名 | 物理表名 |
 | 中文名 | 业务名称 |
 | 用途 | 一句话说明存什么、解决什么问题 |
-| 所属模块 | user / pm / pipeline / container / api-test / image / helm 等 |
+| 所属模块 | user / pm / pipeline / container / image / helm 等 |
 | 写入方 | 主要 Service/Controller/执行器；跨模块写入需列出 |
 | 读取方 | 主要查询方（页面/接口/报表） |
 | 租户隔离 | `tenant_id` / `project_id` / 无；说明如何过滤 |
@@ -445,6 +445,6 @@ JSON：……
 ## 15. 落地要求
 
 1. 本规范生效后，**新建模块和新增/修改表**必须按本规范编写，否则视为文档未完成。
-2. 现有模块文档在下次实质性修改时按本规范重构；优先顺序：pipeline → pm → user/tenant → api-test → container/helm → image。
+2. 现有模块文档在下次实质性修改时按本规范重构；优先顺序：pipeline → pm → user/tenant → container/helm → image。
 3. 数据库变更 PR/提交必须同时包含：schema SQL、模块数据库文档、数据字典索引更新。
 4. 评审时使用第 12 节清单逐项检查；不通过不得合并。

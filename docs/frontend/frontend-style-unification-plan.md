@@ -1,7 +1,7 @@
 # 前端样式统一落地 Plan（参照 Kite，全产品共用）
 
-> 日期：2026-10-12
-> 版本：v0.10
+> 日期：2026-12-25
+> 版本：v0.11
 > 关联规范：[kite-frontend-style-guide.md](./kite-frontend-style-guide.md) v0.8
 > 目标仓库：[HFwas/hfwas-devops](https://github.com/HFwas/hfwas-devops)（`frontend/`，默认分支 `dev`）
 > 目标：全站统一视觉与交互语言（token / 壳层 / 列表 / 详情 / 状态 / 日志终端），各业务模块共用，不限于容器
@@ -20,6 +20,7 @@
 | v0.8 | 2026-10-07 | Phase 5：凭证、任务市场、节点与其余工作负载、仓库镜像、集合与环境、调试工作台、PM 看板外围已换共享壳；画布与内联编辑器延期 |
 | v0.9 | 2026-10-12 | 关联规范改为 v0.7。主色维持冷蓝；字体与密度以规范为准（系统 sans 为推荐默认，整站 maple / 95% 仅可选档） |
 | v0.10 | 2026-10-12 | Phase 6：指标卡、tabular-nums、用量条已进共享组件；协作规范、Cursor 规则与视觉回归清单已补。画布与趋势图仍延期。默认字体仍是系统 sans |
+| v0.11 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -38,7 +39,7 @@
 | S1 | 全站亮/暗主题与 `--radius` / `--primary` / `--sidebar*` 等 token 唯一来源 |
 | S2 | 所有一级模块走同一 `AppShell`（侧栏 + sticky 顶栏 + 内容区约定） |
 | S3 | 列表/详情/状态色/日志终端使用共享模式组件，无模块私有「平行皮肤」 |
-| S4 | 至少覆盖：工作台、用户中心、PM、流水线、容器、API 测试；其余工具页同规范 |
+| S4 | 至少覆盖：工作台、用户中心、PM、流水线、容器；其余工具页同规范 |
 | S5 | 不引入 Vue / 第二套组件库；不整仓拷贝 kite 品牌与插件能力 |
 
 ### 1.3 非目标（本 Plan 不做）
@@ -162,7 +163,6 @@ Phase 3 已覆盖项目列表、流水线列表、集群列表、Deployment 详�
 | PM | 事项列表 | 事项详情（`DetailShell`） |
 | 流水线 | 运行记录 | 运行详情（`LogPanel` 包任务日志） |
 | 容器 | Pod 列表 | StatefulSet 详情 |
-| API 测试 | 接口定义列表 | 接口详情（调试工作台留到 Phase 5） |
 | 用户中心 | 用户管理 | 账号设置 |
 
 **验收：**
@@ -184,7 +184,6 @@ Phase 3 已覆盖项目列表、流水线列表、集群列表、Deployment 详�
 | PM（看板/设置/工作流…） | ☑ | ☑ | ☑ | — |
 | 流水线（凭证/任务市场/依赖…） | ☑ | ☑ | ☑ | ☑ |
 | 容器（节点/Pod/网络/存储/监控/仓库…） | ☑ | ☑ | ☑ | ☑ |
-| API 测试（环境/历史/集合…） | ☑ | ☑ | ☑ | ☑ |
 | 文档生成 / 文件解析 / 图片 | ☑ | ☑ | ☑ | — |
 
 工作台与用户中心的列表/详情在 Phase 4 已接上。本阶段补的是其余高流量页。
@@ -213,7 +212,7 @@ Phase 3 已覆盖项目列表、流水线列表、集群列表、Deployment 详�
 | 组件 | `OverviewMetricCards` / `InfoGrid` / `InfoPairs` 标签收到 `text-xs`；`DataTable` 单元格默认 `tabular-nums`；`UsageBar` 画已有的请求/上限，不新造监控页 |
 | AI/协作约束 | `docs/frontend/ai-collaboration-frontend.md` v0.5：强制 token、`components/console`、禁止硬编码色与私有表格皮肤 |
 | Cursor rules | `.cursor/rules/frontend-console-style.mdc` |
-| 视觉回归清单 | `docs/frontend/visual-regression-checklist.md`。登录、工作台、PM、流水线、容器、API 测试各 3 个关键屏。手测留给可登录环境 |
+| 视觉回归清单 | `docs/frontend/visual-regression-checklist.md`。登录、工作台、PM、流水线、容器各 3 个关键屏。手测留给可登录环境 |
 
 **验收：**
 
@@ -276,7 +275,7 @@ Phase 3 已覆盖项目列表、流水线列表、集群列表、Deployment 详�
 2. ~~Phase 0–1~~ 规范、Plan 与 Design Token 已在 `dev`（`frontend/src/styles/base.css`、`frontend/src/styles/themes/default.css`）。
 3. ~~Phase 2~~ 全站 `AppShell`：inset 侧栏、sticky 顶栏（`--header-height: 3.5rem`）。侧栏是当前产品的菜单；产品之间用切换器更换，不把各产品平铺成同级项。登录跳转留在壳外。
 4. ~~Phase 3~~ 共享模式在 `frontend/src/components/console/`：`DataTable`、`StatusIcon` + `status.ts`、`PageHeader`、`DetailShell`、`LogPanel` / `TerminalChrome`。说明见 `docs/frontend/shared-ui-patterns.md`。试点：PM 项目列表、流水线列表、容器集群列表、Deployment 详情、Pod 日志与终端外壳。日志外壳不改 WebSocket 协议。
-5. ~~Phase 4~~ 各产品再接一处列表和详情：PM 事项列表与详情、流水线运行记录与运行详情（`LogPanel`）、容器 Pod 列表与 StatefulSet 详情、API 测试接口列表与详情、工作台卡片密度、用户列表与账号设置。页面清单见 `shared-ui-patterns.md`。看板 / DAG 未进 `DataTable`。
+5. ~~Phase 4~~ 各产品再接一处列表和详情：PM 事项列表与详情、流水线运行记录与运行详情（`LogPanel`）、容器 Pod 列表与 StatefulSet 详情、工作台卡片密度、用户列表与账号设置。页面清单见 `shared-ui-patterns.md`。看板 / DAG 未进 `DataTable`。
 6. ~~Phase 5~~ 其余高流量页已换共享壳：流水线凭证与任务市场，容器节点 / 其余工作负载 / 仓库 / 镜像，API 集合、环境与调试工作台（`LogPanel`），PM 看板外围与工作流表，文件解析 / 文档生成 / 图片记录。页面见 `shared-ui-patterns.md`。看板和 DAG 没有进 `DataTable`。
 7. ~~Phase 6~~ 收尾已完成。指标卡标签 `text-xs`、数值与 `DataTable` 的 `tabular-nums`、`UsageBar` 已进共享组件。协作规范 v0.5、`.cursor/rules/frontend-console-style.mdc`、视觉回归清单已补。默认字体仍是系统 sans，95% display-scale 未打开。手测清单留给可登录环境。延期项不在本阶段重写：工作流 / 流水线 / Argo 画布，环境变量与挂载卷行内编辑，图片裁剪，文档批量规格，文件解析历史，项目监控与集群监控趋势图。
 

@@ -41,7 +41,6 @@ function mount(path: string) {
           { path: 'pm/projects/:projectId/board/:typeCode', element: <div>看板内容</div> },
           { path: 'pipeline/pipelines', element: <div>流水线内容</div> },
           { path: 'container/clusters', element: <div>集群内容</div> },
-          { path: 'api-test', element: <div>接口内容</div> },
           { path: 'user/settings', element: <div>账号设置内容</div> },
         ],
       },
@@ -143,7 +142,6 @@ describe('AppShell', () => {
     expect(sidebar()).toContain('项目')
     expect(sidebar()).not.toContain('项目监控')
     expect(sidebar()).not.toContain('流水线')
-    expect(sidebar()).not.toContain('接口测试')
     expect(sidebar()).not.toContain('容器管理')
     expect(container.textContent).toContain('项目内容')
 
@@ -214,16 +212,6 @@ describe('AppShell', () => {
     expect(crumbs).toHaveLength(1)
     expect(crumbs[0]?.textContent).toContain('集群')
     expect(crumbs[0]?.className).not.toContain('shrink-0')
-
-    await act(async () => {
-      await mounted.router.navigate('/api-test')
-    })
-    expect(header?.textContent).toContain('接口测试')
-    expect(sidebar()).not.toContain('接口测试')
-    expect(sidebar()).toContain('集合')
-    expect(sidebar()).toContain('环境')
-    expect(sidebar()).not.toContain('Pod')
-    expect(container.textContent).toContain('接口内容')
   })
 
   it('pipeline search routes to pipeline list', async () => {

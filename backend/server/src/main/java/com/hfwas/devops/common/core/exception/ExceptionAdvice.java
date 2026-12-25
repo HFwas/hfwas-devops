@@ -1,6 +1,5 @@
 package com.hfwas.devops.common.core.exception;
 
-import com.hfwas.devops.apitest.common.exception.ApiTestException;
 import com.hfwas.devops.common.core.base.BaseResult;
 import com.hfwas.devops.common.core.requestid.RequestIdHolder;
 import com.hfwas.devops.common.error.BizException;
@@ -29,12 +28,6 @@ public class ExceptionAdvice {
     @ExceptionHandler(BizException.class)
     public ResponseEntity<BaseResult<Void>> handleBizException(BizException e) {
         log.warn("[{}] {}", e.getCode(), e.getMessage());
-        return respond(e.getCode(), e.getMessage());
-    }
-
-    @ExceptionHandler(ApiTestException.class)
-    public ResponseEntity<BaseResult<Void>> handleApiTestException(ApiTestException e) {
-        log.warn("[ApiTest] {}", e.getMessage());
         return respond(e.getCode(), e.getMessage());
     }
 

@@ -1,7 +1,7 @@
 # 数据库总览与数据字典
 
-> 日期：2026-12-15
-> 版本：v0.6
+> 日期：2026-12-25
+> 版本：v0.7
 > 状态：已完成（表级；MySQL 类型与迁移基线已更新）
 > 数据来源：`backend/db-migration/src/main/resources/db/migration/*.sql`、Flyway、`application.yml`
 
@@ -15,8 +15,11 @@
 | v0.4 | 2026-10-21 | 数据库切换 MySQL 8 + Flyway；更新连接串、迁移账本、类型映射与表来源 |
 | v0.5 | 2026-10-21 | V3 PM 基础迁移：新增 2 张表（关注者、批量动作配置），PM 表数 15→17，总表数 56→58；更新迁移基线到 V3 |
 | v0.6 | 2026-12-15 | V7 本地会话及审计字段变更 |
+| v0.7 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
+
+`V8__drop_retired_tables.sql` 删除 16 张下线产品专表。升级前备份，执行后数据不可恢复。
 
 V7__local_login.sql 新增 [sys_auth_session](tables/user.md)，sys_user.auth_source 默认 local，移除 sys_login_log 的两个外部事件字段与事件唯一索引。
 
@@ -37,8 +40,8 @@ V7__local_login.sql 新增 [sys_auth_session](tables/user.md)，sys_user.auth_so
 | 数据库 | MySQL 8（InnoDB，utf8mb4） |
 | 连接串 | `jdbc:mysql://localhost:3306/hfwas_devops?...`（环境变量 `DB_URL`） |
 | 本地数据 | MySQL `mysql-data` 卷；不再生成 `data/hfwas-devops.db` |
-| 表数量 | 58 张业务表 + `flyway_schema_history` |
-| 迁移记录表 | `flyway_schema_history`（V1 基线、V2 种子、V3 PM 基础迁移；后续从 V4 递增） |
+| 表数量 | 43 张业务表 + `flyway_schema_history` |
+| 迁移记录表 | `flyway_schema_history`（V1 基线、V2 种子、V3 PM 基础迁移；当前 V8） |
 | 事务隔离 | MySQL 默认 REPEATABLE READ |
 | 连接池 | Hikari，默认 `maximum-pool-size=20` |
 
@@ -46,9 +49,8 @@ V7__local_login.sql 新增 [sys_auth_session](tables/user.md)，sys_user.auth_so
 
 | 模块 | 表数 | 权威 schema 文件 | 部署副本 | 字典 |
 |------|------|------------------|----------|------|
-| 用户 / 租户 | 8 | `backend/user-core/src/main/resources/db/user-schema.sql` | `deploy/.../01-user-schema.sql` | [tables/user.md](tables/user.md) |
+| 用户 / 租户 | 9 | `backend/user-core/src/main/resources/db/user-schema.sql` | `deploy/.../01-user-schema.sql` | [tables/user.md](tables/user.md) |
 | 项目管理 | 17 | `backend/db-migration/.../V1__initial_schema.sql`、`V3__pm_backend_shared_foundation.sql` | — | [tables/pm.md](tables/pm.md) |
-| API 测试 | 16 | `backend/server/src/main/resources/db/api-test-schema.sql` | `deploy/.../03-api-test-schema.sql` | [tables/api-test.md](tables/api-test.md) |
 | 图片处理 | 1 | `backend/server/src/main/resources/db/image-schema.sql` | `deploy/.../04-image-schema.sql` | [tables/image.md](tables/image.md) |
 | 流水线 | 12 | `backend/server/src/main/resources/db/pipeline-schema.sql` | `deploy/.../05-pipeline-schema.sql` | [tables/pipeline.md](tables/pipeline.md) |
 | 容器 | 2 | `backend/container-core/src/main/resources/db/container-schema.sql` | `deploy/.../06-container-schema.sql` | [tables/container.md](tables/container.md) |
@@ -82,16 +84,16 @@ V7__local_login.sql 新增 [sys_auth_session](tables/user.md)，sys_user.auth_so
 
 ## 4. 公共字段约定
 
-| 约定 | user | pm | api-test | pipeline | image | container | helm |
-|------|------|----|----------|----------|-------|-----------|------|
-| 主键 | `id BIGINT AUTO_INCREMENT` | `id INTEGER PK`（雪花） | 同左 | 同左 | 同左 | `AUTO_INCREMENT` | `AUTO_INCREMENT` |
-| 创建时间 | `create_time` | `create_time` | `create_time` | `create_time` | `create_time` | `created_at` | `created_at` |
-| 更新时间 | `update_time` | `update_time` | `update_time` | `update_time` | 无 | `updated_at` | 无 |
-| 创建人 | 无（用 `user_id`/`sender_id`） | 部分 `create_by`/`update_by` | 全量 `create_by`/`update_by` | 部分 | `create_by` | 无 | `uploaded_by` |
-| 逻辑删除 | `del_flag` | `del_flag` | `deleted` | `deleted` | `deleted` | 无 | 无 |
-| 租户隔离 | `tenant_id` | `tenant_id` + `project_id` | `project_id`（无 tenant） | `tenant_id` | `tenant_id` + `user_id` | `tenant_id` | `tenant_id` |
-| 时间类型 | DATETIME | DATETIME | DATETIME | DATETIME | DATETIME | DATETIME | DATETIME |
-| 布尔 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| 约定 | user | pm | pipeline | image | container | helm |
+|------|------|----|----------|-------|-----------|------|
+| 主键 | `id BIGINT AUTO_INCREMENT` | `id INTEGER PK`（雪花） | 同左 | 同左 | `AUTO_INCREMENT` | `AUTO_INCREMENT` |
+| 创建时间 | `create_time` | `create_time` | `create_time` | `create_time` | `created_at` | `created_at` |
+| 更新时间 | `update_time` | `update_time` | `update_time` | 无 | `updated_at` | 无 |
+| 创建人 | 无（用 `user_id`/`sender_id`） | 部分 `create_by`/`update_by` | 部分 | `create_by` | 无 | `uploaded_by` |
+| 逻辑删除 | `del_flag` | `del_flag` | `deleted` | `deleted` | 无 | 无 |
+| 租户隔离 | `tenant_id` | `tenant_id` + `project_id` | `tenant_id` | `tenant_id` + `user_id` | `tenant_id` | `tenant_id` |
+| 时间类型 | DATETIME | DATETIME | DATETIME | DATETIME | DATETIME | DATETIME |
+| 布尔 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
 
 MySQL 类型映射：`id/外键 → BIGINT`、短文本 → `VARCHAR(n)`、长文本/JSON → `TEXT/MEDIUMTEXT`、时间 → `DATETIME`、布尔 → `TINYINT`、浮点 → `DOUBLE`。JSON 字段以文本存储，SQL 使用 `JSON_EXTRACT` / `JSON_UNQUOTE` / `JSON_CONTAINS`。
 
@@ -120,18 +122,6 @@ sys_tenant ─┬─ sys_tenant_member ─ sys_user
             ├─ registry_info
             └─ helm_chart_repository ─ helm_chart_artifact
 
-api_group ─ api_definition ─┬─ api_definition_param
-                            ├─ api_definition_response
-                            ├─ api_definition_version
-                            ├─ api_definition_script
-                            ├─ api_definition_assertion
-                            └─ api_definition_extract
-api_environment ─ api_environment_variable
-api_collection ─┬─ api_collection_folder
-                ├─ api_collection_item
-                └─ api_collection_run ─ api_collection_run_item
-api_debug_history（独立，关联 definition/environment）
-
 pipeline_run_artifact ─ dependency_component
 image_convert_history（独立）
 ```
@@ -142,9 +132,6 @@ image_convert_history（独立）
 |-----------|------|
 | `sys_user.role` | `admin`、`user` |
 | `sys_tenant_member.tenant_role` | `tenant_admin`、`member` |
-| `api_definition.status` | `draft`、`published`、`deprecated` |
-| `api_debug_history.status` | 成功/失败/错误（具体枚举待确认） |
-| `api_collection_run.status` | 运行中/成功/失败等（待确认完整枚举） |
 | `pipeline_run.status` | `QUEUED`、`RUNNING`、`WAITING_APPROVAL`、`SUCCEEDED`、`FAILED`、`CANCELLED` |
 | `image_convert_history.status` | success/failed（待确认） |
 | `cluster_info.status` | 连接状态（待确认枚举） |
@@ -158,7 +145,6 @@ image_convert_history（独立）
 | `deploy/.../05-pipeline-schema.sql` 与 classpath 版本存在差异 | external/embedded 建表结果可能漂移 | 以代码侧为权威，发布前做 schema diff |
 | 未启用 WAL | 并发读写可能 `database is locked` | 评估启用 `journal_mode=WAL` 与 `busy_timeout` |
 | 多个 DB 文件落点 | 本地调试可能读到不同库 | 统一启动脚本的 `DB_PATH` |
-| api-test 无 `tenant_id` | 跨租户隔离依赖项目归属 | 在项目层强制租户校验 |
 
 ## 8. 维护规则
 

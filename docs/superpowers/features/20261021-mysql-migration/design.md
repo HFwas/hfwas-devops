@@ -1,7 +1,7 @@
 # 后端 SQLite → MySQL 8 迁移设计
 
-> 日期：2026-10-21
-> 版本：v0.1
+> 日期：2026-12-25
+> 版本：v0.2
 > 状态：设计完成，待实施
 > 关联：[AGENTS.md](../../../../AGENTS.md)、[容量评估](../../../pm/pm-capacity-assessment.md)、[PM 设计](../../../pm/pm-design.md)、[数据库字典](../../../product/03-database/data-dictionary.md)
 
@@ -10,6 +10,7 @@
 | 版本 | 日期 | 变更说明 |
 |------|------|----------|
 | v0.1 | 2026-10-21 | 初版：全平台后端切换 MySQL 8 + Flyway，重建库不迁旧数据；定义 DDL 规范、迁移组织、代码改造、测试与部署 |
+| v0.2 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -27,13 +28,13 @@
 |------|------|-----------|
 | G1 | 全模块统一 MySQL 8 | 空库执行 Flyway 建出约 56 张表，应用启动无 SQLite 依赖 |
 | G2 | 迁移可版本化 | Flyway `flyway_schema_history` 记录 V1/V2，重复执行幂等 |
-| G3 | API 语义不变 | 现有 118 个测试中可运行部分通过；PM/API 测试/流水线/容器/图片冒烟通过 |
+| G3 | API 语义不变 | 现有 118 个测试中可运行部分通过；PM/流水线/容器/图片冒烟通过 |
 | G4 | 容量基线 | 10M `pm_work_item` 下项目列表 p95 < 200ms（索引命中） |
 | G5 | 部署可运维 | Compose/Helm 有 MySQL、Secret、迁移 Job、备份恢复流程 |
 
 ### 1.3 范围与非目标
 
-**范围**：`backend/` 下 user、pm、api-test、image、pipeline、container/helm、server 七个模块的数据库层。
+**范围**：`backend/` 下 user、pm、image、pipeline、container/helm、server 六个模块的数据库层。
 
 **非目标**：
 
@@ -50,7 +51,7 @@
 |------|------|------|
 | ADR-01 | 统一 MySQL 8.0（最低 8.0.13，推荐 8.0.36+），删除 SQLite 双模式 | 用户确认；避免双 schema 漂移 |
 | ADR-02 | 迁移执行器使用 Flyway（`flyway-core` + `flyway-mysql`），删除 `migrate.py` | 标准账本、checksum、版本排序、Spring Boot 集成、并发锁 |
-| ADR-03 | 迁移文件集中在新模块 `backend/db-migration` | server 与 api-test-core 共用，避免 Maven 环 |
+| ADR-03 | 迁移文件集中在新模块 `backend/db-migration` | server 共用，避免 Maven 环 |
 | ADR-04 | 重建库，不迁旧数据 | 绿地项目约定；首次切换成本最低 |
 | ADR-05 | JSON 字段继续 `TEXT/MEDIUMTEXT`，SQL 使用 MySQL JSON 函数 | 避免原生 JSON 规范化、空串与 TypeHandler 兼容问题 |
 | ADR-06 | `pipeline_run.trigger` 改列名 `trigger_type` | `TRIGGER` 是 MySQL 保留字 |
@@ -130,15 +131,14 @@ backend/db-migration/src/main/resources/db/migration/
 
 | 类型 | 文件 |
 |------|------|
-| 依赖 | `backend/pom.xml`、`backend/server/pom.xml`、`backend/api-test-core/pom.xml`、`backend/db-migration/pom.xml` |
+| 依赖 | `backend/pom.xml`、`backend/server/pom.xml`、`backend/db-migration/pom.xml` |
 | 配置 | `application.yml`、`application-dev.yml`、`application-prod.yml`、`MybatisPlusConfig` |
 | 删除 | `SqliteSchemaInitializer`、`UserSchemaMigration`、`PmItemNoMigration`、`PmModuleMigration`、`PmTenantMigration`、`CloneConfigBackfill` 及测试 |
-| 方言 | `JsonSqlDialect`、`ApiDefinitionService`、`PipelineRunEntity` |
 | 并发 | `WorkItemSequenceService` 增加行锁/原子更新 |
-| 测试 | `BaseApiTest`、`application-test.yml`、新增 `FlywayMigrationTest` |
+| 测试 | 新增 `FlywayMigrationTest` |
 | 迁移脚本 | 删除 7 份 SQLite schema、deploy `files/db/`、`migrate.py`、`migrate.sh`、`test_migrate.py`、`migrations.lock`、`check-migrations.sh` |
 | 部署 | `docker-compose.yml`、Helm values/templates、Secret、迁移 Job |
-| 文档 | `AGENTS.md`、`README.md`、`docs/product/03-database/*`、`docs/backend/db_design.md`、运维/测试文档 |
+| 文档 | `AGENTS.md`、`README.md`、`docs/product/03-database/*`、运维/测试文档 |
 
 ---
 
@@ -148,7 +148,6 @@ backend/db-migration/src/main/resources/db/migration/
 
 - 本地/CI 使用 Testcontainers `mysql:8.0.40`；无 Docker 时用 `-Dtest.mysql.url` 指向外部库。
 - 新增 `FlywayMigrationTest`：空库、幂等、56 表、种子计数、索引审计、`trigger_type`、JSON、并发编号。
-- `BaseApiTest` 的 20 个子类不改方法，只换基类数据源。
 
 ### 6.2 部署
 

@@ -1,7 +1,7 @@
 # MySQL 迁移代码变更
 
-> 日期：2026-10-21
-> 版本：v0.2
+> 日期：2026-12-25
+> 版本：v0.3
 > 状态：代码实施完成，真实 MySQL 验证待 CI/环境
 > 关联：[design.md](./design.md)、[test-cases.md](./test-cases.md)
 
@@ -11,6 +11,7 @@
 |------|------|----------|
 | v0.1 | 2026-10-21 | 骨架：计划新增/修改/删除文件与对应设计章节 |
 | v0.2 | 2026-10-21 | 补全实际改动、偏差、构建/测试/静态校验结果与未验证项 |
+| v0.3 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -34,14 +35,11 @@
 |------|------|----------|
 | `backend/pom.xml` | 增加 db-migration 模块 | §5 |
 | `backend/server/pom.xml` | 删 SQLite，加 Flyway/MySQL/Testcontainers | §5 |
-| `backend/api-test-core/pom.xml` | 删 SQLite test，加 Testcontainers | §5 |
 | `backend/server/src/main/resources/application*.yml` | MySQL datasource + Flyway | §5 |
 | `backend/server/.../config/MybatisPlusConfig.java` | `DbType.MYSQL` | §5 |
 | `backend/pm-core/.../query/engine/JsonSqlDialect.java` | MySQL JSON 函数 | §3.5 |
-| `backend/api-test-core/.../ApiDefinitionService.java` | `JSON_CONTAINS` | §3.5 |
 | `backend/pipeline-core/.../PipelineRunEntity.java` | `trigger_type` 映射 | §3.4 |
 | `backend/pm-core/.../WorkItemSequenceService.java` | 并发编号原子化 | §7 |
-| `backend/api-test-core/src/test/.../BaseApiTest.java` | Testcontainers MySQL | §6 |
 | `deploy/docker-compose.yml`、`deploy/charts/backend/**` | MySQL 服务/Secret/Job | §6 |
 | `.github/workflows/{maven,pr-backend}.yml` | MySQL/Testcontainers | §6 |
 
@@ -59,15 +57,13 @@
 | 日期 | 文件 | 实际改动 | 偏差原因 |
 |------|------|----------|----------|
 | 2026-10-21 | `backend/db-migration/**` | 新增共享迁移模块；V1 56 张表 MySQL DDL、V2 系统种子 | — |
-| 2026-10-21 | `backend/server/pom.xml`、`backend/api-test-core/pom.xml` | 删除 SQLite 驱动；增加 Flyway、MySQL、Testcontainers | — |
+| 2026-10-21 | `backend/server/pom.xml` | 删除 SQLite 驱动；增加 Flyway、MySQL、Testcontainers | — |
 | 2026-10-21 | `application.yml` | MySQL datasource、Hikari 20、Flyway 配置；删除 `devops.schema.init` | — |
 | 2026-10-21 | `MybatisPlusConfig` | `DbType.SQLITE` → `DbType.MYSQL` | — |
 | 2026-10-21 | 9 个 Java 迁移/配置类 | 删除 embedded 建表与旧兼容迁移 | 重建库不需要 |
 | 2026-10-21 | `JsonSqlDialect` | `JSON_EXTRACT/JSON_UNQUOTE`，加 `JSON_VALID` 保护 | — |
-| 2026-10-21 | `ApiDefinitionService` | `json_each` → `JSON_CONTAINS` | — |
 | 2026-10-21 | `PipelineRunEntity` | `trigger` 映射 `trigger_type` | MySQL 保留字 |
 | 2026-10-21 | `WorkItemSequenceService`/Mapper | `SELECT ... FOR UPDATE`，插入冲突重取 | SQLite 单写掩盖并发 |
-| 2026-10-21 | `BaseApiTest`、`application-test.yml` | Testcontainers MySQL + Flyway，支持外部库 | — |
 | 2026-10-21 | `FlywayMigrationTest` | 空库、幂等、56 表、种子、索引、`trigger_type` | — |
 | 2026-10-21 | `docker-compose.yml`、Helm backend | MySQL 服务/Secret/迁移 Job/RollingUpdate/readiness | — |
 | 2026-10-21 | CI workflows | 移除 Python 迁移测试，增加 Flyway lint | — |
@@ -76,8 +72,7 @@
 
 ### 计划外偏差
 
-- `db-migration` 作为 server 与 api-test-core 的依赖 jar，未做 resources 复制；依赖 Spring Boot/Flyway 对嵌套 jar 的 classpath 扫描。
-- `BaseApiTest` 使用 `@Testcontainers(disabledWithoutDocker = true)`，本地无 Docker 时跳过 DB 集成测试；CI 执行。
+- `db-migration` 作为 server 的依赖 jar，未做 resources 复制；依赖 Spring Boot/Flyway 对嵌套 jar 的 classpath 扫描。
 - 当前环境无 Docker/MySQL，V1/V2 仅通过 sqlglot MySQL 解析与静态索引审计，未在真实 MySQL 执行。
 
 ## 3. 校验结果

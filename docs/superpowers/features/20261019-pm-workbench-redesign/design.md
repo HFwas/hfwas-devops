@@ -1,7 +1,7 @@
 # PM 工作台前端改版设计
 
-> 日期：2026-10-20
-> 版本：v0.2
+> 日期：2026-12-25
+> 版本：v0.3
 > 状态：原型评审中（未冻结，未进入实现）
 > 关联：[pm-design.md](../../../pm/pm-design.md)、[pm-api.md](../../../pm/pm-api.md)、[prototype-first-standard.md](../../../frontend/prototype-first-standard.md) v0.2、[shared-ui-patterns.md](../../../frontend/shared-ui-patterns.md) v0.11
 
@@ -11,6 +11,7 @@
 |------|------|----------|
 | v0.1 | 2026-10-19 | 初版：参考 Jira / PingCode / Linear 的列表工作台模式，定义 PM 统一列表组件、搜索筛选、展示配置、分页、批量操作与状态矩阵 |
 | v0.2 | 2026-10-20 | 分页页大小改为 10/20/50/100；截止时间字段统一为系统字段 `end_time` |
+| v0.3 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -261,7 +262,7 @@ pageNo/size  → pageNo / pageSize
 ## 8. 兼容性与迁移
 
 - 技术栈：React 19 + TypeScript + Vite + Tailwind v4 + shadcn/ui；继续使用 TanStack Query 管理服务端状态，Zustand 管理跨页客户端状态。
-- 现有 `DataTable` / `Pagination` 采用**扩展而非重写**，保证容器、流水线、接口测试等既有列表不受影响；新增能力通过可选 props 开启。
+- 现有 `DataTable` / `Pagination` 采用**扩展而非重写**，保证容器、流水线等既有列表不受影响；新增能力通过可选 props 开启。
 - `ListPageShell` 先在 PM 落地，稳定后再迁移到其他模块；迁移不在本功能范围。
 - 路由沿用现有 `/pm/projects/:projectId/items/:typeCode`，详情抽屉不新增路由，只增加 `overlay` 查询参数。
 - 列表状态全部落在 URL，刷新、分享、浏览器回退行为与当前一致。

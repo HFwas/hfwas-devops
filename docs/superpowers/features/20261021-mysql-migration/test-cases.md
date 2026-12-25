@@ -1,7 +1,7 @@
 # MySQL 迁移测试用例
 
-> 日期：2026-10-21
-> 版本：v0.1
+> 日期：2026-12-25
+> 版本：v0.2
 > 状态：待实施
 > 关联：[design.md](./design.md)
 
@@ -10,6 +10,7 @@
 | 版本 | 日期 | 变更说明 |
 |------|------|----------|
 | v0.1 | 2026-10-21 | 初版：迁移、DDL、JSON、并发、部署、备份与 10M 基准用例 |
+| v0.2 | 2026-12-25 | 清理下线产品相关引用 |
 
 ---
 
@@ -42,7 +43,6 @@
 | 编号 | 场景 | 步骤 | 预期 | 自动化 |
 |------|------|------|------|--------|
 | TC-SQL-001 | 自定义字段 EQ/LIKE/IN/IS NULL | 写入 `custom_fields` 后查询 | 结果与 SQLite 语义一致 | `JsonSqlDialectTest` / PM 集成 |
-| TC-SQL-002 | 标签交集 | `JSON_CONTAINS` 查询 tags | 命中包含标签的记录 | api-test 集成 |
 | TC-SQL-003 | 流水线运行创建/列表/详情 | 调 API | `trigger` JSON 字段不变，DB 写 `trigger_type` | pipeline 集成 |
 | TC-SQL-004 | 迁移 lint | 运行 `check-flyway-migrations.sh` | 无 SQLite 语法、命名/版本合法 | 脚本 |
 
@@ -60,7 +60,6 @@
 |------|------|------|------|
 | TC-API-001 | 登录与租户 | Keycloak 登录后调 PM 列表 | 200，租户隔离 |
 | TC-API-002 | PM CRUD | 项目/事项/评论/活动 | 全部 2xx，数据一致 |
-| TC-API-003 | API 测试标签 | 分组/定义/标签过滤 | 结果正确 |
 | TC-API-004 | 流水线任务市场 | 列表/详情/参数 | 正常 |
 | TC-API-005 | 容器/镜像/Helm | 集群/仓库/Chart | 正常 |
 | TC-DEP-001 | Compose | `docker compose up -d mysql backend` | MySQL 健康，`/health/ready` 200 |
