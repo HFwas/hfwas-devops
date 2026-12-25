@@ -1,7 +1,7 @@
 # PM 模块接口文档
 
-> 版本：1.7
-> 更新日期：2026-12-14
+> 版本：1.8
+> 更新日期：2026-12-25
 > 适用范围：hfwas-devops 项目管理（PM）REST API
 
 ### 变更记录
@@ -13,6 +13,7 @@
 | 1.5 | 2026-10-21 | 新增单字段 PATCH、批量更新、批量流转、活动分页、批量动作配置、类型模板；类型列表补 builtIn/description/templateCode/workItemCount/fieldCount；补 21033–21039 错误码 |
 | 1.6 | 2026-10-22 | QuerySpec 新增 `NOT_LIKE`（文本不包含）；补事项 `endTime`/`version` 字段与 NOT_LIKE 正常/失败示例 |
 | 1.7 | 2026-12-14 | 工作项写版本、导入预览、游标列表、看板聚合、配置影响和活动追踪 |
+| 1.8 | 2026-12-25 | 新增工作流方向启停，流转对象增加 paused |
 
 ---
 
@@ -1120,6 +1121,7 @@ Base path: `/pm/status/workflow`
 | id | 流转 UUID |
 | name | 显示名（如「开始处理」） |
 | toStatus | 目标状态编码 |
+| paused | 布尔值，默认 false，true 暂停 |
 | conditions | 可见条件（QuerySpec 条件同形；空 = 始终可见） |
 | validators | 校验器列表 |
 | postFunctions | 后置函数列表 |
@@ -1259,6 +1261,18 @@ Base path: `/pm/status/workflow`
 **POST** `/pm/status/workflow/reset`
 
 **请求体：** `{ "projectId": "...", "typeCode": "task" }`
+
+### 9.8 即时启停工作流方向
+
+POST /pm/status/workflow/toggle。无路径参数及查询参数。Authorization: Bearer {{token}}，X-Tenant-Id: {{tenantId}}，Content-Type: application/json，X-Request-Id 可选。沿用工作流保存的项目访问校验。projectId 为雪花 ID，typeCode 为事项类型编码，fromStatus 和 toStatus 为两个不同的状态编码，enabled 为布尔值，均必填。启用不存在的方向会创建普通动作。暂停同方向全部动作，保留配置；get、options、save 和方案导入导出的 transitions[].paused 默认 false，暂停后 allowed 排除该动作，直接执行也会拒绝。
+
+成功，请求 `{"projectId": "{{projectId}}", "typeCode": "task", "fromStatus": "open", "toStatus": "closed", "enabled": false}`，HTTP 200 响应 `{"code": 0, "msg": null, "data": null, "requestId": "pm-toggle-01"}`。
+
+缺少项目，请求 `{"projectId": null, "typeCode": "task", "fromStatus": "open", "toStatus": "closed", "enabled": false}`，HTTP 400 响应 `{"code": 20005, "msg": "projectId 不能为空", "data": null, "requestId": "pm-toggle-01"}`。
+
+最后一个出口，请求 `{"projectId": "{{projectId}}", "typeCode": "task", "fromStatus": "done", "toStatus": "closed", "enabled": false}`，HTTP 200 响应 `{"code": 10002, "msg": "请为非终态「已完成」保留至少一个出口", "data": null, "requestId": "pm-toggle-01"}`。
+
+无权限，请求 `{"projectId": "99999", "typeCode": "task", "fromStatus": "open", "toStatus": "closed", "enabled": false}`，HTTP 403 响应 `{"code": 20002, "msg": "项目不存在或无权访问", "data": null, "requestId": "pm-toggle-01"}`。
 
 ---
 
@@ -1626,6 +1640,7 @@ Base path: `/pm/projects/{projectId}/batch-action-configs`
 | 工作流 | POST | `/pm/status/workflow/post-function-meta` | 后置函数元数据 |
 | 工作流 | POST | `/pm/status/workflow/transition-meta` | 流转校验元数据 |
 | 工作流 | POST | `/pm/status/workflow/save` | 保存工作流 |
+| 工作流 | POST | `/pm/status/workflow/toggle` | 启停流转方向 |
 | 工作流 | POST | `/pm/status/workflow/reset` | 重置工作流 |
 | 方案 | POST | `/pm/issue-type-schemes/export` | 导出类型方案 |
 | 方案 | POST | `/pm/issue-type-schemes/export-project` | 导出项目方案 |

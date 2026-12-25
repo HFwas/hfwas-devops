@@ -53,6 +53,15 @@ public class PmStatusWorkflowController {
                 dto.getProjectId(), dto.getTypeCode(), dto.getFromStatus(), dto.getTransitionId()));
     }
 
+    public record ToggleRequest(Long projectId, String typeCode, String fromStatus, String toStatus, Boolean enabled) {}
+
+    @OperLog(module = "pm", action = "toggle", bizType = "status_workflow", summary = "启停状态流转")
+    @PostMapping("/toggle")
+    public BaseResult<Void> toggle(@RequestBody ToggleRequest dto) {
+        statusDefinitionService.toggleDirection(dto.projectId(), dto.typeCode(), dto.fromStatus(), dto.toStatus(), dto.enabled());
+        return BaseResult.ok(null);
+    }
+
     @OperLog(module = "pm", action = "save", bizType = "status_workflow", summary = "保存状态流转配置")
     @PostMapping("/save")
     public BaseResult<Void> save(@RequestBody StatusWorkflowSaveDto dto) {

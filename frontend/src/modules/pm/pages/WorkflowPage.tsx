@@ -1,95 +1,141 @@
-import { WorkItemStatus } from '@/modules/pm/components/work-item'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Ban, Info } from 'lucide-react'
 import { useParams } from 'react-router'
-import { DataTable } from '@/components/console/DataTable'
-import { PageHeader } from '@/components/console/PageHeader'
-import { pmProjectApi, pmProjectIssueTypeApi, pmStatusApi } from '@/modules/pm/api'
-import { typeLabel, type StatusDefinition } from '@/modules/pm/types'
-import { resolveRouteProjectId } from '@/modules/pm/utils/projectRoute'
+import { Switch } from '@/components/ui/switch'
+import { pmStatusApi } from '../api'
+import type { StatusDefinition } from '../types'
+import { resolveRouteProjectId } from '../utils/projectRoute'
+import { SettingsHeading, SettingsMessage, isSettingsDenied } from './SettingsPage'
 
-interface TransitionRow {
-  id: string
-  fromCode: string
-  name: string
-  toCode: string
+function Pill({ state }: { state: StatusDefinition }) {
+  const tone =
+    state.isFinal === 1
+      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+      : state.statusCode === 'blocked'
+        ? 'bg-destructive/10 text-destructive'
+        : state.isInitial === 1
+          ? 'bg-muted text-muted-foreground'
+          : /verify|review|test/.test(state.statusCode)
+            ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
+            : 'bg-primary/10 text-primary'
+  return (
+    <span
+      title={state.statusName}
+      className={`inline-block min-w-20 max-w-32 truncate rounded px-2 py-1 text-center align-middle text-xs font-medium ${tone}`}
+    >
+      {state.statusName}
+    </span>
+  )
 }
 
 export function WorkflowPage() {
-  const { projectId: projectParam = '', typeCode = 'task' } = useParams()
-  const projectId = resolveRouteProjectId(projectParam)
-  const projectQuery = useQuery({
-    queryKey: ['pm-project', projectId],
-    queryFn: () => pmProjectApi.getById(projectId!),
-    enabled: !!projectId,
-  })
-  const typesQuery = useQuery({
-    queryKey: ['pm-issue-types', projectId],
-    queryFn: () => pmProjectIssueTypeApi.list(projectId!),
-    enabled: !!projectId,
-  })
-  const workflowQuery = useQuery({
-    queryKey: ['pm-workflow', projectId, typeCode],
-    queryFn: () => pmStatusApi.get(projectId!, typeCode),
-    enabled: !!projectId && !!typeCode,
-  })
+  const { projectId: id, typeCode = 'task' } = useParams()
+  const projectId = resolveRouteProjectId(id)
+  if (!projectId) return <p>项目地址无效</p>
+  return <Workflow key={projectId + ':' + typeCode} projectId={projectId} typeCode={typeCode} />
+}
 
-  if (!projectId) return <p className="text-sm text-destructive">项目地址无效</p>
-
-  const types = (typesQuery.data ?? []).filter((item) => item.enabled !== 0)
-  const statuses = [...(workflowQuery.data?.statuses ?? [])].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-  const definitions = new Map(statuses.map(item => [item.statusCode, item]))
-  const transitions: TransitionRow[] = statuses.flatMap((status) =>
-    (status.transitions ?? []).map((transition) => ({
-      id: `${status.statusCode}:${transition.id}`,
-      fromCode: status.statusCode,
-      name: transition.name,
-      toCode: transition.toStatus,
-    })),
-  )
-
+function Workflow({ projectId, typeCode }: { projectId: string; typeCode: string }) {
+  const client = useQueryClient()
+  const queryKey = ['pm-workflow', projectId, typeCode]
+  const query = useQuery({ queryKey, queryFn: () => pmStatusApi.get(projectId, typeCode), retry: false })
+  const toggle = useMutation({
+    mutationFn: ({ from, to, enabled }: { from: string; to: string; enabled: boolean }) =>
+      pmStatusApi.toggle(projectId, typeCode, from, to, enabled),
+    onSettled: () =>
+      Promise.all(
+        [
+          queryKey,
+          ['pm-allowed-transitions', projectId, typeCode],
+          ['pm-status-options', projectId, typeCode],
+        ].map((key) => client.invalidateQueries({ queryKey: key })),
+      ),
+  })
+  const states = [...(query.data?.statuses ?? [])].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+  const locked = isSettingsDenied(toggle.error)
   return (
-    <div className="flex w-full flex-col gap-4 md:gap-6">
-      <PageHeader
-        title={projectQuery.data?.name ? `${projectQuery.data.name} · 工作流` : '工作流'}
-        description={`${typeLabel(typeCode, types)} 的状态与流转。画布编辑留到后续，这里只列表。`}
-      />
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium">状态</h2>
-        <DataTable<StatusDefinition>
-          columns={[
-            {
-              id: 'name',
-              header: '名称',
-              cell: (row) => (
-                <WorkItemStatus definition={row} />
-              ),
-            },
-            { id: 'code', header: '编码', className: 'font-mono text-xs', cell: (row) => row.statusCode },
-            { id: 'initial', header: '起始', cell: (row) => (row.isInitial ? '是' : '—') },
-            { id: 'final', header: '终态', cell: (row) => (row.isFinal ? '是' : '—') },
-            { id: 'order', header: '顺序', cell: (row) => String(row.sortOrder ?? '—') },
-          ]}
-          data={statuses}
-          getRowId={(row) => row.statusCode}
-          loading={workflowQuery.isFetching}
-          error={workflowQuery.isError ? '工作流加载失败' : undefined}
-          empty="还没有状态"
-        />
-      </section>
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium">流转</h2>
-        <DataTable<TransitionRow>
-          columns={[
-            { id: 'from', header: '从', cell: (row) => <WorkItemStatus code={row.fromCode} definition={definitions.get(row.fromCode)} /> },
-            { id: 'name', header: '动作', cell: (row) => row.name },
-            { id: 'to', header: '到', cell: (row) => <WorkItemStatus code={row.toCode} definition={definitions.get(row.toCode)} /> },
-          ]}
-          data={transitions}
-          getRowId={(row) => row.id}
-          loading={workflowQuery.isFetching && statuses.length === 0}
-          empty="还没有流转规则"
-        />
-      </section>
-    </div>
+    <section className="flex w-full min-w-0 flex-col gap-5">
+      <SettingsHeading title="工作流" section="workflow" projectId={projectId} typeCode={typeCode} />
+      {query.error ? (
+        <SettingsMessage error={query.error} retry={() => query.refetch()} />
+      ) : !states.length && !query.isLoading ? (
+        <SettingsMessage />
+      ) : !states.length ? (
+        <p className="py-12 text-center text-sm text-muted-foreground">正在加载…</p>
+      ) : (
+        <>
+          <div className="flex items-center gap-3 rounded-md bg-primary/10 px-4 py-3 text-sm text-primary">
+            <Info className="size-4 shrink-0" />
+            {locked
+              ? '当前为只读模式，请联系项目管理员修改。'
+              : '行表示起始状态，列表示目标状态。点击开关即可启用或暂停该方向，立即生效。'}
+          </div>
+          <div className="overflow-auto rounded-lg border">
+            <table
+              aria-label="状态流转矩阵"
+              className="w-full border-separate border-spacing-0 text-center text-xs text-muted-foreground [&_th]:bg-muted/40 [&_tr>*]:h-[62px] [&_tr>*]:border-r [&_tr>*]:border-b [&_tr>*:last-child]:border-r-0 [&_tbody_tr:last-child>*]:border-b-0"
+            >
+              <thead>
+                <tr>
+                  <th className="relative min-w-44 bg-[linear-gradient(to_top_right,transparent_49.5%,var(--border)_50%,transparent_50.5%)]">
+                    <span className="absolute top-2 right-4">目标状态</span>
+                    <span className="absolute bottom-2 left-4">起始状态</span>
+                  </th>
+                  {states.map((s) => (
+                    <th key={s.statusCode} scope="col" className="min-w-32 px-3">
+                      <Pill state={s} />
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {states.map((from) => {
+                  const active = new Set(from.transitions?.filter((t) => !t.paused).map((t) => t.toStatus))
+                  return (
+                    <tr key={from.statusCode}>
+                      <th scope="row" className="px-5 text-left whitespace-nowrap">
+                        <Pill state={from} />
+                        {from.isInitial === 1 && <small className="ml-2 font-normal">默认</small>}
+                      </th>
+                      {states.map((to) => {
+                        if (to === from)
+                          return (
+                            <td key={to.statusCode} className="bg-muted/40" aria-label="同一状态不可流转">
+                              <Ban className="mx-auto size-3.5" />
+                            </td>
+                          )
+                        const on = active.has(to.statusCode)
+                        const label = from.statusName + ' → ' + to.statusName
+                        return (
+                          <td key={to.statusCode} className="hover:bg-muted/30">
+                            <label className="inline-flex cursor-pointer items-center gap-2" title={label}>
+                              <Switch
+                                checked={on}
+                                aria-label={label}
+                                disabled={toggle.isPending || !!locked}
+                                className="data-[state=unchecked]:bg-muted-foreground/45"
+                                onCheckedChange={(enabled) =>
+                                  toggle.mutate({ from: from.statusCode, to: to.statusCode, enabled })
+                                }
+                              />
+                              <span className={on ? 'text-primary' : ''}>{on ? '启用' : '暂停'}</span>
+                            </label>
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+          {toggle.error && (
+            <p role="alert" className="text-sm text-destructive">
+              {toggle.error.message}
+            </p>
+          )}
+        </>
+      )}
+    </section>
   )
 }

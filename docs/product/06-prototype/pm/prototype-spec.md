@@ -1,7 +1,7 @@
 # PM 模块总原型规格（人读版）
 
-> 日期：2026-10-22
-> 版本：v1.13
+> 日期：2026-12-25
+> 版本：v1.15
 > 机器可读版本：[prototype-spec.json](./prototype-spec.json)
 > 功能设计：[20261019-pm-list-config-bulk/design.md](../../../superpowers/features/20261019-pm-list-config-bulk/design.md)
 > 关联原型：[工作台改版](../../../superpowers/features/20261019-pm-workbench-redesign/prototype/index.html)、[事项类型](../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html)
@@ -24,6 +24,8 @@
 | v1.11 | 2026-10-22 | 事项详情由独立页面改为居中大弹窗：URL 收敛为 `#/workbench?detail=<id>`，移除 `/items/:itemId` 路由；详情状态改用 `dstate`、页签改用 `dtab`；页面数 6、弹层 13 |
 | v1.12 | 2026-10-22 | 全局布局：页头改为跨全屏的全局 header（品牌 + 面包屑 + 全局搜索 + 账号），左侧为产品菜单、右侧为菜单内容；品牌从侧栏移到 header |
 | v1.13 | 2026-10-22 | 顶部左侧改为产品选择（品牌 + 产品下拉），其后展示当前产品名称；侧栏只保留菜单，移除项目切换块 |
+| v1.14 | 2026-12-25 | 项目配置接入统一 PM 原型，新增可启停的状态流转矩阵 |
+| v1.15 | 2026-12-25 | 流转开关即时更新，移除草稿与保存操作栏，用户确认实施并冻结 |
 
 ---
 
@@ -303,3 +305,10 @@
 | A10 | 列表分页支持 `pageNo` / `pageSize`，`pageSize` 取值 10/20/50/100，默认 10 | 后端 |
 | A11 | 操作记录接口支持 `pageNo` / `pageSize`，默认时间倒序 | 后端 |
 | A12 | 单字段更新接口 `PATCH /pm/work-items/{id}/fields`，携带版本号 | 后端 |
+
+
+## 项目配置与流转矩阵 v1.15（已冻结）
+
+从总览进入 [工作流](./index.html#/settings/workflow?type=task)。P07–P10 路由为 #/settings/ 下的 issue-types、fields、workflow、members。使用 type=task 或 bug，state 参数见 JSON，theme=dark，capture=1 隐藏原型标识。参考 1440×900 @2x，A2。工作流使用原有状态标签、原生表格和带可访问名称的开关，正式实现对应 SidebarMenuButton、Switch、Button 与语义表头。样例为内存数据，按类型即时更新，直接联动单项详情，刷新还原。只读角色不能修改。不提供删除操作。
+
+开关按方向独立生效。校验失败时保持原值并说明原因。无底部操作栏、待保存计数或变更底色。刷新重置。

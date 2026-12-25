@@ -24,7 +24,7 @@ export function projectContextFromPath(pathname: string): ProjectRouteContext | 
   let typeCode: string | undefined
   if (rest[0] === 'items' || rest[0] === 'board') {
     typeCode = rest[1]
-  } else if (rest[0] === 'settings' && rest[1] === 'workflow') {
+  } else if (rest[0] === 'settings' && ['workflow', 'fields'].includes(rest[1])) {
     typeCode = rest[2]
   }
   return { projectId, typeCode }

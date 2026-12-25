@@ -33,6 +33,170 @@
   ],
   "item": [
     {
+      "name": "即时启停工作流方向",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/pm/status/workflow/toggle",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "X-Tenant-Id",
+            "value": "{{tenantId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"projectId\": \"{{projectId}}\", \"typeCode\": \"task\", \"fromStatus\": \"open\", \"toStatus\": \"closed\", \"enabled\": false}"
+        },
+        "description": "POST /pm/status/workflow/toggle。无路径参数及查询参数。Authorization: Bearer {{token}}，X-Tenant-Id: {{tenantId}}，Content-Type: application/json，X-Request-Id 可选。沿用工作流保存的项目访问校验。projectId 为雪花 ID，typeCode 为事项类型编码，fromStatus 和 toStatus 为两个不同的状态编码，enabled 为布尔值，均必填。启用不存在的方向会创建普通动作。暂停同方向全部动作，保留配置；get、options、save 和方案导入导出的 transitions[].paused 默认 false，暂停后 allowed 排除该动作，直接执行也会拒绝。"
+      },
+      "response": [
+        {
+          "name": "成功",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/pm/status/workflow/toggle",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\": \"{{projectId}}\", \"typeCode\": \"task\", \"fromStatus\": \"open\", \"toStatus\": \"closed\", \"enabled\": false}"
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "body": "{\"code\": 0, \"msg\": null, \"data\": null, \"requestId\": \"pm-toggle-01\"}",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        {
+          "name": "缺少项目",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/pm/status/workflow/toggle",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\": null, \"typeCode\": \"task\", \"fromStatus\": \"open\", \"toStatus\": \"closed\", \"enabled\": false}"
+            }
+          },
+          "code": 400,
+          "status": "Bad Request",
+          "body": "{\"code\": 20005, \"msg\": \"projectId 不能为空\", \"data\": null, \"requestId\": \"pm-toggle-01\"}",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        {
+          "name": "最后一个出口",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/pm/status/workflow/toggle",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\": \"{{projectId}}\", \"typeCode\": \"task\", \"fromStatus\": \"done\", \"toStatus\": \"closed\", \"enabled\": false}"
+            }
+          },
+          "code": 200,
+          "status": "OK",
+          "body": "{\"code\": 10002, \"msg\": \"请为非终态「已完成」保留至少一个出口\", \"data\": null, \"requestId\": \"pm-toggle-01\"}",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        {
+          "name": "无权限",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/pm/status/workflow/toggle",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\": \"99999\", \"typeCode\": \"task\", \"fromStatus\": \"open\", \"toStatus\": \"closed\", \"enabled\": false}"
+            }
+          },
+          "code": 403,
+          "status": "Forbidden",
+          "body": "{\"code\": 20002, \"msg\": \"项目不存在或无权访问\", \"data\": null, \"requestId\": \"pm-toggle-01\"}",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Projects",
       "item": [
         {

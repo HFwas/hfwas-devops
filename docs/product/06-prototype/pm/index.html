@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM 模块总原型 · v1.13</title>
+<title>PM 模块总原型 · v1.15</title>
 <style>
 :root{
   --background:oklch(1 0 0);--foreground:oklch(.141 .005 285.823);
@@ -596,13 +596,48 @@ body:not(.capture) .edit-bar{margin-right:244px}
 .proto-nav a.on{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
 .capture .proto-badge,.capture .proto-nav{display:none}
 .capture *{transition:none!important;animation:none!important}
+.pm-config{padding:24px 28px;min-width:0}
+.flow-head,.flow-note,.flow-empty{display:flex;align-items:center;gap:12px}
+.flow-head{margin-bottom:18px}
+.flow-head h1{font-size:19px;font-weight:600;margin:0}
+.pm-config select,#configFilter{border:1px solid var(--border);border-radius:6px;height:32px;padding:0 12px;background:var(--card);color:var(--foreground);font-size:13px}
+#configFilter{width:260px;margin-bottom:14px}
+.flow-note{color:var(--st-progress);background:var(--st-progress-bg);padding:11px 14px;border-radius:6px;margin-bottom:20px;font-size:13px}
+.flow-note svg{width:16px;height:16px}
+.flow-scroll{border:1px solid var(--border);border-radius:9px;overflow:auto;max-height:60vh}
+.flow-grid{table-layout:auto;border-collapse:separate;border-spacing:0}
+.flow-grid :is(th,td){text-align:center;height:62px;padding:0 12px;min-width:132px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);background:var(--card);font-size:13px}
+.flow-grid tr:last-child td,.flow-grid tbody tr:last-child th{border-bottom:0}
+.flow-grid tr>:last-child{border-right:0}
+.flow-grid th,.flow-grid .self{background:var(--sidebar)}
+.flow-grid th{position:sticky;left:0;z-index:1}
+.flow-grid thead th{top:0;left:auto;z-index:2}
+.flow-grid tr>th:first-child{min-width:210px;text-align:left;padding-left:22px}
+.flow-grid thead .axis{left:0;z-index:3;background:linear-gradient(to top right,transparent 49.4%,var(--border) 50%,transparent 50.6%),var(--sidebar)}
+.axis span{position:absolute;bottom:9px;left:16px;font-size:12px}
+.axis span:first-child{inset:9px 16px auto auto}
+.flow-grid .status{display:inline-block;min-width:84px;max-width:132px;overflow:hidden;text-overflow:ellipsis;line-height:24px;height:24px;text-align:center;border-radius:4px;font-size:12px;vertical-align:middle}
+.flow-grid small{color:var(--muted-foreground);margin-left:8px;font-weight:400}
+.flow-grid .self{color:var(--muted-foreground);font-size:20px}
+.flow-grid button{display:inline-flex;gap:9px;align-items:center;color:var(--muted-foreground);padding:9px 12px;border-radius:6px;font-size:12px}
+.flow-grid button:hover:not(:disabled){background:var(--st-progress-bg)}
+.flow-grid button:focus-visible{outline:2px solid var(--ring)}
+.flow-grid .track{display:flex;width:32px;height:18px;background:color-mix(in oklab,var(--muted-foreground) 45%,var(--card));border-radius:20px;padding:3px}
+.flow-grid .track:before{content:"";width:12px;height:12px;border-radius:50%;background:var(--primary-foreground)}
+.flow-grid [aria-checked=true]{color:var(--primary)}
+.flow-grid [aria-checked=true] .track{background:var(--primary);justify-content:flex-end}
+.flow-issue{color:var(--destructive);text-align:left}
+.flow-empty{justify-content:center;padding:60px}
+.config-table :is(th,td){height:46px;padding:0 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.config-table a{color:var(--primary)}
+#filterMsg:not(:empty){padding:30px;text-align:center}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="overlayRoot"></div>
 <div id="toast"></div>
-<div class="proto-badge">PM 模块总原型 v1.13 · 非生产环境</div>
+<div class="proto-badge">PM 模块总原型 v1.15 · 非生产环境</div>
 <script>
 /* ================= 数据 ================= */
 const TYPES=[
@@ -1210,6 +1245,114 @@ function isDirty(params){
     (params.get('density')||'standard')!=='standard';
 }
 
+const projectSettings=[
+ ['issue-types','事项类型','sliders'],['fields','字段配置','settings'],
+ ['workflow','工作流','workflow'],['members','成员与权限','users']
+];
+const flowStore=new Map();
+const flowTypes=TYPES.slice(1);
+function flowType(params){
+  return flowTypes.find(t=>t.code===params.get('type'))||flowTypes.find(t=>t.code==='task');
+}
+function allowedTargets(v){
+  return (flowStore.get(v.ty)?.saved||DETAIL_TRANSITIONS)[v.s]||[];
+}
+function flowModel(type,state){
+  const key=['dense','long','invalid','enabled','paused'].includes(state)?type+':'+state:type;
+  if(!flowStore.has(key)){
+    const names=Object.fromEntries(Object.entries(STATUS).map(([k,s])=>[k,s.label]));
+    const saved=structuredClone(DETAIL_TRANSITIONS);
+    if(state==='dense')for(let i=1;i<=10;i++){
+      names['extra'+i]='审批阶段 '+i;
+      saved.todo.push('extra'+i);
+      saved['extra'+i]=['done'];
+    }
+    if(state==='long')names.review='等待产品与质量团队联合验证';
+    if(state==='enabled')saved.todo.push('review');
+    if(state==='paused')saved.in_progress=['review'];
+    flowStore.set(key,{names,saved,issue:state==='invalid'?'无法暂停：「已阻塞」需要保留至少一个出口。':''});
+  }
+  return flowStore.get(key);
+}
+function flowIssue(names,edges){
+  const codes=Object.keys(names);
+  const stuck=codes.find(k=>k!=='done'&&!edges[k].length);
+  if(stuck)return '无法暂停：「'+names[stuck]+'」需要保留至少一个出口。';
+  const reached=new Set(['todo']);
+  for(const from of reached)for(const to of edges[from])reached.add(to);
+  const missing=codes.filter(k=>!reached.has(k));
+  return missing.length?'无法暂停：从「待办」将无法到达「'+missing.map(k=>names[k]).join('、')+'」。':'';
+}
+function matrix(type,state){
+  const {names,saved,issue}=flowModel(type,state);
+  const codes=Object.keys(names),locked=state==='permission';
+  const pill=k=>'<span class="status '+(STATUS[k]?.cls||'st-todo')+'" title="'+names[k]+'">'+names[k]+'</span>';
+  const rows=codes.map(from=>'<tr><th scope="row">'+pill(from)+(from==='todo'?'<small>默认</small>':'')+'</th>'+codes.map(to=>{
+    if(from===to)return '<td class="self" aria-label="同一状态不可流转"><span aria-hidden="true">⊘</span></td>';
+    const on=saved[from].includes(to);
+    const label=names[from]+' → '+names[to];
+    return '<td><button role="switch" aria-checked="'+on+'" aria-label="'+label+'" data-from="'+from+'" data-to="'+to+'" title="'+label+(locked?'（只读）':on?'，点击暂停':'，点击启用')+'" '+(locked?'disabled':'')+'><span class="track"></span>'+(on?'启用':'暂停')+'</button></td>';
+  }).join('')+'</tr>').join('');
+  return '<div class="flow-note">'+icon('info')+(locked?'当前为只读模式，请联系项目管理员修改。':'行表示起始状态，列表示目标状态。点击开关即可启用或暂停该方向，立即生效。')+'</div>'+
+    '<div class="flow-scroll"><table class="flow-grid" aria-label="状态流转矩阵"><thead><tr><th class="axis"><span>目标状态</span><span>起始状态</span></th>'+codes.map(k=>'<th scope="col">'+pill(k)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<p class="flow-issue" role="alert">'+issue+'</p>';
+}
+function pmConfig(params,entry){
+  const [key,label]=entry,t=flowType(params),state=params.get('theme')==='dark'&&!params.get('state')?'dark':params.get('state');
+  const flow=key==='workflow';
+  const selector=flow||key==='fields'?'<select aria-label="事项类型" id="configType">'+flowTypes.map(x=>'<option value="'+x.code+'" '+(t===x?'selected':'')+'>'+x.name+'</option>').join('')+'</select>':'';
+  let body='';
+  const msg={loading:'正在加载…',error:'配置读取失败',network:'网络连接失败',empty:'暂无配置'}[state]||(!flow&&state==='permission'?'无权查看'+label:'');
+  if(msg)body='<div class="flow-empty">'+msg+(state==='loading'?'':'<a class="btn btn-outline" href="'+(['network','error'].includes(state)?'#/settings/'+key+'?type='+t.code:'#/workbench')+'">'+(['network','error'].includes(state)?'重试':'返回')+'</a>')+'</div>';
+  else if(flow)body=matrix(t.code,state);
+  else{
+    const [head,rows]={
+      'issue-types':[['类型名称','编码','工作项数','状态','操作'],flowTypes.map(x=>[x.name,x.code,x.count,'已启用','<a href="#/settings/fields?type='+x.code+'">字段配置</a>　<a href="#/settings/workflow?type='+x.code+'">工作流</a>'])],
+      fields:[['字段名称','字段编码','字段类型','来源'],[['标题','title','单行文本','系统'],['负责人','assignee_id','人员','系统'],['优先级','priority','单选','系统'],['截止时间','end_time','日期时间','系统'],['发布批次','release_batch','单选','自定义']]],
+      members:[['姓名','账号','租户角色','状态'],[['陈思远','chen.sy','租户管理员','已启用'],['周贺','zhou.he','普通成员','已启用'],['林晓宁','lin.xn','普通成员','已启用']]]
+    }[key];
+    body=(key==='members'?'<div class="flow-note">此处展示项目所属租户的成员和角色，项目未单独分配角色。</div>':'')+
+      '<input id="configFilter" aria-label="搜索配置" placeholder="搜索名称或编码" value="'+(state==='invalid'?'项目'.repeat(41):'')+'"><div class="flow-scroll"><table class="config-table"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
+      Array.from({length:state==='dense'?20:1},()=>rows.map(row=>'<tr>'+row.map((x,i)=>'<td>'+(state==='long'&&!i?x.repeat(15):x)+'</td>').join('')+'</tr>').join('')).join('')+'</tbody></table><div id="filterMsg" role="status"></div></div>';
+  }
+  return '<section class="pm-config"><div class="flow-head"><h1>'+label+'</h1>'+selector+'</div>'+body+'</section>';
+}
+function bindConfig(params){
+  const select=document.getElementById('configType');
+  if(select)select.onchange=()=>go({type:select.value});
+  const filter=document.getElementById('configFilter');
+  if(filter){
+    filter.oninput=()=>{
+      const q=filter.value.trim().toLowerCase();
+      let found=0;
+      document.querySelectorAll('.config-table tbody tr').forEach(row=>{
+        row.hidden=q.length>80||!row.textContent.toLowerCase().includes(q);
+        if(!row.hidden)found++;
+      });
+      document.getElementById('filterMsg').textContent=q.length>80?'搜索词不能超过 80 个字符':found?'':'未找到匹配结果';
+    };
+    filter.oninput();
+  }
+  const grid=document.querySelector('.flow-grid');
+  if(!grid||params.get('state')==='permission')return;
+  const model=flowModel(flowType(params).code,params.get('state'));
+  grid.onclick=e=>{
+    const btn=e.target.closest('[data-from]');
+    if(!btn||btn.disabled)return;
+    const {from,to}=btn.dataset;
+    const targets=model.saved[from];
+    const enable=!targets.includes(to);
+    const next={...model.saved,[from]:enable?[...targets,to]:targets.filter(k=>k!==to)};
+    model.issue=flowIssue(model.names,next);
+    document.querySelector('.flow-issue').textContent=model.issue;
+    if(model.issue)return;
+    model.saved=next;
+    btn.setAttribute('aria-checked',String(enable));
+    btn.lastChild.textContent=enable?'启用':'暂停';
+    btn.title=btn.getAttribute('aria-label')+(enable?'，点击暂停':'，点击启用');
+  };
+}
+
 /* ================= 外壳 ================= */
 function sidebar(params){
   const path=currentPath();
@@ -1225,19 +1368,14 @@ function sidebar(params){
       '<div class="nav-label">工作项类型 · 项目启用 7</div>'+
       '<a class="nav-item nav-type '+(onWorkbench&&type==='all'?'active':'')+'" href="#/workbench?'+withParam(params,{type:'all',state:null,overlay:null,sel:null,page:1})+'">'+icon('list')+'<span>全部工作项</span><span class="count">'+TYPES[0].count+'</span></a>'+
       TYPES.filter(t=>t.code!=='all').map(typeItem).join('')+
-      '<div class="nav-divider"></div>'+
-      '<a class="nav-item nav-manage" href="../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html">'+icon('settings')+'<span>管理事项类型</span></a>'+
-    '</div>'+
-    '<div class="nav-group"><div class="nav-label">协作</div>'+
-      '<a class="nav-item" data-action="toast" data-msg="看板原型待建；当前版本先聚焦列表与批量处理">'+icon('workflow')+'<span>看板</span></a>'+
-      '<a class="nav-item" data-action="toast" data-msg="迭代看板原型待建；迭代类型已在左侧工作项类型中">'+icon('sprint')+'<span>迭代看板</span></a>'+
-      '<a class="nav-item" data-action="toast" data-msg="报表原型待建">'+icon('list')+'<span>报表</span></a>'+
     '</div>'+
     '<div class="nav-group"><div class="nav-label">配置</div>'+
-      '<a class="nav-item" href="../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html#/types/edit?code=task&step=fields">'+icon('settings')+'<span>字段配置</span></a>'+
+      projectSettings.map(([key,label,glyph])=>'<a class="nav-item '+(path==='#/settings/'+key?'active':'')+'" href="#/settings/'+key+'?type='+flowType(params).code+(params.get('theme')==='dark'?'&theme=dark':'')+'">'+icon(glyph)+'<span>'+label+'</span></a>').join('')+
+    '</div>'+
+    '<div class="nav-group"><div class="nav-label">更多</div>'+
+      '<a class="nav-item" data-action="toast" data-msg="报表原型待建">'+icon('list')+'<span>报表</span></a>'+
       '<a class="nav-item '+(onViews?'active':'')+'" href="#/settings/views">'+icon('sliders')+'<span>视图与搜索</span></a>'+
       '<a class="nav-item '+(onActions?'active':'')+'" href="#/settings/bulk-actions">'+icon('bolt')+'<span>批量操作</span></a>'+
-      '<a class="nav-item" data-action="toast" data-msg="成员与权限（原型未展开）">'+icon('users')+'<span>成员与权限</span></a>'+
     '</div>'+
     '<div class="sidebar-foot"><a class="nav-item" href="#/overview">'+icon('help')+'<span>帮助中心</span></a>'+
       '<div class="side-user">'+avatar('陈思远',1,'av-md')+'<div><div style="font-size:12px;font-weight:600">陈思远</div><div style="font-size:10.5px;color:var(--muted-foreground)">项目管理员</div></div></div>'+
@@ -1279,18 +1417,19 @@ function renderOverview(){
   const lane=(label,sub,nodes)=>'<div class="ov-lane"><div class="ov-lane-label"><b>'+label+'</b>'+sub+'</div>'+nodes+'</div>';
   const content='<div class="content"><div class="ov-board">'+
     '<div class="ov-head"><div><h1 class="ov-title">项目管理原型总览</h1><div class="ov-sub">PM 模块唯一原型入口：项目类型、配置驱动的列表与搜索、批量编辑、导入导出与治理配置都在这里收敛。功能目录只引用，不复制页面。</div></div>'+
-    '<div class="ov-meta"><span class="ov-pill">原型 <b>v1.13</b></span><span class="ov-pill"><b>6</b> 个页面</span><span class="ov-pill"><b>13</b> 个弹层/抽屉</span><span class="ov-pill">A2 · 1440×900</span></div></div>'+
+    '<div class="ov-meta"><span class="ov-pill">原型 <b>v1.15</b></span><span class="ov-pill"><b>10</b> 个页面</span><span class="ov-pill"><b>13</b> 个弹层/抽屉</span><span class="ov-pill">A2 · 1440×900</span></div></div>'+
     '<div class="ov-stages">'+stage('01','项目与类型','项目启用类型、左侧导航与数量')+stage('02','视图与详情','全字段内联更新、操作记录分页、Markdown 详情')+stage('03','批量处理','批量编辑、导入、导出、删除')+stage('04','治理与扩展','权限、上限、确认与审计')+'</div>'+
     '<div class="ov-grid"><section class="ov-panel"><h2>核心流程<span class="hint">点击节点进入页面</span></h2><div class="ov-lanes">'+
-      lane('项目与类型','列表 → 详情 → 类型',ovNode('P01','工作项列表','#/workbench','左侧类型导航','#/workbench')+arrow+ovNode('P06','事项详情','#/workbench?detail=1','字段编辑 / 评论','#/workbench?detail=1')+arrow+ovNode('P02','类型筛选','#/workbench?type=bug','缺陷 / 任务 / 自定义','#/workbench?type=bug')+arrow+ovNode('P03','事项类型','事项类型原型','项目启用方案','../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html'))+
+      lane('项目与类型','列表 → 详情 → 类型',ovNode('P01','工作项列表','#/workbench','左侧类型导航','#/workbench')+arrow+ovNode('P06','事项详情','#/workbench?detail=1','字段编辑 / 评论','#/workbench?detail=1')+arrow+ovNode('P02','类型筛选','#/workbench?type=bug','缺陷 / 任务 / 自定义','#/workbench?type=bug')+arrow+ovNode('P03','事项类型','事项类型原型','项目启用方案','#/settings/issue-types'))+
       lane('视图与搜索','列 → 搜索 → 保存',ovNode('O01','视图配置','#/workbench?overlay=view-config','显示列 / 搜索字段 / 筛选','#/workbench?overlay=view-config')+arrow+ovNode('O05','保存视图','#/workbench?overlay=save-view','共享或个人','#/workbench?overlay=save-view')+arrow+ovNode('P04','视图与搜索','#/settings/views','视图清单与默认','#/settings/views'))+
       lane('批量处理','选中 → 配置 → 执行',ovNode('O02','批量编辑','#/workbench?state=selected&overlay=bulk-edit','字段白名单与预览','#/workbench?state=selected&overlay=bulk-edit')+arrow+ovNode('O03','导入事项','#/workbench?overlay=import','上传 / 映射 / 校验','#/workbench?overlay=import')+arrow+ovNode('O04','导出事项','#/workbench?overlay=export','范围与字段集','#/workbench?overlay=export'))+
+      lane('项目配置','类型 → 字段 → 流转',projectSettings.map(([key,label],i)=>ovNode('P'+String(i+7).padStart(2,'0'),label,'#/settings/'+key,['项目启用类型','按类型查看','启用或暂停流转','租户成员与角色'][i],'#/settings/'+key+'?type=task')).join(arrow))+
       lane('治理','动作 → 权限 → 审计',ovNode('P05','批量操作配置','#/settings/bulk-actions','启停 / 角色 / 上限','#/settings/bulk-actions')+arrow+ovNode('O06','动作编辑','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit','字段与确认','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit'))+
       lane('详情与协作','查看 → 编辑 → 流转',ovNode('P06','事项详情','#/workbench?detail=1','标题 / 描述 / 属性','#/workbench?detail=1')+arrow+ovNode('O10','状态流转','#/workbench?detail=1&overlay=transition','工作流校验','#/workbench?detail=1&overlay=transition')+arrow+ovNode('O11','放弃修改','#/workbench?detail=1&edit=1&overlay=discard','未保存确认','#/workbench?detail=1&edit=1&overlay=discard'))+
     '</div></section>'+
-    '<aside class="ov-side"><section class="ov-panel"><h2>覆盖情况</h2>'+stat('模块页面','6 / 6',100,'green')+stat('交互弹层','13 / 13',100,'green')+stat('设计待建','4 项',55,'amber')+'<div class="ov-note">待建：看板列映射、迭代燃尽、工时、自动化规则。已有工作台与事项类型两个专题原型，可从原型资产进入。</div></section>'+
+    '<aside class="ov-side"><section class="ov-panel"><h2>覆盖情况</h2>'+stat('模块页面','10 / 10',100,'green')+stat('交互弹层','13 / 13',100,'green')+stat('设计待建','4 项',55,'amber')+'<div class="ov-note">待建：看板列映射、迭代燃尽、工时、自动化规则。已有工作台与事项类型两个专题原型，可从原型资产进入。</div></section>'+
     '<section class="ov-panel"><h2>原型资产</h2><div class="ov-assets">'+asset('模块原型规格','prototype-spec.json')+asset('模块说明与画板','README.md')+asset('工作台改版原型','../../../superpowers/features/20261019-pm-workbench-redesign/prototype/index.html')+asset('事项类型原型','../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html')+asset('列表配置与批量设计','../../../superpowers/features/20261019-pm-list-config-bulk/design.md')+asset('PM 设计文档','../../../pm/pm-design.md')+asset('PM 接口文档','../../../pm/pm-api.md')+'</div></section></aside></div>'+
-    '<div class="ov-lists"><section class="ov-panel"><h2>页面<span class="hint">6 个</span></h2><div class="ov-chips">'+chip('P00','原型总览','#/overview')+chip('P01','工作项列表','#/workbench')+chip('P02','类型筛选','#/workbench?type=bug')+chip('P03','事项类型','../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html')+chip('P04','视图与搜索','#/settings/views')+chip('P05','批量操作配置','#/settings/bulk-actions')+'</div></section>'+
+    '<div class="ov-lists"><section class="ov-panel"><h2>页面<span class="hint">10 个</span></h2><div class="ov-chips">'+chip('P00','原型总览','#/overview')+chip('P01','工作项列表','#/workbench')+chip('P02','类型筛选','#/workbench?type=bug')+chip('P03','事项类型','#/settings/issue-types')+chip('P04','视图与搜索','#/settings/views')+chip('P05','批量操作配置','#/settings/bulk-actions')+projectSettings.map(([key,name],i)=>chip('P'+String(i+7).padStart(2,'0'),name,'#/settings/'+key)).join('')+'</div></section>'+
     '<section class="ov-panel"><h2>弹层 / 抽屉<span class="hint">13 个</span></h2><div class="ov-chips">'+chip('P06','事项详情弹窗','#/workbench?detail=1')+''+chip('O01','视图配置','#/workbench?overlay=view-config')+chip('O02','批量编辑','#/workbench?state=selected&overlay=bulk-edit')+chip('O03','导入','#/workbench?overlay=import&step=upload')+chip('O04','导出','#/workbench?overlay=export')+chip('O05','保存视图','#/workbench?overlay=save-view')+chip('O06','动作编辑','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit')+chip('O07','筛选','#/workbench?overlay=filter')+chip('O08','删除','#/workbench?state=selected&overlay=delete&enabledActions=delete')+chip('O09','事项预览','#/workbench?overlay=preview&id=1')+chip('O10','状态流转','#/workbench?detail=1&overlay=transition')+chip('O11','放弃修改','#/workbench?detail=1&edit=1&overlay=discard')+chip('O12','删除事项','#/workbench?detail=1&overlay=delete&enabledActions=delete')+'</div></section>'+
     '<section class="ov-panel"><h2>设计已定 · 原型待建<span class="hint">4 项</span></h2><div class="ov-chips">'+chip('X01','看板列映射','../../../pm/pm-evolution-roadmap.md','todo')+chip('X02','迭代燃尽','../../../pm/pm-evolution-roadmap.md','todo')+chip('X03','工时与容量','../../../pm/pm-evolution-roadmap.md','todo')+chip('X04','自动化规则','../../../pm/pm-evolution-roadmap.md','todo')+'</div></section></div>'+
   '</div></div>';
@@ -1517,7 +1656,7 @@ function inlineEditor(field,v,item){
   const label=F[field]?.name||extra[field]||field;
   const head='<div class="inline-pop-head"><span>更新'+label+'</span><span>'+(field==='status'?'工作流校验':'即时保存')+'</span></div>';
   if(field==='status'){
-    const allowed=DETAIL_TRANSITIONS[v.s]||[];
+    const allowed=allowedTargets(v);
     return '<div class="inline-pop" role="menu">'+head+Object.entries(STATUS).map(([k,d])=>{
       const isCurrent=k===v.s, ok=isCurrent||allowed.includes(k);
       return '<button class="inline-opt '+(isCurrent?'on':'')+'" data-action="apply-inline" data-field="status" data-value="'+k+'" '+(ok?'':'disabled')+'>'+statusPill(k)+'<span class="hint">'+(isCurrent?'当前':ok?'可流转':'工作流不允许')+'</span>'+(isCurrent?icon('checkCircle'):'')+'</button>';
@@ -1618,7 +1757,7 @@ function detailPage(params){
   if(state==='error'){
     return '<div class="detail-page"><div class="detail-empty"><div class="state-icon" style="color:var(--destructive);background:var(--st-blocked-bg)">'+icon('alert')+'</div><h3 class="state-title">事项加载失败</h3><p class="state-desc">服务返回 HTTP 500。事项数据没有丢失，请稍后重试；若持续失败，请联系项目管理员并提供请求编号 req_a91f2c。</p><div class="state-actions"><button class="btn btn-primary" data-action="retry-detail">'+icon('refresh')+'重试</button><button class="btn btn-outline" data-action="close-detail">返回工作项</button></div></div></div>';
   }
-  const allowedStatuses=[v.s].concat(DETAIL_TRANSITIONS[v.s]||[]);
+  const allowedStatuses=[v.s].concat(allowedTargets(v));
   const statusOptions=Object.entries(STATUS).filter(([k])=>allowedStatuses.includes(k)).map(([k,d])=>'<option value="'+k+'" '+(k===v.s?'selected':'')+'>'+d.label+'</option>').join('');
   const priorityOptions=Object.entries(PRIORITY).map(([k,d])=>'<option value="'+k+'" '+(k===v.p?'selected':'')+'>'+d.label+'</option>').join('');
   const assigneeOptions=(OPTIONS.assignee||[]).map(o=>'<option value="'+o.v+'" '+(o.v===v.a?'selected':'')+'>'+o.l+'</option>').join('');
@@ -1883,7 +2022,7 @@ function filterDialog(params){
 }
 function transitionDialog(params){
   const item=detailItem(params);const v=detailValues(params,item);
-  const allowed=DETAIL_TRANSITIONS[v.s]||['in_progress'];
+  const allowed=allowedTargets(v);
   return '<div class="backdrop" data-action="close-overlay"><div class="dialog sm" data-stop="1" role="dialog" aria-label="状态流转"><div class="dialog-head"><div class="info-icon">'+icon('workflow')+'</div><div><h2 class="dialog-title">状态流转</h2><div class="dialog-sub">当前状态：'+STATUS[v.s].label+' · 只展示工作流允许的目标状态</div></div><button class="close-x" data-action="close-overlay">'+icon('x')+'</button></div><div class="dialog-body">'+
     allowed.map((s,i)=>'<label class="radio-card '+(i===0?'on':'')+'" style="margin-bottom:7px"><input type="radio" name="toStatus" value="'+s+'" '+(i===0?'checked':'')+'><span><b>'+STATUS[s].label+'</b><div class="field-help">流转后会记录到活动日志，并触发对应工作流规则。</div></span></label>').join('')+
     '<div class="error-box" style="border-color:var(--border);background:var(--muted);color:var(--muted-foreground);margin:10px 0 0">'+icon('info')+'<span>状态流转会校验必填字段与后置函数；失败时保留当前状态并提示原因。</span></div></div>'+
@@ -1932,7 +2071,9 @@ function render(){
   document.body.classList.toggle('capture',captureMode());
   const path=currentPath();
   let html;
-  if(path==='#/workbench'){
+  const entry=projectSettings.find(([key])=>path==='#/settings/'+key);
+  if(entry)html=shell(pmConfig(params,entry),['项目管理','云原生交付平台','配置',entry[1]]);
+  else if(path==='#/workbench'){
     const di=detailItem(params);
     html=shell(workbench(params),di?['项目管理','云原生交付平台','工作项',di.key]:['项目管理','云原生交付平台','工作项']);
   }
@@ -1942,6 +2083,7 @@ function render(){
   document.getElementById('app').innerHTML=html;
   document.getElementById('overlayRoot').innerHTML=(path==='#/workbench'?detailModal(params):'')+overlayHtml();
   renderProtoNav();
+  if(entry){document.querySelector('.proto-nav')?.remove();bindConfig(params);}
   if(focusAfterRender){const i=document.getElementById('itemSearch');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}focusAfterRender=false;}
 }
 function renderProtoNav(){
@@ -1956,7 +2098,7 @@ function renderProtoNav(){
     ['详情','#/workbench?detail=1'],['详情·编辑','#/workbench?detail=1&edit=1'],['状态直改','#/workbench?detail=1&inline=status'],['优先级直改','#/workbench?detail=1&inline=priority'],['截止时间直改','#/workbench?detail=1&inline=end_time'],['类型直改','#/workbench?detail=1&inline=type'],['关注者','#/workbench?detail=1&inline=watchers'],['标题直改','#/workbench?detail=1&inline=title'],['描述编辑','#/workbench?detail=1&descEdit=1'],['操作记录·更新','#/workbench?detail=1&dtab=activity&recent=status'],['操作记录·第2页','#/workbench?detail=1&dtab=activity&actPage=2'],['详情·校验','#/workbench?detail=1&edit=1&invalid=1'],['详情·评论','#/workbench?detail=1&dtab=comments'],['详情·只读','#/workbench?detail=1&dstate=permission'],['状态流转','#/workbench?detail=1&overlay=transition'],['放弃修改','#/workbench?detail=1&edit=1&overlay=discard'],['删除事项','#/workbench?detail=1&overlay=delete&enabledActions=delete'],['视图设置','#/settings/views'],['批量配置','#/settings/bulk-actions'],['动作编辑','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit'],['暗色','#/workbench?theme=dark']
   ];
   const cur=location.hash;
-  document.body.insertAdjacentHTML('beforeend','<div class="proto-nav"><header>原型导航<span class="tag">v1.13</span></header><div class="body">'+items.map(([label,href])=>'<a href="'+href+'" class="'+(cur===href?'on':'')+'">'+label+'</a>').join('')+'</div></div>');
+  document.body.insertAdjacentHTML('beforeend','<div class="proto-nav"><header>原型导航<span class="tag">v1.15</span></header><div class="body">'+items.map(([label,href])=>'<a href="'+href+'" class="'+(cur===href?'on':'')+'">'+label+'</a>').join('')+'</div></div>');
 }
 
 /* ================= 事件 ================= */
@@ -2191,7 +2333,7 @@ document.addEventListener('click',(e)=>{
       const old={status:v.s,priority:v.p,assignee:v.a,iteration:v.it,risk:v.risk,type:v.ty,reporter:v.rp,module:v.mod,parent:v.parent,fixVersion:v.fix}[field];
       if(String(old)===String(value)){go({inline:null});break;}
       if(field==='status'){
-        const allowed=DETAIL_TRANSITIONS[v.s]||[];
+        const allowed=allowedTargets(v);
         if(!allowed.includes(value)){toast('该状态流转不被工作流允许');break;}
         logActivity(item,'将状态从「'+STATUS[v.s].label+'」改为「'+STATUS[value].label+'」');
         go({s:value,inline:null});
@@ -2271,7 +2413,7 @@ document.addEventListener('click',(e)=>{
       if(n.length<2||n.length>120||sp===''||Number(sp)<=0){go({invalid:'1'});break;}
       const item=detailItem(qp);const old=detailValues(qp,item);
       const nextStatus=document.getElementById('dStatus')?.value||old.s;
-      if(nextStatus!==old.s&&!(DETAIL_TRANSITIONS[old.s]||[]).includes(nextStatus)){go({invalid:'1'});toast('该状态流转不被工作流允许');break;}
+      if(nextStatus!==old.s&&!(allowedTargets(old)).includes(nextStatus)){go({invalid:'1'});toast('该状态流转不被工作流允许');break;}
       const next={
         n:n,
         d:document.getElementById('dDesc')?.value||'',
@@ -2320,6 +2462,7 @@ document.addEventListener('click',(e)=>{
       const picked=document.querySelector('input[name=toStatus]:checked');
       if(!picked){toast('请选择目标状态');break;}
       const qp=currentParams();const item=detailItem(qp);const v=detailValues(qp,item);
+      if(!allowedTargets(v).includes(picked.value)){toast('该流转已暂停');break;}
       logActivity(item,'将状态从「'+STATUS[v.s].label+'」改为「'+STATUS[picked.value].label+'」');
       go({s:picked.value,overlay:null});
       toast('状态已更新为「'+STATUS[picked.value].label+'」，已写入操作记录');

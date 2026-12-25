@@ -1,8 +1,8 @@
 {
   "meta": {
     "name": "pm-module-prototype",
-    "version": "1.13",
-    "date": "2026-10-22",
+    "version": "1.15",
+    "date": "2026-12-25",
     "viewport": {
       "width": 1440,
       "height": 900,
@@ -11,9 +11,10 @@
     "source": [
       "docs/superpowers/features/20261019-pm-list-config-bulk/design.md",
       "docs/pm/pm-design.md",
-      "docs/pm/pm-api.md"
+      "docs/pm/pm-api.md",
+      "docs/superpowers/features/20261225-pm-settings-menu/design.md"
     ],
-    "status": "review",
+    "status": "frozen",
     "tech": "React 19 + TypeScript + Vite + Tailwind CSS v4 + shadcn/ui"
   },
   "tokens": {
@@ -169,6 +170,80 @@
         "inline"
       ],
       "overlay": true
+    },
+    {
+      "id": "P07",
+      "name": "事项类型",
+      "route": "/pm/projects/:projectId/settings/issue-types",
+      "hash": "#/settings/issue-types",
+      "states": [
+        "default",
+        "empty",
+        "loading",
+        "error",
+        "network",
+        "permission",
+        "long",
+        "dense",
+        "dark",
+        "invalid"
+      ]
+    },
+    {
+      "id": "P08",
+      "name": "字段配置",
+      "route": "/pm/projects/:projectId/settings/fields/:typeCode",
+      "hash": "#/settings/fields",
+      "states": [
+        "default",
+        "empty",
+        "loading",
+        "error",
+        "network",
+        "permission",
+        "long",
+        "dense",
+        "dark",
+        "invalid"
+      ]
+    },
+    {
+      "id": "P09",
+      "name": "工作流",
+      "route": "/pm/projects/:projectId/settings/workflow/:typeCode",
+      "hash": "#/settings/workflow",
+      "states": [
+        "default",
+        "empty",
+        "loading",
+        "error",
+        "network",
+        "permission",
+        "long",
+        "dense",
+        "dark",
+        "enabled",
+        "invalid",
+        "paused"
+      ]
+    },
+    {
+      "id": "P10",
+      "name": "成员与权限",
+      "route": "/pm/projects/:projectId/settings/members",
+      "hash": "#/settings/members",
+      "states": [
+        "default",
+        "empty",
+        "loading",
+        "error",
+        "network",
+        "permission",
+        "long",
+        "dense",
+        "dark",
+        "invalid"
+      ]
     }
   ],
   "overlays": [
@@ -518,6 +593,26 @@
       "from": "P06",
       "action": "删除",
       "to": "O12"
+    },
+    {
+      "source": "P01",
+      "action": "事项类型",
+      "to": "P07"
+    },
+    {
+      "source": "P01",
+      "action": "字段配置",
+      "to": "P08"
+    },
+    {
+      "source": "P01",
+      "action": "工作流",
+      "to": "P09"
+    },
+    {
+      "source": "P01",
+      "action": "成员与权限",
+      "to": "P10"
     }
   ],
   "statusDictionary": {
@@ -631,7 +726,8 @@
       "responsive",
       "fontRendering"
     ],
-    "dataProfile": "pm-module-fixtures-v1"
+    "dataProfile": "pm-module-fixtures-v1",
+    "workflow": "P09 行起点、列终点；对角线禁用；按类型即时启停并联动详情，非法变更不生效"
   },
   "acceptance": [
     {
@@ -813,6 +909,258 @@
       "page": "P01/P06",
       "state": "permission",
       "criterion": "只读状态下视图配置、保存视图、批量编辑、导入、删除、完整编辑与内联编辑均不可用；直接构造 URL 也只显示只读提示"
+    },
+    {
+      "id": "AC-31",
+      "page": "P07",
+      "state": "default",
+      "criterion": "事项类型：菜单高亮，类型上下文保留"
+    },
+    {
+      "id": "AC-32",
+      "page": "P07",
+      "state": "empty",
+      "criterion": "事项类型：空态可返回"
+    },
+    {
+      "id": "AC-33",
+      "page": "P07",
+      "state": "loading",
+      "criterion": "事项类型：加载提示"
+    },
+    {
+      "id": "AC-34",
+      "page": "P07",
+      "state": "error",
+      "criterion": "事项类型：失败重试"
+    },
+    {
+      "id": "AC-35",
+      "page": "P07",
+      "state": "network",
+      "criterion": "事项类型：网络错误重试"
+    },
+    {
+      "id": "AC-36",
+      "page": "P07",
+      "state": "permission",
+      "criterion": "事项类型：无权限不可修改"
+    },
+    {
+      "id": "AC-37",
+      "page": "P07",
+      "state": "long",
+      "criterion": "事项类型：长文不溢出"
+    },
+    {
+      "id": "AC-38",
+      "page": "P07",
+      "state": "dense",
+      "criterion": "事项类型：大数据滚动"
+    },
+    {
+      "id": "AC-39",
+      "page": "P07",
+      "state": "dark",
+      "criterion": "事项类型：暗色可读"
+    },
+    {
+      "id": "AC-40",
+      "page": "P07",
+      "state": "invalid",
+      "criterion": "事项类型：超长筛选提示"
+    },
+    {
+      "id": "AC-41",
+      "page": "P08",
+      "state": "default",
+      "criterion": "字段配置：菜单高亮，类型上下文保留"
+    },
+    {
+      "id": "AC-42",
+      "page": "P08",
+      "state": "empty",
+      "criterion": "字段配置：空态可返回"
+    },
+    {
+      "id": "AC-43",
+      "page": "P08",
+      "state": "loading",
+      "criterion": "字段配置：加载提示"
+    },
+    {
+      "id": "AC-44",
+      "page": "P08",
+      "state": "error",
+      "criterion": "字段配置：失败重试"
+    },
+    {
+      "id": "AC-45",
+      "page": "P08",
+      "state": "network",
+      "criterion": "字段配置：网络错误重试"
+    },
+    {
+      "id": "AC-46",
+      "page": "P08",
+      "state": "permission",
+      "criterion": "字段配置：无权限不可修改"
+    },
+    {
+      "id": "AC-47",
+      "page": "P08",
+      "state": "long",
+      "criterion": "字段配置：长文不溢出"
+    },
+    {
+      "id": "AC-48",
+      "page": "P08",
+      "state": "dense",
+      "criterion": "字段配置：大数据滚动"
+    },
+    {
+      "id": "AC-49",
+      "page": "P08",
+      "state": "dark",
+      "criterion": "字段配置：暗色可读"
+    },
+    {
+      "id": "AC-50",
+      "page": "P08",
+      "state": "invalid",
+      "criterion": "字段配置：超长筛选提示"
+    },
+    {
+      "id": "AC-51",
+      "page": "P09",
+      "state": "default",
+      "criterion": "工作流：菜单高亮，类型上下文保留"
+    },
+    {
+      "id": "AC-52",
+      "page": "P09",
+      "state": "empty",
+      "criterion": "工作流：空态可返回"
+    },
+    {
+      "id": "AC-53",
+      "page": "P09",
+      "state": "loading",
+      "criterion": "工作流：加载提示"
+    },
+    {
+      "id": "AC-54",
+      "page": "P09",
+      "state": "error",
+      "criterion": "工作流：失败重试"
+    },
+    {
+      "id": "AC-55",
+      "page": "P09",
+      "state": "network",
+      "criterion": "工作流：网络错误重试"
+    },
+    {
+      "id": "AC-56",
+      "page": "P09",
+      "state": "permission",
+      "criterion": "工作流：无权限不可修改"
+    },
+    {
+      "id": "AC-57",
+      "page": "P09",
+      "state": "long",
+      "criterion": "工作流：长文不溢出"
+    },
+    {
+      "id": "AC-58",
+      "page": "P09",
+      "state": "dense",
+      "criterion": "工作流：大数据滚动"
+    },
+    {
+      "id": "AC-59",
+      "page": "P09",
+      "state": "dark",
+      "criterion": "工作流：暗色可读"
+    },
+    {
+      "id": "AC-60",
+      "page": "P09",
+      "state": "enabled",
+      "criterion": "点击立即启用，详情同步可选"
+    },
+    {
+      "id": "AC-61",
+      "page": "P09",
+      "state": "invalid",
+      "criterion": "无出口或不可达时保留原值并提示"
+    },
+    {
+      "id": "AC-62",
+      "page": "P09",
+      "state": "paused",
+      "criterion": "点击立即暂停，不显示保存栏或待提交高亮"
+    },
+    {
+      "id": "AC-63",
+      "page": "P10",
+      "state": "default",
+      "criterion": "成员与权限：菜单高亮，类型上下文保留"
+    },
+    {
+      "id": "AC-64",
+      "page": "P10",
+      "state": "empty",
+      "criterion": "成员与权限：空态可返回"
+    },
+    {
+      "id": "AC-65",
+      "page": "P10",
+      "state": "loading",
+      "criterion": "成员与权限：加载提示"
+    },
+    {
+      "id": "AC-66",
+      "page": "P10",
+      "state": "error",
+      "criterion": "成员与权限：失败重试"
+    },
+    {
+      "id": "AC-67",
+      "page": "P10",
+      "state": "network",
+      "criterion": "成员与权限：网络错误重试"
+    },
+    {
+      "id": "AC-68",
+      "page": "P10",
+      "state": "permission",
+      "criterion": "成员与权限：无权限不可修改"
+    },
+    {
+      "id": "AC-69",
+      "page": "P10",
+      "state": "long",
+      "criterion": "成员与权限：长文不溢出"
+    },
+    {
+      "id": "AC-70",
+      "page": "P10",
+      "state": "dense",
+      "criterion": "成员与权限：大数据滚动"
+    },
+    {
+      "id": "AC-71",
+      "page": "P10",
+      "state": "dark",
+      "criterion": "成员与权限：暗色可读"
+    },
+    {
+      "id": "AC-72",
+      "page": "P10",
+      "state": "invalid",
+      "criterion": "成员与权限：超长筛选提示"
     }
   ],
   "pagination": {

@@ -46,10 +46,14 @@ export function resolveBreadcrumbs(pathname: string, context: BreadcrumbContext 
       { label: '看板' },
     ]
   }
-  if (/^\/pm\/projects\/[^/]+\/settings\/workflow\//.test(pathname)) {
+  const section = pathname.match(/^\/pm\/projects\/[^/]+\/settings\/(issue-types|fields|workflow|members)(?:\/|$)/)?.[1]
+  if (section) {
+    const labels: Record<string,string> = { 'issue-types': '事项类型', fields: '字段配置', workflow: '工作流', members: '成员与权限' }
     return [
       { label: '项目管理', to: '/pm/projects' },
-      { label: '工作流' },
+      ...(context.projectName ? [{ label: context.projectName }] : []),
+      { label: '配置' },
+      { label: labels[section] },
     ]
   }
   if (/^\/pm\/projects\/[^/]+\/items\/[^/]+$/.test(pathname)) {

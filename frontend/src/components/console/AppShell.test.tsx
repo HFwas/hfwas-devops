@@ -219,13 +219,14 @@ describe('AppShell', () => {
     expect(sidebar()).toContain('需求')
     expect(sidebar()).toContain('任务')
     expect(sidebar()).toContain('缺陷')
-    expect(sidebar()).toContain('看板')
+    expect(sidebar()).not.toContain('看板')
+    expect(sidebar()).toContain('事项类型字段配置工作流成员与权限')
     expect(sidebar()).toContain('工作流')
     expect(sidebar()).not.toContain('史诗')
     expect(sidebar()).not.toContain('项目监控')
     expect(container.textContent).toContain('事项内容')
     expect(activeHref(container)).toBe('/pm/projects/12/items/task')
-    expect(container.querySelector('a[href="/pm/projects/12/board/task"]')).toBeTruthy()
+    expect(container.querySelector('a[href="/pm/projects/12/board/task"]')).toBeNull()
     expect(container.querySelector('a[href="/pm/projects/12/settings/workflow/task"]')).toBeTruthy()
 
     await act(async () => {
@@ -233,7 +234,7 @@ describe('AppShell', () => {
     })
     await flush()
     expect(container.textContent).toContain('看板内容')
-    expect(activeHref(container)).toBe('/pm/projects/12/board/bug')
+    expect(sidebar()).not.toContain('看板')
     expect(container.querySelector('a[href="/pm/projects/12/settings/workflow/bug"]')).toBeTruthy()
 
     await act(async () => {

@@ -271,6 +271,7 @@ export interface TransitionConditionSpec {
 }
 
 export interface Transition {
+  paused?: boolean
   id: string
   name: string
   toStatus: string

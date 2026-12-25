@@ -200,6 +200,8 @@ export const pmIssueTypeSchemeApi = {
 }
 
 export const pmStatusApi = {
+  toggle: (projectId: EntityId, typeCode: string, fromStatus: string, toStatus: string, enabled: boolean) =>
+    post<void>('/pm/status/workflow/toggle', { projectId, typeCode, fromStatus, toStatus, enabled }),
   get: (projectId: EntityId, typeCode: string) =>
     post<StatusWorkflow>('/pm/status/workflow/get', { projectId, typeCode }),
   options: (projectId: EntityId, typeCode: string) =>

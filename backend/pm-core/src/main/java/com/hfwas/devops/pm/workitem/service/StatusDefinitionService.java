@@ -200,6 +200,37 @@ public class StatusDefinitionService {
         return transition;
     }
 
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
+    public void toggleDirection(Long projectId, String typeCode, String from, String to, Boolean enabled) {
+        if (projectId == null) throw new BizException(ResultCode.PROJECT_ID_REQUIRED);
+        if (StringUtils.isBlank(typeCode) || enabled == null) {
+            throw new IllegalArgumentException("typeCode 和 enabled 必填");
+        }
+        projectAccessGuard.assertAccess(projectId);
+        workItemMapper.lockProject(projectId);
+        var states = getWorkflow(projectId, typeCode).getStatuses();
+        var source = findStatus(states, from);
+        var target = findStatus(states, to);
+        if (source == null || target == null || source == target) {
+            throw new IllegalArgumentException("请选择两个不同的有效状态");
+        }
+        var edges = new ArrayList<>(source.getTransitions());
+        var matching = edges.stream().filter(edge -> target.getStatusCode().equals(edge.getToStatus())).toList();
+        if (matching.isEmpty() && enabled) {
+            edges.add(transition("转到" + target.getStatusName(), target.getStatusCode()));
+        } else {
+            matching.forEach(edge -> edge.setPaused(!enabled));
+        }
+        source.setTransitions(edges);
+        for (var state : states) {
+            if (!Integer.valueOf(1).equals(state.getIsFinal())
+                    && state.getTransitions().stream().noneMatch(edge -> !edge.isPaused())) {
+                throw new IllegalArgumentException("请为非终态「" + state.getStatusName() + "」保留至少一个出口");
+            }
+        }
+        saveWorkflow(projectId, typeCode, states);
+    }
+
     @Transactional
     public void saveWorkflow(Long projectId, String typeCode, List<StatusDefinitionVO> statuses) {
         if (projectId == null || StringUtils.isBlank(typeCode)) {
@@ -245,7 +276,7 @@ public class StatusDefinitionService {
         var deadEnds = states.stream()
                 .filter(state -> !Integer.valueOf(1).equals(state.getIsFinal()))
                 .filter(state -> state.getTransitions() == null || state.getTransitions().stream()
-                        .noneMatch(edge -> !state.getStatusCode().trim().equals(edge.getToStatus().trim())))
+                        .noneMatch(edge -> !edge.isPaused() && !state.getStatusCode().trim().equals(edge.getToStatus().trim())))
                 .map(state -> state.getStatusCode().trim()).collect(Collectors.toSet());
         if (!deadEnds.isEmpty() && workItemMapper.selectOne(Wrappers.<PmWorkItem>lambdaQuery()
                 .select(PmWorkItem::getStatus)
@@ -439,7 +470,7 @@ public class StatusDefinitionService {
         while (!queue.isEmpty()) {
             String code = queue.remove();
             if (!reachable.add(code)) continue;
-            byCode.get(code).getTransitions().forEach(edge -> queue.add(edge.getToStatus()));
+            byCode.get(code).getTransitions().stream().filter(edge -> !edge.isPaused()).forEach(edge -> queue.add(edge.getToStatus()));
         }
         if (!reachable.containsAll(codes)) throw new IllegalArgumentException("存在从初态不可达的状态");
     }
@@ -633,7 +664,7 @@ public class StatusDefinitionService {
             return;
         }
         for (TransitionVO transition : status.getTransitions()) {
-            if (transition == null || StringUtils.isBlank(transition.getId())
+            if (transition == null || transition.isPaused() || StringUtils.isBlank(transition.getId())
                     || StringUtils.isBlank(transition.getToStatus())) {
                 continue;
             }
@@ -671,7 +702,7 @@ public class StatusDefinitionService {
         }
         String id = transitionId.trim();
         for (TransitionVO transition : status.getTransitions()) {
-            if (transition != null && id.equals(transition.getId())) {
+            if (transition != null && !transition.isPaused() && id.equals(transition.getId())) {
                 return transition;
             }
         }

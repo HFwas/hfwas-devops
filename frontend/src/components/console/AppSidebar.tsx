@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, FolderKanban, Loader2, SquareKanban, Workflow } from 'lucide-react'
+import { ChevronDown, FolderKanban, Loader2, SlidersHorizontal, Settings2, RefreshCw, Users } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
@@ -24,7 +24,6 @@ import { pmProjectApi, pmProjectIssueTypeApi } from '@/modules/pm/api'
 import {
   ALL_ITEMS_CODE,
   isProjectItemActive,
-  projectBoardPath,
   projectContextFromPath,
   projectItemsPath,
   projectTypeIcon,
@@ -96,13 +95,16 @@ function ProjectMenu({ projectId, pathname }: { projectId: string; pathname: str
   const typesQuery = useQuery({
     queryKey: ['pm-issue-types', projectId],
     queryFn: () => pmProjectIssueTypeApi.list(projectId),
+    retry: false,
     staleTime: 60_000,
   })
 
   const types = (typesQuery.data ?? []).filter((type) => type.enabled !== 0)
   // 接口可能把计数序列化为字符串，先数值化再求和，避免 "0" + "1" 拼接成 010000。
   const allItemsCount = types.reduce((sum, type) => sum + Number(type.workItemCount ?? 0), 0)
-  const routeType = projectContextFromPath(pathname)?.typeCode
+  const { search } = useLocation()
+  const base = `/pm/projects/${projectId}/settings`
+  const routeType = projectContextFromPath(pathname)?.typeCode ?? new URLSearchParams(search).get('type')
   const typeCode = routeType && routeType !== ALL_ITEMS_CODE ? routeType : types[0]?.code ?? 'task'
   const projectName = projectQuery.data?.name?.trim() || '工作项'
 
@@ -179,35 +181,21 @@ function ProjectMenu({ projectId, pathname }: { projectId: string; pathname: str
       </SidebarGroup>
 
       <SidebarGroup>
-        <SidebarGroupLabel className={groupLabelClass}>视图</SidebarGroupLabel>
+        <SidebarGroupLabel className={groupLabelClass}>配置</SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith(`/pm/projects/${projectId}/board/`)}
-                tooltip="看板"
-                className={activeIconClass}
-              >
-                <Link to={projectBoardPath(projectId, typeCode)}>
-                  <SquareKanban />
-                  <span>看板</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith(`/pm/projects/${projectId}/settings/workflow/`)}
-                tooltip="工作流"
-                className={activeIconClass}
-              >
-                <Link to={projectWorkflowPath(projectId, typeCode)}>
-                  <Workflow />
-                  <span>工作流</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            {[
+              { label: '事项类型', Icon: SlidersHorizontal, to: `${base}/issue-types?type=${encodeURIComponent(typeCode)}` },
+              { label: '字段配置', Icon: Settings2, to: `${base}/fields/${encodeURIComponent(typeCode)}` },
+              { label: '工作流', Icon: RefreshCw, to: projectWorkflowPath(projectId, encodeURIComponent(typeCode)) },
+              { label: '成员与权限', Icon: Users, to: `${base}/members?type=${encodeURIComponent(typeCode)}` },
+            ].map(({ label, Icon, to }) => (
+              <SidebarMenuItem key={label}>
+                <SidebarMenuButton asChild isActive={pathname === to.split('?')[0]} tooltip={label} className={activeIconClass}>
+                  <Link to={to}><Icon /><span>{label}</span></Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>

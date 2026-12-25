@@ -46,6 +46,7 @@ import { TaskKindDetailPage } from '@/modules/pipeline/pages/TaskKindDetailPage'
 import { TaskKindListPage } from '@/modules/pipeline/pages/TaskKindListPage'
 import { BoardPage } from '@/modules/pm/pages/BoardPage'
 import { WorkItemListPage } from '@/modules/pm/pages/WorkItemListPage'
+import { SettingsPage } from '@/modules/pm/pages/SettingsPage'
 import { WorkflowPage } from '@/modules/pm/pages/WorkflowPage'
 import { UserListPage } from '@/modules/user/pages/UserListPage'
 import { UserSettingsPage } from '@/modules/user/pages/UserSettingsPage'
@@ -78,6 +79,9 @@ export const router = createBrowserRouter([
           { path: 'pm/projects', element: <ProjectListPage /> },
           { path: 'pm/projects/:projectId/items/:typeCode', element: <WorkItemListPage /> },
           { path: 'pm/projects/:projectId/board/:typeCode', element: <BoardPage /> },
+          { path: 'pm/projects/:projectId/settings/issue-types', element: <SettingsPage section="issue-types" /> },
+          { path: 'pm/projects/:projectId/settings/fields/:typeCode', element: <SettingsPage section="fields" /> },
+          { path: 'pm/projects/:projectId/settings/members', element: <SettingsPage section="members" /> },
           { path: 'pm/projects/:projectId/settings/workflow/:typeCode', element: <WorkflowPage /> },
           { path: 'pipeline/pipelines', element: <PipelineListPage /> },
           { path: 'pipeline/pipelines/new', element: <PipelineEditorPage /> },

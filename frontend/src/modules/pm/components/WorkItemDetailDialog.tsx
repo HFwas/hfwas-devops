@@ -339,39 +339,36 @@ export function WorkItemDetailDialog({
     </DropdownMenu>
   )
 
-  // 内联状态：列出全部状态，非法目标置灰并标注原因（原型画板 40）。
+  const allowedTargets = new Set(transitions.map((entry) => entry.toStatus))
+  const statusTargets = statusOptions.filter(
+    (entry) => entry.statusCode !== item?.status && allowedTargets.has(entry.statusCode),
+  )
   const statusMenu = (trigger: ReactNode) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
-        {statusOptions.length === 0 ? (
-          <DropdownMenuItem disabled>暂无状态定义</DropdownMenuItem>
+        {statusQuery.isError || transitionsQuery.isError ? (
+          <DropdownMenuItem disabled>可用流转加载失败</DropdownMenuItem>
+        ) : statusQuery.isFetching || transitionsQuery.isFetching ? (
+          <DropdownMenuItem disabled>正在加载可用流转…</DropdownMenuItem>
+        ) : statusTargets.length === 0 ? (
+          <DropdownMenuItem disabled>当前状态无可用流转</DropdownMenuItem>
         ) : (
-          statusOptions.map((entry) => {
-            const current = entry.statusCode === item?.status
-            const allowed = transitions.find((transition) => transition.toStatus === entry.statusCode)
-            return (
-              <DropdownMenuItem
-                key={entry.statusCode}
-                disabled={current || !allowed}
-                onSelect={() => {
-                  if (!allowed) return
-                  setInline(null)
-                  transition.mutate([['status', entry.statusCode]])
-                }}
-              >
-                <WorkItemStatus definition={entry} />
-                <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-                  {current ? '当前' : allowed ? '' : '工作流不允许'}
-                </span>
-              </DropdownMenuItem>
-            )
-          })
+          statusTargets.map((entry) => (
+            <DropdownMenuItem
+              key={entry.statusCode}
+              onSelect={() => {
+                setInline(null)
+                transition.mutate([['status', entry.statusCode]])
+              }}
+            >
+              <WorkItemStatus definition={entry} />
+            </DropdownMenuItem>
+          ))
         )}
       </DropdownMenuContent>
     </DropdownMenu>
   )
-
 
   const renderValue = (value: unknown) => {
     if (Array.isArray(value)) return value.join('、') || '—'

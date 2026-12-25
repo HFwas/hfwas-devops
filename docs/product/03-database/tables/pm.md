@@ -1,7 +1,7 @@
 # 项目管理（PM）数据字典
 
-> 日期：2026-12-14
-> 版本：v0.3
+> 日期：2026-12-25
+> 版本：v0.4
 > 状态：已完成（表级）
 > 数据来源：`backend/db-migration/src/main/resources/db/migration/V1__initial_schema.sql`、`V2__seed_system_data.sql`、`V3__pm_backend_shared_foundation.sql`、V4–V6
 
@@ -12,6 +12,7 @@
 | v0.1 | 2026-10-17 | 初版：15 张 pm_* 表 + 重复 sys_user 说明 |
 | v0.2 | 2026-10-21 | V3：事项补 `end_time`/`version`；类型补内置/描述/模板；字段补批量属性；活动批次号改字符串并放宽值长度；新增关注者与批量动作配置表；补索引与迭代种子 |
 | v0.3 | 2026-12-14 | 新增 V4 元数据索引、V5 工作项索引和 V6 活动追踪列 |
+| v0.4 | 2026-12-25 | 说明流转暂停标记，无 DDL |
 
 ---
 
@@ -198,7 +199,7 @@
 | `sort_order` | 排序 |
 | `is_initial` / `is_final` | 初始/终态 |
 | `layout_x` / `layout_y` | 画布坐标 |
-| `transitions` | 流转配置 JSON（含 validator/post-function） |
+| `transitions` | 流转配置 JSON 数组，保留 validator/post-function。每项 paused 为布尔值，默认 false，true 时不允许执行。 |
 
 ## pm_saved_view
 
