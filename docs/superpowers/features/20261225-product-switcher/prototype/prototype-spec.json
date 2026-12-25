@@ -1,0 +1,258 @@
+{
+  "meta": {
+    "name": "product-switcher",
+    "version": "0.3",
+    "date": "2026-12-25",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "scale": 2
+    },
+    "source": [
+      "../design.md"
+    ]
+  },
+  "tokens": {
+    "color": {
+      "background": "oklch(1 0 0)",
+      "primary": "oklch(0.55 0.22 235)"
+    },
+    "radius": {
+      "md": "0.5rem"
+    },
+    "font": {
+      "sans": "system-ui"
+    },
+    "layout": {
+      "headerHeight": "3.5rem",
+      "sidebarWidth": "240px"
+    },
+    "productRow": {
+      "hoverFocus": "primary 8% + card",
+      "current": "primary 15% + card"
+    }
+  },
+  "shell": {
+    "header": "AppShell",
+    "sidebar": "分类"
+  },
+  "pages": [
+    {
+      "id": "P01",
+      "name": "流水线",
+      "route": "/pipeline/pipelines",
+      "hash": "#/pipeline/pipelines",
+      "states": [
+        "default",
+        "category",
+        "search",
+        "empty",
+        "loading",
+        "error",
+        "network",
+        "permission",
+        "invalid",
+        "dense",
+        "long",
+        "dark",
+        "closed",
+        "hover",
+        "favorites",
+        "unstarred"
+      ]
+    }
+  ],
+  "overlays": [
+    {
+      "id": "O01",
+      "name": "产品与服务",
+      "trigger": "产品选择",
+      "states": [
+        "default",
+        "category",
+        "search",
+        "empty",
+        "loading",
+        "error",
+        "network",
+        "permission",
+        "invalid",
+        "dense",
+        "long",
+        "dark",
+        "hover",
+        "favorites",
+        "unstarred"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "dialog",
+      "shared": "components/ui/dialog",
+      "usage": [
+        "O01"
+      ]
+    },
+    {
+      "name": "input",
+      "shared": "components/ui/input",
+      "usage": [
+        "O01"
+      ]
+    },
+    {
+      "name": "button",
+      "shared": "components/ui/button",
+      "usage": [
+        "O01"
+      ]
+    }
+  ],
+  "navigation": [
+    {
+      "source": "P01",
+      "action": "产品选择",
+      "to": "O01"
+    },
+    {
+      "source": "O01",
+      "action": "选择产品",
+      "to": "ConsoleProduct.path"
+    },
+    {
+      "source": "O01",
+      "action": "我的收藏",
+      "to": "O01.favorites"
+    },
+    {
+      "source": "O01",
+      "action": "任务市场、凭证、模板、定时任务",
+      "to": "navigation.ts 菜单路径"
+    }
+  ],
+  "statusDictionary": {
+    "comingSoon": "即将推出"
+  },
+  "contract": {
+    "alignmentLevel": "A2",
+    "referenceViewport": {
+      "width": 1440,
+      "height": 900,
+      "scale": 2
+    },
+    "mustMatch": [
+      "layout",
+      "spacing",
+      "typography",
+      "component",
+      "copy",
+      "state"
+    ],
+    "mayDiffer": [
+      "dynamicData",
+      "conditionalVisibility",
+      "responsive",
+      "fontRendering"
+    ],
+    "dataProfile": "catalog-v1"
+  },
+  "acceptance": [
+    {
+      "id": "AC-01",
+      "page": "P01",
+      "state": "default",
+      "criterion": "管理员可见四组九项，当前项有标记，禁用项不可进入"
+    },
+    {
+      "id": "AC-02",
+      "page": "P01",
+      "state": "category",
+      "criterion": "效率工具仅三项"
+    },
+    {
+      "id": "AC-03",
+      "page": "P01",
+      "state": "search",
+      "criterion": "PDF 命中两项"
+    },
+    {
+      "id": "AC-04",
+      "page": "P01",
+      "state": "empty",
+      "criterion": "无结果可清空"
+    },
+    {
+      "id": "AC-05",
+      "page": "P01",
+      "state": "loading",
+      "criterion": "提示加载中"
+    },
+    {
+      "id": "AC-06",
+      "page": "P01",
+      "state": "error",
+      "criterion": "目录错误可重试"
+    },
+    {
+      "id": "AC-07",
+      "page": "P01",
+      "state": "network",
+      "criterion": "网络异常可重试"
+    },
+    {
+      "id": "AC-08",
+      "page": "P01",
+      "state": "permission",
+      "criterion": "普通用户隐藏工作流和用户中心"
+    },
+    {
+      "id": "AC-09",
+      "page": "P01",
+      "state": "invalid",
+      "criterion": "超长查询提示并可清空"
+    },
+    {
+      "id": "AC-10",
+      "page": "P01",
+      "state": "dense",
+      "criterion": "九十项内部滚动"
+    },
+    {
+      "id": "AC-11",
+      "page": "P01",
+      "state": "long",
+      "criterion": "长名称换行"
+    },
+    {
+      "id": "AC-12",
+      "page": "P01",
+      "state": "dark",
+      "criterion": "暗色目录可读"
+    },
+    {
+      "id": "AC-13",
+      "page": "P01",
+      "state": "closed",
+      "criterion": "选择后收起，可重新打开"
+    },
+    {
+      "id": "AC-14",
+      "page": "P01",
+      "state": "hover",
+      "criterion": "悬停流水线显示星标"
+    },
+    {
+      "id": "AC-15",
+      "page": "P01",
+      "state": "favorites",
+      "criterion": "收藏视图只显示已收藏的流水线"
+    },
+    {
+      "id": "AC-16",
+      "page": "P01",
+      "state": "unstarred",
+      "criterion": "收藏为空可返回全部"
+    }
+  ]
+}

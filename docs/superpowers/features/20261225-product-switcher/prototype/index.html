@@ -1,0 +1,212 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>产品与服务 · HFWAS DevOps</title>
+<style>
+/* 默认亮/暗主题。主色为冷蓝（hue 235）。规范：docs/frontend/kite-frontend-style-guide.md */
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.141 0.005 285.823);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
+  --primary: oklch(0.55 0.22 235);
+  --primary-foreground: oklch(0.98 0.01 235);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.55 0.22 235);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.141 0.005 285.823);
+  --sidebar-primary: oklch(0.55 0.22 235);
+  --sidebar-primary-foreground: oklch(0.98 0.01 235);
+  --sidebar-accent: oklch(0.967 0.001 286.375);
+  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
+  --sidebar-border: oklch(0.92 0.004 286.32);
+  --sidebar-ring: oklch(0.55 0.22 235);
+  /* 会话内容区固定深色，不随页面亮暗翻转。 */
+  --term-bg: oklch(0.18 0.01 235);
+  --term-fg: oklch(0.85 0.005 235);
+  --term-danger: oklch(0.72 0.17 25);
+  --term-warn: oklch(0.86 0.14 90);
+}
+
+.dark {
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.21 0.006 285.885);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.65 0.18 235);
+  --primary-foreground: oklch(0.15 0.02 235);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: oklch(0.274 0.006 286.033);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.65 0.18 235);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.21 0.006 285.885);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.65 0.18 235);
+  --sidebar-primary-foreground: oklch(0.15 0.02 235);
+  --sidebar-accent: oklch(0.274 0.006 286.033);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.65 0.18 235);
+}
+
+*{box-sizing:border-box}body{margin:0;background:var(--sidebar);color:var(--foreground);font:14px system-ui;--radius:.5rem;--tint:color-mix(in oklab,var(--primary) 10%,var(--card))}
+button,input{font:inherit;color:inherit;background:none;border:none}button,header,label,.row{display:flex;align-items:center;gap:12px}button{cursor:pointer;border-radius:var(--radius);padding:10px 12px;text-align:left}button:hover:enabled{background:var(--muted);color:var(--primary)}svg{flex:none}header{height:56px;padding:0 18px;border-bottom:1px solid var(--border);background:var(--background)}small,span{color:var(--muted-foreground);font-size:12px}small{display:block;margin-top:4px}header button{padding:4px}header button svg{color:var(--primary)}.end{margin-left:auto}article{padding:30px}article section{margin-top:20px;padding:24px}.row{padding:20px;border-bottom:1px solid var(--border);justify-content:space-between}
+dialog{margin:56px 0 0;padding:0;width:min(1060px,100%);height:calc(100dvh - 56px);max-height:none;max-width:none;border:none;color:inherit;background:var(--sidebar)}
+dialog[open]{display:flex}dialog::backdrop{background:oklch(.14 .01 260/.42);top:56px}
+dialog{background:linear-gradient(125deg,var(--sidebar),color-mix(in oklab,var(--primary) 5%,var(--background)))}
+aside{width:240px;flex:none;background:color-mix(in oklab,var(--background) 60%,transparent);padding:16px 8px;border-right:1px solid var(--border);overflow:auto}
+aside button{width:100%;height:40px;margin-bottom:4px;padding-left:16px;white-space:nowrap;font-weight:600}
+nav button{padding-left:42px;font-size:13px;font-weight:450;height:32px;color:var(--muted-foreground)}
+aside>button.active{background:linear-gradient(100deg,color-mix(in oklab,var(--chart-4) 10%,var(--card)),var(--tint))}
+aside>button.active svg,nav button.active,.product.active{color:var(--primary)}
+nav button.active{background:var(--muted);font-weight:600}
+main{padding:14px 12px 0;flex:1;min-width:0;display:flex;flex-direction:column}
+h1{font-size:16px;margin:0;display:flex;align-items:center}
+#closeBtn{padding:6px;color:var(--muted-foreground)}
+#intro{margin:3px 0 14px}
+label{display:flex;margin-bottom:12px;border-bottom:1px solid var(--border);padding:0 10px;color:var(--muted-foreground);gap:8px}
+label svg{width:15px}
+input{outline:none;width:100%;height:34px;font-size:13px;color:var(--foreground)}
+label:has(input:focus-visible:not(:placeholder-shown)){border-color:var(--primary)}
+#results{overflow:auto;padding-bottom:16px}
+section{background:var(--card);border-radius:12px;padding:17px 24px;margin-bottom:10px}
+h2{font-size:16px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px}
+.entry{display:flex;align-items:center;margin:0 -8px;border-radius:var(--radius)}
+.entry:has(.product:enabled):is(:hover,:focus-within,.preview){background:color-mix(in oklab,var(--primary) 8%,var(--card))}
+.entry:has(.product.active){background:color-mix(in oklab,var(--primary) 15%,var(--card))}
+.product{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600;padding:7px 8px;display:block}
+.product:hover:enabled,.star:hover:enabled{background:transparent}
+.star{padding:7px;opacity:0;color:var(--chart-1)}
+.star svg{width:15px;height:15px}
+.entry:is(:hover,:focus-within,.preview) .star,.star[aria-pressed=true]{opacity:1}
+.star[aria-pressed=true] svg{fill:currentColor}
+@media(hover:none){.star{opacity:1}}
+.desc,.shortcut{font-size:13px;color:var(--muted-foreground);line-height:22px}
+.desc{margin-top:5px;overflow-wrap:anywhere}
+.shortcut{padding:5px 8px;margin:0 -8px;width:100%}
+button:disabled{cursor:default;color:var(--muted-foreground)}
+em{font:11px system-ui;margin-left:7px;border:1px solid var(--border);padding:1px 5px;border-radius:4px;white-space:nowrap}
+#hint{padding:65px 0;text-align:center}#hint button{margin:10px auto;color:var(--primary)}
+footer{position:fixed;bottom:12px;right:14px;font-size:12px;background:var(--card);padding:6px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){dialog[open]{flex-direction:column}aside,nav:not([hidden]){display:flex}aside{width:100%;padding:6px}aside button,nav button{padding:8px;height:36px;width:auto;margin:0}hr,header span{display:none}main{min-height:0;padding:10px}.grid{grid-template-columns:1fr}}
+</style>
+<header><button id="launch"></button><b id="scope"></b><span class="end">帮助文档　　管理员</span><button id="theme" aria-label="切换主题"></button></header>
+<article><h1 id="page"></h1><section id="background"></section></article>
+<dialog aria-label="产品与服务"><aside id="side"></aside><main><h1><b id="heading">产品与服务</b><button class="end" aria-label="关闭" id="closeBtn"></button></h1>
+<span id="intro">选择产品，进入对应的控制台</span><label id="bar"><input autofocus type="search" placeholder="请输入关键词" aria-label="搜索产品"></label><div id="results" aria-live="polite"></div></main></dialog>
+<footer>原型 v0.3 · 非生产环境</footer>
+<script>
+const icons={"SquareKanban":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-square-kanban\" aria-hidden=\"true\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"></rect><path d=\"M8 7v7\"></path><path d=\"M12 7v4\"></path><path d=\"M16 7v9\"></path></svg>","FileText":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-file-text\" aria-hidden=\"true\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"></path><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"></path><path d=\"M10 9H8\"></path><path d=\"M16 13H8\"></path><path d=\"M16 17H8\"></path></svg>","FileDown":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-file-down\" aria-hidden=\"true\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"></path><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"></path><path d=\"M12 18v-6\"></path><path d=\"m9 15 3 3 3-3\"></path></svg>","Image":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-image\" aria-hidden=\"true\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"></rect><circle cx=\"9\" cy=\"9\" r=\"2\"></circle><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"></path></svg>","GitBranch":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-git-branch\" aria-hidden=\"true\"><line x1=\"6\" x2=\"6\" y1=\"3\" y2=\"15\"></line><circle cx=\"18\" cy=\"6\" r=\"3\"></circle><circle cx=\"6\" cy=\"18\" r=\"3\"></circle><path d=\"M18 9a9 9 0 0 1-9 9\"></path></svg>","ServerCog":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-server-cog\" aria-hidden=\"true\"><path d=\"m10.852 14.772-.383.923\"></path><path d=\"M13.148 14.772a3 3 0 1 0-2.296-5.544l-.383-.923\"></path><path d=\"m13.148 9.228.383-.923\"></path><path d=\"m13.53 15.696-.382-.924a3 3 0 1 1-2.296-5.544\"></path><path d=\"m14.772 10.852.923-.383\"></path><path d=\"m14.772 13.148.923.383\"></path><path d=\"M4.5 10H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-.5\"></path><path d=\"M4.5 14H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-.5\"></path><path d=\"M6 18h.01\"></path><path d=\"M6 6h.01\"></path><path d=\"m9.228 10.852-.923-.383\"></path><path d=\"m9.228 13.148-.923.383\"></path></svg>","Boxes":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-boxes\" aria-hidden=\"true\"><path d=\"M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z\"></path><path d=\"m7 16.5-4.74-2.85\"></path><path d=\"m7 16.5 5-3\"></path><path d=\"M7 16.5v5.17\"></path><path d=\"M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z\"></path><path d=\"m17 16.5-5-3\"></path><path d=\"m17 16.5 4.74-2.85\"></path><path d=\"M17 16.5v5.17\"></path><path d=\"M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z\"></path><path d=\"M12 8 7.26 5.15\"></path><path d=\"m12 8 4.74-2.85\"></path><path d=\"M12 13.5V8\"></path></svg>","ShieldCheck":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-shield-check\" aria-hidden=\"true\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"></path><path d=\"m9 12 2 2 4-4\"></path></svg>","GitGraph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-git-graph\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"6\" r=\"3\"></circle><path d=\"M5 9v6\"></path><circle cx=\"5\" cy=\"18\" r=\"3\"></circle><path d=\"M12 3v18\"></path><circle cx=\"19\" cy=\"6\" r=\"3\"></circle><path d=\"M16 15.7A9 9 0 0 0 19 9\"></path></svg>","LayoutDashboard":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layout-dashboard\" aria-hidden=\"true\"><rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"></rect><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"></rect></svg>","ChevronsUpDown":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevrons-up-down\" aria-hidden=\"true\"><path d=\"m7 15 5 5 5-5\"></path><path d=\"m7 9 5-5 5 5\"></path></svg>","House":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-house\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"></path><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"></path></svg>","Users":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-users\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"></path><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"></path><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"></path><circle cx=\"9\" cy=\"7\" r=\"4\"></circle></svg>","LayoutGrid":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layout-grid\" aria-hidden=\"true\"><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"></rect><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"></rect></svg>","Search":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-search\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"></path><circle cx=\"11\" cy=\"11\" r=\"8\"></circle></svg>","X":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-x\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"></path><path d=\"m6 6 12 12\"></path></svg>","Moon":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-moon\" aria-hidden=\"true\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"></path></svg>"}, products=[{"key":"pm","name":"项目管理","description":"项目、工作项与迭代协同","icon":"SquareKanban","path":"/pm/projects","group":"研发协同"},{"key":"file-parser","name":"文件解析","description":"上传并解析文档、PDF、图片等文件","icon":"FileText","path":"/file-parser","group":"效率工具"},{"key":"docgen","name":"文档生成","description":"一键生成 Word / Excel / PPT / 图片 / PDF","icon":"FileDown","path":"/docgen","group":"效率工具"},{"key":"image","name":"图片处理","description":"预览、转换格式并查看图片元数据","icon":"Image","path":"/image","group":"效率工具"},{"key":"pipeline","name":"流水线","description":"持续集成与持续交付","icon":"GitBranch","path":"/pipeline/pipelines","group":"研发协同"},{"key":"container","name":"容器管理","description":"多集群 Kubernetes 统一管理","icon":"ServerCog","path":"/container/clusters","group":"基础设施"},{"key":"artifact","name":"制品仓库","description":"镜像与二进制制品托管","icon":"Boxes","path":"/artifact/overview","group":"基础设施","comingSoon":true},{"key":"audit","name":"安全审计","description":"操作审计与权限合规","icon":"ShieldCheck","path":"/audit/overview","group":"安全治理","comingSoon":true},{"key":"argo","name":"工作流","description":"基于 Argo Workflows 的通用工作流引擎","icon":"GitGraph","path":"/argo/workflows","group":"基础设施","adminOnly":true}]
+const params=new URLSearchParams(location.search),dialog=document.querySelector('dialog'),q=document.querySelector('input')
+let state=params.get('state')||'default',admin=state!=='permission',group=state==='category'?'效率工具':'全部'
+const items=products.filter(x=>admin||!x.adminOnly)
+const groups=['全部',...new Set(items.map(x=>x.group))]
+const current=()=>location.hash.slice(1)||'/pipeline/pipelines'
+launch.innerHTML=icons.LayoutDashboard+'<b>HFWAS DevOps<small>产品选择</small></b>'+icons.ChevronsUpDown
+theme.innerHTML=icons.Moon
+theme.onclick=()=>document.body.classList.toggle('dark')
+document.body.classList.toggle('dark',state==='dark'||params.get('theme')==='dark')
+if(!admin)document.querySelector('header span').textContent='帮助文档　　普通用户'
+document.querySelector('footer').hidden=params.has('capture')
+closeBtn.innerHTML=icons.X
+bar.insertAdjacentHTML('afterbegin',icons.Search)
+const links={pipeline:[['任务市场','/pipeline/task-kinds'],['凭证','/pipeline/credentials']],argo:[['模板','/argo/templates'],['定时任务','/argo/cron']]}
+const starIcon='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2 3.1 6.5 7 .9-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-.9Z"/></svg>'
+const saved=new Set(state==='favorites'?['pipeline']:[])
+let favorites=['favorites','unstarred'].includes(state)
+function pageTitle(){
+ scope.textContent=page.textContent=Object.values(links).flat().find(x=>x[1]===current())?.[0]||items.find(x=>x.path===current())?.name||(current()==='/user/accounts'?'用户中心':'工作台')
+ background.innerHTML=current()==='/pipeline/pipelines'?['订单服务 · 主干构建','控制台 · 前端发布','网关 · 集成测试','消息服务 · 预发布'].map((n,i)=>'<div class="row">'+n+'<span>main</span><span>构建成功</span><span>12-25 10:2'+i+'</span></div>').join(''):'已切换至'+scope.textContent+'（原型演示）'
+}
+onhashchange=pageTitle;pageTitle()
+function go(path){location.hash=path;pageTitle();dialog.close()}
+function reset(g='全部',fav=false){favorites=fav;state='default';group=g;q.value='';render();q.focus()}
+side.innerHTML='<button>'+icons.House+'工作台</button>'+(admin?'<button>'+icons.Users+'用户中心</button>':'')+'<button id="fav">'+starIcon+'我的收藏</button><button class="active" id="catalog">'+icons.LayoutGrid+'产品与服务</button><nav></nav>'
+side.firstChild.onclick=()=>go('/workbench')
+if(admin)side.children[1].onclick=()=>go('/user/accounts')
+fav.onclick=()=>reset('全部',true)
+catalog.onclick=()=>reset()
+const nav=side.querySelector('nav')
+groups.forEach(g=>{let b=document.createElement('button');b.textContent=g;b.onclick=()=>reset(g);nav.append(b)})
+function render(){
+ heading.textContent=favorites?'我的收藏':'产品与服务'
+ intro.textContent=favorites?'点击星标可取消收藏':'选择产品，进入对应的控制台'
+ fav.classList.toggle('active',favorites)
+ catalog.classList.toggle('active',!favorites)
+ nav.hidden=favorites;
+ [...nav.children].forEach((b,i)=>{b.className=groups[i]===group?'active':''})
+ results.replaceChildren();results.scrollTop=0
+ let key=q.value.trim().toLowerCase()
+ let msg={loading:'正在加载产品目录…',error:'产品目录暂时不可用',network:'网络连接失败'}[state]||(key.length>80?'搜索词不能超过 80 个字符':'')
+ if(!msg)for(let g of groups.slice(1)){
+ if(group!=='全部'&&g!==group)continue
+ let list=items.filter(x=>(!favorites||saved.has(x.key))&&x.group===g&&(x.name+' '+x.description+' '+(links[x.key]||[]).map(a=>a[0]).join(' ')).toLowerCase().includes(key))
+ if(!list.length)continue
+ let section=document.createElement('section');section.innerHTML='<h2>'+g+'</h2><div class="grid"></div>'
+ for(let i=0;i<(state==='dense'?10:1);i++)for(let x of list){
+ let b=document.createElement('button'),active=x.path===current()
+ const cell=document.createElement('div'),entry=document.createElement('div')
+ entry.className='entry'+(state==='hover'&&x.key==='pipeline'?' preview':'')
+ b.className=active?'product active':'product';b.disabled=!!x.comingSoon
+ b.innerHTML=x.name+(state==='long'?' · 企业级跨区域多环境持续交付与自动化管理平台':'')+(active?'<em>当前</em>':b.disabled?'<em>即将推出</em>':'')
+ b.onclick=()=>go(x.path);entry.append(b);cell.append(entry)
+ if(!b.disabled){
+ const star=document.createElement('button')
+ star.className='star';star.innerHTML=starIcon
+ star.setAttribute('aria-label','收藏'+x.name);star.setAttribute('aria-pressed',saved.has(x.key))
+ star.onclick=()=>{
+ if(saved.has(x.key))saved.delete(x.key);else saved.add(x.key)
+ const top=results.scrollTop
+ render();results.scrollTop=top
+ const next=[...results.querySelectorAll('.star')].find(el=>el.ariaLabel===star.ariaLabel)
+ ;(next||q).focus({preventScroll:true})
+ }
+ entry.append(star)}
+ const desc=document.createElement('div');desc.className='desc';desc.textContent=x.description;cell.append(desc)
+ for(const [name,path] of links[x.key]||[]){
+ const link=document.createElement('button');link.className='shortcut';link.textContent=name;link.onclick=()=>go(path);cell.append(link)}
+ section.lastChild.append(cell)}
+ results.append(section)}
+ if(favorites&&!saved.size){
+ results.innerHTML='<section id="hint">还没有收藏的产品<button>浏览全部产品</button></section>'
+ results.querySelector('button').onclick=()=>reset();return}
+ if(!results.children.length){
+ results.innerHTML='<section id="hint">'+(msg||'未找到匹配的产品')+(state==='loading'?'':'<button>'+(key?'清空搜索':'重试')+'</button>')+'</section>'
+ const b=results.querySelector('button');if(b)b.onclick=()=>reset('全部',favorites)}
+}
+q.value=({empty:'数据库',search:'PDF',invalid:'项目'.repeat(41)})[state]||''
+q.oninput=()=>{group='全部';render()}
+launch.onclick=()=>{dialog.showModal();reset()}
+closeBtn.onclick=()=>dialog.close()
+dialog.onclick=e=>{if(e.target===dialog&&(e.clientX>=dialog.offsetWidth||e.clientY<56))dialog.close()}
+dialog.onclose=()=>launch.focus()
+render();if(state!=='closed'&&params.get('overlay')!=='none')dialog.showModal()
+</script></html>

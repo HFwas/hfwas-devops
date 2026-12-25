@@ -100,6 +100,67 @@ describe('AppShell', () => {
     container = null
   })
 
+  function click(selector: string) {
+    const element = document.querySelector<HTMLButtonElement>(selector)!
+    act(() => element.click())
+  }
+
+  function openCatalog(admin = true) {
+    useAuthStore.setState({ isAdmin: () => admin })
+    const mounted = mount('/pipeline/pipelines')
+    root = mounted.root
+    container = mounted.container
+    click('[aria-label="切换产品"]')
+    return mounted.router
+  }
+
+  const dialog = () => document.querySelector('[role="dialog"]')!
+
+  it('filters products', () => {
+    openCatalog()
+    expect(dialog().querySelector('[aria-current="page"]')?.textContent).toContain('流水线')
+    expect(dialog().querySelectorAll('button:disabled')).toHaveLength(2)
+    click('[aria-label="产品分类"] button:nth-child(3)')
+    expect(dialog().querySelectorAll('[aria-label^="收藏"]')).toHaveLength(3)
+    const input = dialog().querySelector('input')!
+    function search(value: string) {
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value)
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      })
+    }
+    search(' pdf ')
+    expect(dialog().querySelectorAll('[aria-label^="收藏"]')).toHaveLength(2)
+    search('数据库')
+    expect(dialog().textContent).toContain('未找到')
+    search('a'.repeat(80))
+    expect(dialog().textContent).toContain('未找到')
+    search('a'.repeat(81))
+    expect(dialog().textContent).toContain('不能超过')
+  })
+
+  it('hides restricted entries', () => {
+    openCatalog(false)
+    expect(dialog().textContent).not.toMatch(/用户中心|工作流|模板/)
+  })
+
+  it('keeps session favorites', async () => {
+    const router = openCatalog()
+    click('[aria-label="收藏项目管理"]')
+    click('[role="dialog"] > button')
+    click('[aria-label="切换产品"]')
+    const favorites = [...dialog().querySelectorAll('button')].find(b => b.textContent === '我的收藏')!
+    act(() => favorites.click())
+    expect(dialog().querySelectorAll('section')).toHaveLength(1)
+    click('[aria-label="收藏项目管理"]')
+    expect(dialog().textContent).toContain('还没有收藏')
+    click('[aria-live="polite"] button')
+    click('[role="dialog"] section button')
+    await flush()
+    expect(router.state.location.pathname).toBe('/pm/projects')
+    expect(dialog()).toBeNull()
+  })
+
   it('keeps one shell and swaps the sidebar to the current product', async () => {
     const mounted = mount('/pm/projects')
     root = mounted.root

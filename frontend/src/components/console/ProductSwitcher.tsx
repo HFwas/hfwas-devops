@@ -1,17 +1,11 @@
-import { Check, ChevronsUpDown, LayoutDashboard, Users } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { SidebarMenuButton, useSidebar } from '@/components/ui/sidebar'
+import { ChevronsUpDown, LayoutDashboard, Users } from 'lucide-react'
+import { useLocation } from 'react-router'
+import { useState } from 'react'
+import { Dialog, DialogTrigger } from '@/components/ui/dialog'
+import { ProductCatalog } from './ProductCatalog'
+import { SidebarMenuButton } from '@/components/ui/sidebar'
 import { resolveShellScope } from '@/shared/console/navigation'
-import { groupProducts, resolveActiveProduct } from '@/shared/console/products'
+import { resolveActiveProduct } from '@/shared/console/products'
 
 /**
  * 产品切换器。
@@ -25,19 +19,18 @@ export function ProductSwitcher({
   isAdmin: boolean
   variant?: 'sidebar' | 'header'
 }) {
-  const navigate = useNavigate()
+  const [open, setOpen] = useState(false)
+  const [saved, setSaved] = useState<string[]>([])
   const location = useLocation()
-  const { isMobile, state } = useSidebar()
   const product = resolveActiveProduct(location.pathname)
   const scope = resolveShellScope(location.pathname)
   const title = product?.name ?? (scope === 'user' ? '用户中心' : '选择产品')
   const subtitle = product?.description ?? 'HFWAS DevOps'
   const Icon = product?.icon ?? (scope === 'user' ? Users : LayoutDashboard)
-  const groups = groupProducts(undefined, isAdmin)
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
         {variant === 'header' ? (
           <button
             type="button"
@@ -70,56 +63,16 @@ export function ProductSwitcher({
             <ChevronsUpDown className="ml-auto" />
           </SidebarMenuButton>
         )}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        className="w-72"
-        align="start"
-        side={isMobile || (variant === 'sidebar' && state === 'collapsed') ? 'right' : 'bottom'}
-        sideOffset={4}
-      >
-        <DropdownMenuGroup>
-          <DropdownMenuItem onSelect={() => void navigate('/workbench')}>
-            <LayoutDashboard />
-            工作台
-            {scope === 'workbench' && <Check className="ml-auto" />}
-          </DropdownMenuItem>
-          {isAdmin && (
-            <DropdownMenuItem onSelect={() => void navigate('/user/accounts')}>
-              <Users />
-              用户中心
-              {scope === 'user' && <Check className="ml-auto" />}
-            </DropdownMenuItem>
-          )}
-        </DropdownMenuGroup>
-        {groups.map((group) => (
-          <DropdownMenuGroup key={group.group}>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel>{group.group}</DropdownMenuLabel>
-            {group.items.map((item) => {
-              const ItemIcon = item.icon
-              const active = product?.key === item.key
-              return (
-                <DropdownMenuItem
-                  key={item.key}
-                  disabled={item.comingSoon}
-                  onSelect={() => {
-                    if (!item.comingSoon) void navigate(item.path)
-                  }}
-                >
-                  <ItemIcon />
-                  <span className="flex min-w-0 flex-col">
-                    <span>{item.name}</span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      {item.comingSoon ? '即将推出' : item.description}
-                    </span>
-                  </span>
-                  {active && <Check className="ml-auto" />}
-                </DropdownMenuItem>
-              )
-            })}
-          </DropdownMenuGroup>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </DialogTrigger>
+      {open && (
+        <ProductCatalog
+          isAdmin={isAdmin}
+          current={product?.key}
+          saved={saved}
+          toggle={(key) => setSaved((keys) => keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key])}
+          close={() => setOpen(false)}
+        />
+      )}
+    </Dialog>
   )
 }
