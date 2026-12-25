@@ -1,0 +1,184 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>工作台 · HFWAS DevOps</title>
+<style>
+/* 默认亮/暗主题。主色为冷蓝（hue 235）。规范：docs/frontend/kite-frontend-style-guide.md */
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.141 0.005 285.823);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
+  --primary: oklch(0.55 0.22 235);
+  --primary-foreground: oklch(0.98 0.01 235);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.55 0.22 235);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.141 0.005 285.823);
+  --sidebar-primary: oklch(0.55 0.22 235);
+  --sidebar-primary-foreground: oklch(0.98 0.01 235);
+  --sidebar-accent: oklch(0.967 0.001 286.375);
+  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
+  --sidebar-border: oklch(0.92 0.004 286.32);
+  --sidebar-ring: oklch(0.55 0.22 235);
+  /* 会话内容区固定深色，不随页面亮暗翻转。 */
+  --term-bg: oklch(0.18 0.01 235);
+  --term-fg: oklch(0.85 0.005 235);
+  --term-danger: oklch(0.72 0.17 25);
+  --term-warn: oklch(0.86 0.14 90);
+}
+
+.dark {
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.21 0.006 285.885);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.65 0.18 235);
+  --primary-foreground: oklch(0.15 0.02 235);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: oklch(0.274 0.006 286.033);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.65 0.18 235);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.21 0.006 285.885);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.65 0.18 235);
+  --sidebar-primary-foreground: oklch(0.15 0.02 235);
+  --sidebar-accent: oklch(0.274 0.006 286.033);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.65 0.18 235);
+}
+
+*{box-sizing:border-box}body{margin:0;color:var(--foreground);font:14px system-ui;--radius:.5rem;--soft:color-mix(in oklab,var(--primary) 9%,var(--card));--dim:color-mix(in oklab,var(--foreground) 75%,var(--card));background:radial-gradient(ellipse at 73% 20%,color-mix(in oklab,var(--primary) 16%,transparent),transparent 50%),linear-gradient(110deg,var(--soft),var(--sidebar) 65%,var(--soft));min-height:100dvh;background-attachment:fixed}
+button,input,select{border:0;background:none;font:inherit;color:inherit;min-width:0}button,select{cursor:pointer;border-radius:var(--radius)}button,header,nav,label,h2,.flex,a{display:flex;align-items:center;gap:9px}button{padding:7px;text-align:left}button:hover,a:hover{background:var(--soft);color:var(--primary)}svg{flex:none}button:focus-visible,a:focus-visible{outline:2px solid var(--primary)}header,nav{background:var(--background);border-bottom:1px solid var(--border);padding:0 24px;height:56px}header{gap:18px}nav{height:52px;gap:28px;overflow:auto}nav button{height:100%;border-radius:0;white-space:nowrap;border-bottom:2px solid transparent}nav .active{color:var(--primary);font-weight:650;border-color:currentColor}
+label{width:40%;margin:auto;border:1px solid var(--border);border-radius:8px;height:34px;padding:0 12px;color:var(--muted-foreground)}input{outline:none;width:100%;font-size:13px}label:focus-within{border-color:var(--primary)}
+small,.sub,footer{font-size:12px;color:var(--muted-foreground)}small{display:block;margin-top:4px}.end{margin-left:auto}
+i,.avatar{display:grid;place-items:center;background:var(--primary);color:var(--primary-foreground);border-radius:7px;width:29px;height:29px;font-style:normal;flex:none}.avatar{border-radius:50%;font-weight:650;background:linear-gradient(140deg,var(--primary),var(--chart-2))}
+main{padding:16px 20px;display:grid;grid-template-columns:minmax(0,3fr) minmax(315px,1fr);gap:16px;max-width:1740px;margin:auto}
+section,aside{display:flex;flex-direction:column;gap:16px;min-width:0}
+article,dialog{background:linear-gradient(165deg,var(--card),color-mix(in oklab,var(--card) 76%,transparent));border:1px solid var(--card);border-radius:12px;padding:19px 20px;box-shadow:0 4px 18px color-mix(in oklab,var(--primary) 5%,transparent);min-width:0}
+h2{font-size:17px;line-height:26px;margin:0 0 15px}h2>svg{color:var(--primary);stroke-width:2.3}h2 button,.link{font-size:13px;font-weight:450;color:var(--primary);padding:3px}
+#history{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}a{text-decoration:none;color:inherit;font-size:13px;border-radius:8px;padding:7px 6px}#history a:before{content:"";background:var(--primary);height:5px;width:5px;border-radius:50%}
+.first{min-height:118px}#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#grid a{padding:14px 12px;align-items:flex-start;background:color-mix(in oklab,var(--primary) 4%,var(--card));border:1px solid transparent;min-height:83px}
+#grid a:hover{background:var(--soft);border-color:color-mix(in oklab,var(--primary) 35%,transparent)}
+#grid svg{color:var(--primary);margin-top:1px}#grid small{text-wrap:balance}#grid b{font-size:14px}#grid small{line-height:18px;color:var(--dim)}
+select{font-size:13px;font-weight:400;padding:4px;color:var(--dim);background:var(--card)}
+.task{display:grid;width:100%;grid-template-columns:95px 1fr 18% 80px;gap:12px;height:46px;border-top:1px solid var(--border);border-radius:0;font-size:13px}
+.task span,.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+em{font-size:12px;background:var(--soft);color:var(--primary);font-style:normal;border-radius:5px;padding:3px 7px;justify-self:end}
+em.todo{background:var(--muted);color:var(--dim)}em.review{color:var(--chart-2);background:color-mix(in oklab,currentColor 9%,var(--card))}
+.profile{align-items:flex-start;gap:14px}.profile .avatar{width:44px;height:44px;font-size:17px}.profile b{font-size:16px}.profile small{margin:6px 0 10px}.round{background:var(--muted);border-radius:50%;color:var(--dim)}
+.panel{background:linear-gradient(130deg,var(--soft),var(--sidebar));padding:16px;border-radius:9px;margin-bottom:10px}.panel strong{display:block;font-size:28px;margin-top:5px;font-variant-numeric:tabular-nums}
+#runs{display:flex;gap:5px;margin:16px 0 6px}#runs span{height:9px;flex:1;border-radius:3px;background:var(--chart-2)}#runs .fail{background:var(--destructive)}
+.run{width:100%;padding:12px 0;border-bottom:1px solid var(--border);border-radius:0;font-size:13px}.run svg{color:var(--chart-2)}.run.failed svg{color:var(--destructive)}
+.blank{grid-column:1/-1;justify-content:center;display:flex;align-items:center;gap:12px;min-height:64px;color:var(--dim)}
+dialog{background:var(--card);color:inherit;width:min(480px,95%)}dialog::backdrop{background:oklch(.12 0 0/.4)}
+footer{text-align:right;padding:0 24px 12px}
+@media(max-width:1280px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}#history{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:980px){main{grid-template-columns:1fr}.optional{display:none}header,nav{padding:0 10px;gap:8px}label{flex:1}}
+@media(max-width:640px){main{padding:10px}#grid,#history{grid-template-columns:repeat(2,minmax(0,1fr))}article{padding:14px}.task{grid-template-columns:1fr 64px}.task .sub,header b{display:none}#grid a{display:block}#grid svg{display:block;margin-bottom:6px}}
+</style>
+<header><button id="home"><i data-icon="LayoutDashboard"></i><b>HFWAS DevOps<small>产品选择</small></b></button><b class="optional">工作台</b><label><span data-icon="Search"></span><input type="search" aria-label="搜索产品" placeholder="搜索产品名称或功能"></label><button id="theme" aria-label="切换主题" data-icon="Moon"></button><button id="account"><span class="avatar">林</span><b>林晓宁</b></button></header>
+<nav></nav>
+<main>
+<section>
+<article class="first"><h2 data-icon="History">最近访问</h2><div id="history"></div></article>
+<article id="catalog"><h2 data-icon="Boxes">产品与服务<button class="end" id="all">查看全部</button></h2><div id="grid"></div></article>
+<article><h2 data-icon="ListChecks">我的事项 <select class="end" id="filter" aria-label="事项状态"><option>全部状态</option><option>待处理</option><option>进行中</option><option>待评审</option></select></h2><div id="tasks"></div></article>
+</section>
+<aside>
+<article class="first flex profile"><span class="avatar">林</span><div><b>林晓宁</b><small>云原生研发中心</small><em id="role">平台管理员</em></div><button class="round end" id="settings" aria-label="账号设置" data-icon="ArrowUpRight"></button></article>
+<article><h2 data-icon="Activity">交付概况<button class="end" id="pipeline">查看流水线 ↗</button></h2><div id="delivery"></div></article>
+<article><h2 data-icon="Zap">快捷入口</h2><div id="quick"></div></article>
+</aside>
+</main>
+<footer>原型 v0.1 · 示例数据 · 非生产环境</footer>
+<dialog><h2><b id="title"></b><button class="end" id="dismiss" aria-label="关闭" data-icon="X"></button></h2><p id="detail"></p><button class="link" id="back">返回工作台</button></dialog>
+<script>
+const icons={"SquareKanban":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-square-kanban\" aria-hidden=\"true\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"></rect><path d=\"M8 7v7\"></path><path d=\"M12 7v4\"></path><path d=\"M16 7v9\"></path></svg>","FileText":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-file-text\" aria-hidden=\"true\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"></path><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"></path><path d=\"M10 9H8\"></path><path d=\"M16 13H8\"></path><path d=\"M16 17H8\"></path></svg>","FileDown":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-file-down\" aria-hidden=\"true\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"></path><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"></path><path d=\"M12 18v-6\"></path><path d=\"m9 15 3 3 3-3\"></path></svg>","Image":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-image\" aria-hidden=\"true\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"></rect><circle cx=\"9\" cy=\"9\" r=\"2\"></circle><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"></path></svg>","GitBranch":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-git-branch\" aria-hidden=\"true\"><line x1=\"6\" x2=\"6\" y1=\"3\" y2=\"15\"></line><circle cx=\"18\" cy=\"6\" r=\"3\"></circle><circle cx=\"6\" cy=\"18\" r=\"3\"></circle><path d=\"M18 9a9 9 0 0 1-9 9\"></path></svg>","ServerCog":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-server-cog\" aria-hidden=\"true\"><path d=\"m10.852 14.772-.383.923\"></path><path d=\"M13.148 14.772a3 3 0 1 0-2.296-5.544l-.383-.923\"></path><path d=\"m13.148 9.228.383-.923\"></path><path d=\"m13.53 15.696-.382-.924a3 3 0 1 1-2.296-5.544\"></path><path d=\"m14.772 10.852.923-.383\"></path><path d=\"m14.772 13.148.923.383\"></path><path d=\"M4.5 10H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-.5\"></path><path d=\"M4.5 14H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-.5\"></path><path d=\"M6 18h.01\"></path><path d=\"M6 6h.01\"></path><path d=\"m9.228 10.852-.923-.383\"></path><path d=\"m9.228 13.148-.923.383\"></path></svg>","Boxes":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-boxes\" aria-hidden=\"true\"><path d=\"M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z\"></path><path d=\"m7 16.5-4.74-2.85\"></path><path d=\"m7 16.5 5-3\"></path><path d=\"M7 16.5v5.17\"></path><path d=\"M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z\"></path><path d=\"m17 16.5-5-3\"></path><path d=\"m17 16.5 4.74-2.85\"></path><path d=\"M17 16.5v5.17\"></path><path d=\"M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z\"></path><path d=\"M12 8 7.26 5.15\"></path><path d=\"m12 8 4.74-2.85\"></path><path d=\"M12 13.5V8\"></path></svg>","ShieldCheck":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-shield-check\" aria-hidden=\"true\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"></path><path d=\"m9 12 2 2 4-4\"></path></svg>","GitGraph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-git-graph\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"6\" r=\"3\"></circle><path d=\"M5 9v6\"></path><circle cx=\"5\" cy=\"18\" r=\"3\"></circle><path d=\"M12 3v18\"></path><circle cx=\"19\" cy=\"6\" r=\"3\"></circle><path d=\"M16 15.7A9 9 0 0 0 19 9\"></path></svg>","LayoutDashboard":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layout-dashboard\" aria-hidden=\"true\"><rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"></rect><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"></rect></svg>","Moon":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-moon\" aria-hidden=\"true\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"></path></svg>","LayoutGrid":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-layout-grid\" aria-hidden=\"true\"><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"></rect><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"></rect><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"></rect></svg>","History":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-history\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"></path><path d=\"M3 3v5h5\"></path><path d=\"M12 7v5l4 2\"></path></svg>","ListChecks":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-list-checks\" aria-hidden=\"true\"><path d=\"M13 5h8\"></path><path d=\"M13 12h8\"></path><path d=\"M13 19h8\"></path><path d=\"m3 17 2 2 4-4\"></path><path d=\"m3 7 2 2 4-4\"></path></svg>","ArrowUpRight":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-arrow-up-right\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"></path><path d=\"M7 17 17 7\"></path></svg>","Activity":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-activity\" aria-hidden=\"true\"><path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"></path></svg>","Zap":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-zap\" aria-hidden=\"true\"><path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"></path></svg>","Store":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-store\" aria-hidden=\"true\"><path d=\"M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5\"></path><path d=\"M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244\"></path><path d=\"M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05\"></path></svg>","KeyRound":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-key-round\" aria-hidden=\"true\"><path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"></path><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"></circle></svg>","Settings":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-settings\" aria-hidden=\"true\"><path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"></path><circle cx=\"12\" cy=\"12\" r=\"3\"></circle></svg>","Search":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-search\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"></path><circle cx=\"11\" cy=\"11\" r=\"8\"></circle></svg>","ChevronRight":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-right\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"></path></svg>","CircleCheck":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-circle-check\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"m9 12 2 2 4-4\"></path></svg>","CircleX":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-circle-x\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"></circle><path d=\"m15 9-6 6\"></path><path d=\"m9 9 6 6\"></path></svg>","X":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-x\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"></path><path d=\"m6 6 12 12\"></path></svg>"},products=[{"key":"pm","name":"项目管理","description":"项目、工作项与迭代协同","icon":"SquareKanban","path":"/pm/projects","group":"研发协同"},{"key":"file-parser","name":"文件解析","description":"上传并解析文档、PDF、图片等文件","icon":"FileText","path":"/file-parser","group":"效率工具"},{"key":"docgen","name":"文档生成","description":"一键生成 Word / Excel / PPT / 图片 / PDF","icon":"FileDown","path":"/docgen","group":"效率工具"},{"key":"image","name":"图片处理","description":"预览、转换格式并查看图片元数据","icon":"Image","path":"/image","group":"效率工具"},{"key":"pipeline","name":"流水线","description":"持续集成与持续交付","icon":"GitBranch","path":"/pipeline/pipelines","group":"研发协同"},{"key":"container","name":"容器管理","description":"多集群 Kubernetes 统一管理","icon":"ServerCog","path":"/container/clusters","group":"基础设施"},{"key":"artifact","name":"制品仓库","description":"镜像与二进制制品托管","icon":"Boxes","path":"/artifact/overview","group":"基础设施","comingSoon":true},{"key":"audit","name":"安全审计","description":"操作审计与权限合规","icon":"ShieldCheck","path":"/audit/overview","group":"安全治理","comingSoon":true},{"key":"argo","name":"工作流","description":"基于 Argo Workflows 的通用工作流引擎","icon":"GitGraph","path":"/argo/workflows","group":"基础设施","adminOnly":true}]
+const $=s=>document.querySelector(s),params=new URLSearchParams(location.search),state=params.get('state')||'default',admin=state!=='permission',empty=state==='empty'
+const items=products.filter(p=>!p.comingSoon&&(admin||!p.adminOnly))
+const input=$('input'),modal=$('dialog')
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icons[el.dataset.icon]))
+$('footer').hidden=params.has('capture')
+document.body.classList.toggle('dark',state==='dark'||params.get('theme')==='dark')
+$('#theme').onclick=()=>document.body.classList.toggle('dark')
+if(!admin)$('#role').textContent='普通成员'
+let recent=empty?[]:['pipeline','pm','container','docgen','file-parser','image']
+let group=state==='category'?'效率工具':'概览'
+const groups=['概览',...new Set(items.map(p=>p.group))]
+const shortcuts=[['任务市场','/pipeline/task-kinds','Store'],['凭证管理','/pipeline/credentials','KeyRound'],['账号设置','/user/settings','Settings']]
+const tasks=[['DEV-128','完善网关灰度发布策略','网关服务','进行中'],['OPS-076','排查测试集群镜像拉取失败','容器平台','待处理'],['DEV-126','评审订单服务构建脚本','订单中心','待评审'],['WEB-052','统一项目列表的空状态文案','控制台前端','进行中'],['OPS-073','更新部署环境配置清单','容器平台','待处理']]
+const runs=[['订单服务 · 主干构建','16:28'],['网关服务 · 灰度发布','15:42'],['控制台 · 前端构建','14:16']]
+function historyList(){
+ $('#history').innerHTML=recent.map(k=>items.find(p=>p.key===k)).filter(Boolean).map(p=>'<a href="#'+p.path+'">'+p.name+'</a>').join('')||'<div class="blank">暂无访问记录<button class="link" onclick="reset()">浏览产品</button></div>'
+}
+function reset(){group='概览';input.value='';render();$('#grid a')?.focus()}
+$('#home').onclick=$('#all').onclick=reset
+$('#settings').onclick=$('#account').onclick=()=>location.hash='/user/settings'
+$('#pipeline').onclick=()=>location.hash='/pipeline/pipelines'
+input.value=({search:'PDF',invalid:'产品'.repeat(41),missing:'数据库'})[state]||''
+input.oninput=()=>{group='概览';render()}
+function render(){
+ $('nav').innerHTML=groups.map(g=>'<button class="'+(g===group?'active':'')+'">'+(g==='概览'?icons.LayoutGrid:'')+g+'</button>').join('')
+ $('nav').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{group=groups[i];input.value='';render()})
+ let q=input.value.trim().toLowerCase()
+ $('#all').style.display=group==='概览'&&!q?'none':'flex'
+ $('#grid').innerHTML=(q.length>80?'':items.filter(p=>(group==='概览'||group===p.group)&&(p.name+p.description).toLowerCase().includes(q)).map(p=>'<a href="#'+p.path+'">'+icons[p.icon]+'<div><b>'+p.name+'</b><small>'+p.description+'</small></div></a>').join(''))||'<div class="blank">'+(q.length>80?'搜索词不能超过 80 个字符':'未找到匹配产品')+'<button class="link" onclick="reset()">清空搜索</button></div>'
+}
+function show(title,text){
+ $('#title').textContent=title;$('#detail').textContent=text;modal.showModal()
+}
+function list(){
+ const filter=$('#filter').value
+ const rows=empty?[]:Array.from({length:state==='dense'?60:5},(_,i)=>tasks[i%5]).filter(t=>filter==='全部状态'||filter===t[3])
+ $('#tasks').innerHTML=rows.map(([id,name,project,status],i)=>'<button class="task"><span class="sub">'+(state==='dense'?'DEV-'+(900-i):id)+'</span><span>'+(state==='long'?name.repeat(10):name)+'</span><span class="sub">'+project+'</span><em class="'+(status==='待处理'?'todo':status==='待评审'?'review':'')+'">'+status+'</em></button>').join('')||'<div class="blank">暂无事项<a href="#/pm/projects">进入项目管理 ↗</a></div>'
+ document.querySelectorAll('.task').forEach((b,i)=>b.onclick=()=>show(b.children[1].textContent,[b.firstChild.textContent,...rows[i].slice(2)].join(' · ')))
+}
+$('#filter').onchange=list
+$('#quick').innerHTML=shortcuts.map(([n,path,icon])=>'<a href="#'+path+'">'+icons[icon]+n+ '<span class="end">'+icons.ChevronRight+'</span></a>').join('')
+$('#delivery').innerHTML=empty?'<div class="blank">暂无运行记录</div>':'<div class="panel"><div class="sub">最近 7 次运行成功率</div><strong>85.7%</strong><div id="runs">'+Array.from({length:7},(_,i)=>'<span class="'+(i===5?'fail':'')+'"></span>').join('')+'</div><small>成功 6 次　失败 1 次</small></div>'+runs.map(([n,t],i)=>'<a href="#/pipeline/pipelines" class="run '+(i===1?'failed':'')+'">'+icons[i===1?'CircleX':'CircleCheck']+n+'<span class="end sub">'+t+'</span></a>').join('')
+function route(){
+ const path=location.hash.slice(1),p=items.find(x=>x.path===path)
+ if(modal.open)modal.close()
+ if(!path||path==='/workbench')return
+ if(p){recent=[p.key,...recent.filter(k=>k!==p.key)].slice(0,6);historyList()}
+ show(p?.name||shortcuts.find(x=>x[1]===path)?.[0]||'无访问权限','原型仅演示目标入口，返回后可继续浏览工作台。')
+}
+$('#dismiss').onclick=$('#back').onclick=()=>modal.close()
+modal.onclose=()=>{if(location.hash!=='#/workbench')location.hash='/workbench'}
+onhashchange=route
+historyList();render();list()
+const msg={error:'事项读取失败',network:'网络连接失败',loading:'正在加载事项…'}[state]
+if(msg){$('#filter').disabled=true;$('#tasks').innerHTML='<div class="blank">'+msg+(state==='loading'?'':'<button class="link">重试</button>')+'</div>';if($('#tasks button'))$('#tasks button').onclick=()=>{$('#filter').disabled=false;list()}}
+if(state==='detail'||params.get('overlay')==='task')$('.task')?.click()
+else if(state==='destination'&&(!location.hash||location.hash==='#/workbench'))location.hash='/pipeline/pipelines'
+else route()
+</script></html>

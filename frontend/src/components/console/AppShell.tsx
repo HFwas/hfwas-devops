@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Bell, CircleHelp, Moon, Search, Settings, Sun } from 'lucide-react'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router'
+import { Bell, CircleHelp, House, Moon, Search, Settings, Sun } from 'lucide-react'
+import { Link, Outlet, useLocation, useMatch, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { AppSidebar } from '@/components/console/AppSidebar'
 import { ProductSwitcher } from '@/components/console/ProductSwitcher'
@@ -33,6 +33,8 @@ import { projectContextFromPath } from '@/modules/pm/nav'
 import { resolveActiveProduct } from '@/shared/console/products'
 import { shellSearchCopy } from '@/shared/console/shellSearch'
 import { getConsoleTheme, subscribeConsoleTheme, toggleConsoleTheme } from '@/shared/console/useConsoleTheme'
+import { cn } from '@/lib/utils'
+import { historyKey, recordProduct } from '@/pages/workbench'
 import { useAuthStore } from '@/stores/auth'
 
 export function AppShell() {
@@ -74,6 +76,15 @@ export function AppShell() {
   // 面包屑首项若是当前产品名，则上提到 header 单独展示，避免重复。
   const productName = product && crumbs[0]?.label === product.name ? crumbs[0].label : null
   const trail = productName ? crumbs.slice(1) : crumbs
+  const workbench = !!useMatch('/workbench')
+  const identity = user && historyKey(String(user.id ?? user.username), String(activeTenantId ?? user.tenantId ?? ''))
+  useEffect(() => {
+    if (identity && product && !product.comingSoon && (!product.adminOnly || isAdmin)) {
+      recordProduct(identity, product.key)
+    }
+  }, [identity, product, isAdmin])
+  const [productSearch, setProductSearch] = useState('')
+  useEffect(() => setProductSearch(''), [workbench, identity])
   const searchCopy = shellSearchCopy(location.pathname)
 
   useEffect(() => subscribeConsoleTheme(() => setDark(getConsoleTheme())), [])
@@ -124,9 +135,17 @@ export function AppShell() {
   return (
     <ShellActionsProvider value={setActions}>
       <SidebarProvider className="h-svh min-h-0 flex-col gap-0">
-        <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur">
-          <SidebarTrigger className="-ml-1" aria-label="切换侧栏" />
+        <header className={cn('flex h-(--header-height) shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur', (workbench || product) && 'max-md:overflow-x-auto')}>
+          {!workbench && <SidebarTrigger className="-ml-1" aria-label="切换侧栏" />}
           <ProductSwitcher isAdmin={isAdmin} variant="header" />
+          {product && (
+            <Button asChild variant="secondary" size="sm" className="gap-1.5 px-2 text-xs hover:text-primary">
+              <Link to="/workbench" title="返回工作台" aria-label="工作台">
+                <House aria-hidden="true" />
+                <span className="max-md:sr-only">工作台</span>
+              </Link>
+            </Button>
+          )}
           <Separator orientation="vertical" className="data-[orientation=vertical]:h-4" />
           {productName ? (
             <>
@@ -161,19 +180,19 @@ export function AppShell() {
             </Breadcrumb>
 
             <form
-              className="hidden w-full max-w-sm shrink-0 md:block"
+              className={workbench ? 'hidden w-2/5 max-w-xl md:mr-auto md:block' : 'hidden w-full max-w-sm shrink-0 md:block'}
               onSubmit={(event) => {
                 event.preventDefault()
-                onSearch()
+                if (!workbench) onSearch()
               }}
             >
               <div className="relative">
                 <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  value={keyword}
-                  onChange={(event) => setKeyword(event.target.value)}
-                  placeholder={searchCopy.placeholder}
-                  aria-label={searchCopy.label}
+                  value={workbench ? productSearch : keyword}
+                  onChange={(event) => (workbench ? setProductSearch : setKeyword)(event.target.value)}
+                  placeholder={workbench ? '搜索产品名称或功能' : searchCopy.placeholder}
+                  aria-label={workbench ? '搜索产品' : searchCopy.label}
                   className="h-8 pl-8"
                 />
               </div>
@@ -231,11 +250,13 @@ export function AppShell() {
             </div>
         </header>
         <div className="flex min-h-0 flex-1">
-          <AppSidebar isAdmin={isAdmin} />
+          {!workbench && <AppSidebar isAdmin={isAdmin} />}
           <SidebarInset className="min-h-0 min-w-0 overflow-auto">
-            <div className="flex flex-1 flex-col gap-4 px-4 py-4 md:gap-6 lg:px-6">
-              <Outlet />
-            </div>
+            {workbench ? <Outlet context={{ productSearch, setProductSearch, identity }} /> : (
+              <div className="flex flex-1 flex-col gap-4 px-4 py-4 md:gap-6 lg:px-6">
+                <Outlet />
+              </div>
+            )}
           </SidebarInset>
         </div>
       </SidebarProvider>

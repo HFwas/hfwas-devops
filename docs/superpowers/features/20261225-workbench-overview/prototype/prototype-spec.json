@@ -1,0 +1,239 @@
+{
+  "meta": {
+    "name": "workbench-overview",
+    "version": "0.1",
+    "date": "2026-12-25",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "scale": 2
+    },
+    "source": [
+      "../design.md"
+    ]
+  },
+  "tokens": {
+    "color": {
+      "background": "oklch(1 0 0)",
+      "primary": "oklch(0.55 0.22 235)"
+    },
+    "layout": {
+      "headerHeight": "56px",
+      "gap": "16px"
+    },
+    "radius": {
+      "md": "0.5rem"
+    },
+    "font": {
+      "sans": "system-ui"
+    }
+  },
+  "shell": {
+    "header": "AppShell",
+    "sidebar": "工作台收起"
+  },
+  "pages": [
+    {
+      "id": "P01",
+      "name": "工作台",
+      "route": "/workbench",
+      "hash": "#/workbench",
+      "states": [
+        "default",
+        "category",
+        "search",
+        "empty",
+        "loading",
+        "error",
+        "network",
+        "permission",
+        "invalid",
+        "dense",
+        "long",
+        "dark",
+        "detail",
+        "destination",
+        "missing"
+      ]
+    }
+  ],
+  "overlays": [
+    {
+      "id": "O01",
+      "name": "事项详情",
+      "trigger": "事项行",
+      "states": [
+        "detail"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "ui/card",
+      "shared": "components/ui/card",
+      "usage": [
+        "P01"
+      ]
+    },
+    {
+      "name": "ui/button",
+      "shared": "components/ui/button",
+      "usage": [
+        "P01"
+      ]
+    },
+    {
+      "name": "ui/input",
+      "shared": "components/ui/input",
+      "usage": [
+        "P01"
+      ]
+    },
+    {
+      "name": "ui/dialog",
+      "shared": "components/ui/dialog",
+      "usage": [
+        "P01"
+      ]
+    },
+    {
+      "name": "console/StatusIcon",
+      "shared": "components/console/StatusIcon",
+      "usage": [
+        "P01"
+      ]
+    }
+  ],
+  "navigation": [
+    {
+      "source": "P01",
+      "action": "产品",
+      "to": "ConsoleProduct.path"
+    },
+    {
+      "source": "P01",
+      "action": "事项",
+      "to": "O01"
+    }
+  ],
+  "statusDictionary": {
+    "todo": "待处理",
+    "doing": "进行中",
+    "review": "待评审"
+  },
+  "contract": {
+    "alignmentLevel": "A2",
+    "referenceViewport": {
+      "width": 1440,
+      "height": 900,
+      "scale": 2
+    },
+    "mustMatch": [
+      "layout",
+      "spacing",
+      "typography",
+      "component",
+      "copy",
+      "state"
+    ],
+    "mayDiffer": [
+      "dynamicData",
+      "conditionalVisibility",
+      "responsive",
+      "fontRendering"
+    ],
+    "dataProfile": "workbench-v1"
+  },
+  "acceptance": [
+    {
+      "id": "AC-01",
+      "page": "P01",
+      "state": "default",
+      "criterion": "显示七个可用产品、六条最近访问和个人事项"
+    },
+    {
+      "id": "AC-02",
+      "page": "P01",
+      "state": "category",
+      "criterion": "效率工具筛出三项"
+    },
+    {
+      "id": "AC-03",
+      "page": "P01",
+      "state": "search",
+      "criterion": "PDF 命中两项"
+    },
+    {
+      "id": "AC-04",
+      "page": "P01",
+      "state": "empty",
+      "criterion": "无最近访问及事项，提供产品入口"
+    },
+    {
+      "id": "AC-05",
+      "page": "P01",
+      "state": "loading",
+      "criterion": "显示加载提示"
+    },
+    {
+      "id": "AC-06",
+      "page": "P01",
+      "state": "error",
+      "criterion": "业务失败可重试"
+    },
+    {
+      "id": "AC-07",
+      "page": "P01",
+      "state": "network",
+      "criterion": "网络失败可重试"
+    },
+    {
+      "id": "AC-08",
+      "page": "P01",
+      "state": "permission",
+      "criterion": "普通成员不可见工作流"
+    },
+    {
+      "id": "AC-09",
+      "page": "P01",
+      "state": "invalid",
+      "criterion": "搜索超过 80 字提示并可清空"
+    },
+    {
+      "id": "AC-10",
+      "page": "P01",
+      "state": "dense",
+      "criterion": "长列表可滚动"
+    },
+    {
+      "id": "AC-11",
+      "page": "P01",
+      "state": "long",
+      "criterion": "超长标题截断"
+    },
+    {
+      "id": "AC-12",
+      "page": "P01",
+      "state": "dark",
+      "criterion": "暗色可读"
+    },
+    {
+      "id": "AC-13",
+      "page": "P01",
+      "state": "detail",
+      "criterion": "事项详情可关闭"
+    },
+    {
+      "id": "AC-14",
+      "page": "P01",
+      "state": "destination",
+      "criterion": "产品可返回概览"
+    },
+    {
+      "id": "AC-15",
+      "page": "P01",
+      "state": "missing",
+      "criterion": "搜索无结果可清除"
+    }
+  ]
+}
