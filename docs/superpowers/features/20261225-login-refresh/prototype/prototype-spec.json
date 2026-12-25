@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "name": "login-refresh",
+    "version": "v0.1",
+    "date": "2026-12-25",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "scale": 2
+    },
+    "source": [
+      "../design.md"
+    ]
+  },
+  "tokens": {
+    "source": "frontend/src/styles/themes/default.css",
+    "color": {
+      "primary": "oklch(0.55 0.22 235)",
+      "background": "oklch(1 0 0)"
+    },
+    "layout": {
+      "panelWidth": 856,
+      "formWidth": 360,
+      "breakpoint": 768
+    },
+    "font": {
+      "sans": "system-ui"
+    },
+    "radius": {
+      "panel": 16
+    }
+  },
+  "shell": {
+    "header": "HFWAS DevOps / 登录帮助"
+  },
+  "pages": [
+    {
+      "id": "P01",
+      "name": "账号登录",
+      "route": "/login",
+      "hash": "#/login",
+      "states": [
+        "default",
+        "empty",
+        "loading",
+        "error",
+        "forbidden",
+        "invalid",
+        "long",
+        "visible",
+        "success"
+      ]
+    }
+  ],
+  "overlays": [
+    {
+      "id": "O01",
+      "name": "登录帮助",
+      "trigger": "登录帮助",
+      "states": [
+        "help"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "Button",
+      "shared": "components/ui/button",
+      "usage": [
+        "P01"
+      ]
+    },
+    {
+      "name": "Input",
+      "shared": "components/ui/input",
+      "usage": [
+        "P01"
+      ]
+    },
+    {
+      "name": "Label",
+      "shared": "components/ui/label",
+      "usage": [
+        "P01"
+      ]
+    },
+    {
+      "name": "Dialog",
+      "shared": "components/ui/dialog",
+      "usage": [
+        "P01"
+      ]
+    }
+  ],
+  "acceptance": {
+    "AC1": "P01 default/mobile",
+    "AC2": "P01 empty/invalid/long/visible/loading",
+    "AC3": "O01 help / P01 success",
+    "AC4": "P01 error/forbidden/dark"
+  }
+}

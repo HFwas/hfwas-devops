@@ -1,0 +1,147 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>登录 · HFWAS DevOps</title><style>/* 默认亮/暗主题。主色为冷蓝（hue 235）。规范：docs/frontend/kite-frontend-style-guide.md */
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.141 0.005 285.823);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
+  --primary: oklch(0.55 0.22 235);
+  --primary-foreground: oklch(0.98 0.01 235);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.55 0.22 235);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.141 0.005 285.823);
+  --sidebar-primary: oklch(0.55 0.22 235);
+  --sidebar-primary-foreground: oklch(0.98 0.01 235);
+  --sidebar-accent: oklch(0.967 0.001 286.375);
+  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
+  --sidebar-border: oklch(0.92 0.004 286.32);
+  --sidebar-ring: oklch(0.55 0.22 235);
+  /* 会话内容区固定深色，不随页面亮暗翻转。 */
+  --term-bg: oklch(0.18 0.01 235);
+  --term-fg: oklch(0.85 0.005 235);
+  --term-danger: oklch(0.72 0.17 25);
+  --term-warn: oklch(0.86 0.14 90);
+}
+
+.dark {
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.21 0.006 285.885);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.65 0.18 235);
+  --primary-foreground: oklch(0.15 0.02 235);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: oklch(0.274 0.006 286.033);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.65 0.18 235);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.21 0.006 285.885);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.65 0.18 235);
+  --sidebar-primary-foreground: oklch(0.15 0.02 235);
+  --sidebar-accent: oklch(0.274 0.006 286.033);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.65 0.18 235);
+}
+
+*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--foreground);font:14px system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 14% 94%,color-mix(in srgb,oklch(from var(--primary) l c calc(h + 35)) 16%,transparent),transparent 48%),radial-gradient(ellipse at 95% 82%,color-mix(in srgb,var(--primary) 19%,transparent),transparent 47%),linear-gradient(140deg,color-mix(in srgb,oklch(from var(--primary) l c calc(h + 35)) 5%,transparent),transparent 70%)}
+.waves{position:fixed;bottom:0;left:0;width:100%;height:65%;z-index:-1;color:var(--primary);pointer-events:none}
+header,header b,button,footer,label,.row{display:flex;align-items:center}header,.row{justify-content:space-between}header{padding:24px 3%;height:86px}header b{font-size:20px;gap:10px;letter-spacing:-.5px}header b svg{width:34px;background:linear-gradient(125deg,var(--primary),oklch(from var(--primary) l c calc(h + 35)));color:var(--primary-foreground);padding:5px;border-radius:9px}
+button,input{font:inherit;color:inherit;border:0;background:transparent}button{cursor:pointer;gap:6px;padding:0;justify-content:center}button:hover{color:var(--primary)}button svg{width:18px;height:18px}
+main{margin:auto;width:min(856px,94%);padding:28px 0 58px}h1{text-align:center;font-size:44px;margin:0;line-height:1.3;letter-spacing:-1.5px}h1 span{color:transparent;background:linear-gradient(110deg,var(--primary),oklch(from var(--primary) l c calc(h + 35)));background-clip:text}
+.sub{text-align:center;margin:14px 0 40px;font-size:16px;letter-spacing:1px;color:color-mix(in srgb,var(--foreground) 70%,transparent)}
+.panel{display:grid;grid-template-columns:1fr 472px;border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 22px 70px -26px color-mix(in srgb,oklch(from var(--primary) l c calc(h + 35)) 26%,transparent),0 0 0 1px var(--border)}
+aside{display:grid;align-items:center;overflow:hidden;background:linear-gradient(150deg,color-mix(in srgb,var(--primary) 4%,var(--card)),color-mix(in srgb,oklch(from var(--primary) l c calc(h + 35)) 11%,var(--card)));border-right:1px solid var(--border)}.art{width:100%}
+form{padding:48px 56px 50px;min-width:0}h2{font-size:24px;margin:0 0 32px;line-height:32px}label{font-weight:500;margin-bottom:9px}input{width:100%;height:46px;padding:0 14px;border:1px solid color-mix(in srgb,var(--input),var(--muted-foreground) 22%);border-radius:6px;outline:none;background:var(--background)}input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 12%,transparent)}input[aria-invalid=true]{border-color:var(--destructive)}
+.row{margin-top:20px}.row button{margin-bottom:9px;color:var(--primary);font-size:13px}.pass{position:relative}.pass input{padding-right:48px}.pass button{position:absolute;right:0;top:0;width:46px;height:46px;color:var(--muted-foreground)}
+#msg{color:var(--destructive);min-height:36px;padding:7px 0;font-size:13px;overflow-wrap:anywhere}.submit{background:var(--primary);width:100%;height:46px;border-radius:6px;color:var(--primary-foreground);font-size:16px;font-weight:600}.submit:hover{filter:brightness(1.08);color:var(--primary-foreground)}.submit:disabled{opacity:.65;cursor:wait}
+footer{font-size:12px;color:var(--muted-foreground);justify-content:center;padding:24px}
+dialog{width:min(380px,90%);border:none;background:var(--card);color:inherit;padding:28px;border-radius:14px}dialog::backdrop{background:color-mix(in srgb,var(--foreground) 26%,transparent)}dialog p{line-height:1.8;margin:0 0 24px}dialog h2{margin-bottom:14px}
+@media(max-width:900px){.panel{grid-template-columns:1fr 430px}form{padding:40px}}@media(max-width:767px){header{padding:16px 20px;height:68px}header b{font-size:17px}main{width:min(430px,91%)}aside{display:none}.panel{display:block}form{padding:32px 24px}h1{font-size:clamp(24px,7vw,32px)}.sub{font-size:13px;letter-spacing:0;margin:10px 0 28px}h2{font-size:22px;margin-bottom:22px}}
+</style><body>
+<svg class="waves" aria-hidden="true" viewBox="0 0 1440 600" preserveAspectRatio="none" fill="none" stroke="currentColor"><path opacity=".075" d="M-50 95 C340 160 280 770 829 542 S1310 168 1520 50"/><path opacity=".075" d="M-50 106 C340 163 280 761 829 537 S1310 179 1520 60"/><path opacity=".075" d="M-50 117 C340 166 280 752 829 532 S1310 190 1520 70"/><path opacity=".075" d="M-50 128 C340 169 280 743 829 527 S1310 201 1520 80"/><path opacity=".075" d="M-50 139 C340 172 280 734 829 522 S1310 212 1520 90"/><path opacity=".075" d="M-50 150 C340 175 280 725 829 517 S1310 223 1520 100"/><path opacity=".075" d="M-50 161 C340 178 280 716 829 512 S1310 234 1520 110"/><path opacity=".075" d="M-50 172 C340 181 280 707 829 507 S1310 245 1520 120"/><path opacity=".075" d="M-50 183 C340 184 280 698 829 502 S1310 256 1520 130"/><path opacity=".075" d="M-50 194 C340 187 280 689 829 497 S1310 267 1520 140"/><path opacity=".075" d="M-50 205 C340 190 280 680 829 492 S1310 278 1520 150"/><path opacity=".075" d="M-50 216 C340 193 280 671 829 487 S1310 289 1520 160"/><path opacity=".075" d="M-50 227 C340 196 280 662 829 482 S1310 300 1520 170"/><path opacity=".075" d="M-50 238 C340 199 280 653 829 477 S1310 311 1520 180"/><path opacity=".075" d="M-50 249 C340 202 280 644 829 472 S1310 322 1520 190"/><path opacity=".075" d="M-50 260 C340 205 280 635 829 467 S1310 333 1520 200"/><path opacity=".075" d="M-50 271 C340 208 280 626 829 462 S1310 344 1520 210"/><path opacity=".075" d="M-50 282 C340 211 280 617 829 457 S1310 355 1520 220"/><path opacity=".075" d="M-50 293 C340 214 280 608 829 452 S1310 366 1520 230"/><path opacity=".075" d="M-50 304 C340 217 280 599 829 447 S1310 377 1520 240"/><path opacity=".075" d="M-50 315 C340 220 280 590 829 442 S1310 388 1520 250"/><path opacity=".075" d="M-50 326 C340 223 280 581 829 437 S1310 399 1520 260"/><path opacity=".075" d="M-50 337 C340 226 280 572 829 432 S1310 410 1520 270"/><path opacity=".075" d="M-50 348 C340 229 280 563 829 427 S1310 421 1520 280"/></svg>
+<header><b><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M4 5v14M20 5v14M4 12h16"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>HFWAS DevOps</b><button type="button" onclick="help.showModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 16v2"/></svg>登录帮助</button></header>
+<main><h1>一站式 <span>DevOps</span> 平台</h1><p class="sub">从项目协作、流水线构建到容器部署</p>
+<section class="panel"><aside><svg viewBox="0 0 380 340" aria-hidden="true" class="art">
+<defs>
+<linearGradient id="top" x2="1" y2=".7"><stop stop-color="var(--primary-foreground)"/><stop offset=".52" stop-color="var(--primary)"/><stop offset="1" stop-color="oklch(from var(--primary) l c calc(h + 35))"/></linearGradient>
+<linearGradient id="side"><stop stop-color="var(--primary)"/><stop offset=".49" stop-color="oklch(from var(--primary) l c calc(h + 35))"/><stop offset=".5" stop-color="var(--primary)"/><stop offset="1" stop-color="oklch(from var(--primary) l c calc(h + 35))"/></linearGradient>
+<linearGradient id="ice" x2=".8" y2="1"><stop stop-color="var(--background)"/><stop offset="1" stop-color="var(--primary)" stop-opacity=".25"/></linearGradient>
+<filter id="glow" x="-60%" y="-80%" width="220%" height="260%"><feGaussianBlur stdDeviation="13"/></filter>
+<path id="tile" d="M-93 -7 -13 -51 Q0 -58 13 -51 L93 -7 Q105 0 93 7 L13 51 Q0 58 -13 51 L-93 7 Q-105 0 -93 -7Z"/>
+<path id="depth" d="M-99 0V14 Q-99 18 -93 21 L-13 65 Q0 72 13 65 L93 21 Q99 18 99 14V0Z"/>
+<g id="glass"><use href="#depth" fill="url(#side)" opacity=".42"/><use href="#tile" fill="url(#ice)" stroke="var(--background)" stroke-width="2"/></g>
+<g id="sat"><use href="#depth" fill="url(#side)" opacity=".45"/><use href="#tile" fill="var(--background)" stroke="var(--background)" stroke-width="4"/></g>
+</defs>
+<g fill="none" stroke="var(--primary)" stroke-opacity=".45" stroke-width="1.2">
+<path d="M-20 188 66 235 300 106 415 170M-24 166 64 118 309 254 410 198M78 340 190 278 320 350M60 -10 190 62 313 -6" stroke-dasharray="4 5"/>
+<path d="M-10 242 82 292Q93 298 104 292L348 157Q360 150 348 143L86 -2M-30 121 276 290Q287 296 298 290L403 232M28 155 240 37 402 125"/>
+</g>
+<g fill="var(--primary)" stroke="var(--background)" stroke-width="2"><circle cx="65" cy="235" r="4"/><circle cx="93" cy="295" r="4"/><circle cx="191" cy="278" r="4"/><circle cx="294" cy="113" r="4"/><circle cx="240" cy="37" r="4"/><circle cx="137" cy="239" r="4"/><circle cx="263" cy="283" r="4"/><circle cx="307" cy="73" r="4"/><circle cx="30" cy="155" r="4"/></g>
+<g transform="translate(190,208)">
+<use href="#tile" y="36" fill="oklch(from var(--primary) l c calc(h + 35))" opacity=".32" filter="url(#glow)"/>
+<use href="#glass"/><use href="#glass" y="-33"/>
+<use href="#tile" y="-48" fill="var(--primary)" opacity=".52" filter="url(#glow)"/>
+<use href="#depth" y="-72" fill="url(#side)"/><use href="#tile" y="-72" fill="url(#top)" stroke="var(--background)" stroke-width="1.5"/>
+<g transform="translate(0 -72) matrix(.88 .49 -.88 .49 0 0)" stroke="var(--primary-foreground)" stroke-width="9" stroke-linecap="round" fill="none"><path d="M-22 -23V23M22 -23V23M-22 0H22"/><circle r="8" stroke-width="5" fill="var(--primary)"/></g>
+</g>
+<g stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<g transform="translate(65 104)"><use href="#sat" transform="scale(.39)"/><path d="m-9 -5 -7 5 7 5m18 -10 7 5 -7 5M3 -8 -3 8"/></g>
+<g transform="translate(310 213)"><use href="#sat" transform="scale(.39)"/><path d="m-10 0 7 6 14 -13"/></g>
+<g transform="translate(279 60)"><use href="#sat" transform="scale(.32)"/><circle cx="-8" cy="0" r="3"/><circle cx="8" cy="-5" r="3"/><circle cx="8" cy="5" r="3"/><path d="M-5 0H5M-3 0Q0 -5 5 -5M-3 0Q0 5 5 5"/></g></g>
+</svg></aside><form autocomplete="off"><h2>账号密码登录</h2>
+<label for="account">账号</label><input id="account" placeholder="请输入账号" aria-describedby="msg">
+<div class="row"><label for="pw">密码</label><button type="button" onclick="help.showModal()">忘记密码？</button></div>
+<div class="pass"><input id="pw" type="password" placeholder="请输入密码" aria-describedby="msg"><button id="eye" type="button" aria-label="显示密码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M3 3l18 18"/></svg></button></div>
+<div id="msg" role="alert"></div><button class="submit">登录</button></form></section></main>
+<footer>© 2026 HFWAS DevOps</footer>
+<dialog id="help" aria-labelledby="ht"><h2 id="ht">登录帮助</h2><p>请使用平台管理员分配的账号登录。若忘记密码或账号被停用，请联系管理员重置密码或恢复访问权限。</p><button class="submit" onclick="help.close()">知道了</button></dialog>
+<script>
+const q=new URLSearchParams(location.search),state=q.get('state'),form=document.querySelector('form'),submit=form.querySelector('.submit')
+document.documentElement.classList.toggle('dark',q.get('theme')==='dark')
+eye.onclick=()=>{const show=pw.type==='password';pw.type=show?'text':'password';slash.style.display=show?'none':'';eye.ariaLabel=show?'隐藏密码':'显示密码'}
+function error(message,el){msg.textContent=message;if(el){el.setAttribute('aria-invalid','true');el.focus()}}
+function busy(){submit.disabled=true;submit.textContent='登录中…'}
+function done(){submit.disabled=false;submit.textContent='返回登录';msg.style.color='var(--primary)';msg.textContent='登录成功，正在前往工作台';form.onsubmit=e=>{e.preventDefault();location.href=location.pathname+'#/login'}}
+form.oninput=()=>{msg.textContent='';for(const el of [account,pw])el.removeAttribute('aria-invalid')}
+form.onsubmit=e=>{e.preventDefault();if(!account.value.trim())return error('请输入账号',account);if(account.value.trim().length>100)return error('账号不能超过 100 个字符',account);if(!pw.value.trim())return error('请输入密码',pw);busy();setTimeout(done,800)}
+if(['loading','error','forbidden','visible','success'].includes(state)){account.value='lin.xiaoyu';pw.value='DemoOnly86'}
+if(state==='invalid')error('请输入账号',account)
+if(state==='long'){account.value='研发协作组'.repeat(21);error('账号不能超过 100 个字符',account)}
+if(state==='loading')busy()
+if(state==='success')done()
+if(state==='visible')eye.click()
+if(state==='error')error('账号或密码错误，请重试')
+if(state==='forbidden')error('账号已停用，请联系管理员')
+if(q.get('overlay')==='help')help.showModal()
+</script></body></html>

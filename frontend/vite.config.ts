@@ -16,11 +16,11 @@ export default defineConfig({
     port: 5173,
     allowedHosts: true,
     hmr: {
-      clientPort: 5173,
+      clientPort: Number(process.env.LOCAL_VITE_PORT || 5173),
     },
     proxy: {
       '/api/': {
-        target: 'http://localhost:8089',
+        target: process.env.LOCAL_API_TARGET || 'http://localhost:8089',
         changeOrigin: true,
         ws: true,
         rewrite: (p) => p.replace(/^\/api/, ''),

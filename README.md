@@ -1,7 +1,7 @@
 # HFWAS DevOps
 
 > 日期：2026-12-25
-> 版本：v0.14
+> 版本：v0.15
 
 ### 变更记录
 
@@ -21,6 +21,7 @@
 | v0.12 | 2026-12-15 | 恢复本地密码认证，调整 Compose 与 Helm 入口 |
 | v0.13 | 2026-12-16 | 删除短密钥示例，默认使用自动生成的密钥 |
 | v0.14 | 2026-12-25 | 清理下线产品相关引用 |
+| v0.15 | 2026-12-25 | 新增宿主机联调脚本和独立数据库登录说明 |
 
 ---
 
@@ -200,28 +201,18 @@ hfwas-devops/
 
 ### 一键启动（推荐）
 
-```bash
-# 首次或依赖变更时
-./scripts/start-dev.sh --build --install
-
-# 日常开发
-./scripts/start-dev.sh
-```
-
-脚本会通过 Docker Compose 启动后端、前端和 MySQL。构建产物在 `artifacts/`，日志在 `logs/`。`Ctrl+C` 退出时会停止全部容器。Docker Desktop 需已启动。宿主机热更新请用 `scripts/start-backend.sh` / `scripts/start-frontend.sh`。
-
-| 服务 | 地址 |
-|------|------|
-| 统一入口（Nginx） | http://localhost:8000 |
-| 前端（nginx） | http://localhost:80 |
-| 后端 API | http://localhost:8089 |
-| 健康检查 | http://localhost:8089/health/check |
-
-停止服务：
+先启动 Docker（使用 Colima 时执行 `colima start`），在仓库根目录执行：
 
 ```bash
-./scripts/stop-dev.sh
+./scripts/start-local.sh
 ```
+
+脚本编译 Java 后端，首次安装前端依赖，启动 Vite 和独立的 MySQL 8 容器。看到前后端地址后打开 [登录页](http://127.0.0.1:5173/login)。首次下载依赖和初始化数据库需要一些时间。
+
+- 空库管理员为 `admin`。可在首次启动前设置 `AUTH_ADMIN_PASSWORD`，否则脚本自动生成密码，执行 `cat ~/.config/hfwas-devops/local-admin-password` 查看。已有账号不会重置。
+- 后端默认使用 `18089`，前端使用 `5173`。端口冲突时可执行 `BACKEND_PORT=18090 FRONTEND_PORT=5174 ./scripts/start-local.sh`。Vite 自动代理 `/api/`，可访问 [就绪检查](http://127.0.0.1:5173/api/health/ready)。
+- 按 Ctrl+C 停止本次前后端和数据库容器。数据保留在 `hfwas-local-mysql-data` 卷，独立于 Compose。日志见 `logs/local-backend.log` 和 `logs/local-frontend.log`。
+- 该入口不安装可选的 OCR、文档生成和图片处理工具。需使用相应功能时请另行配置依赖。
 
 ### 分别启动
 
@@ -242,16 +233,9 @@ hfwas-devops/
 
 ### 首次登录
 
-启动前注入 AUTH_ADMIN_PASSWORD。仅当用户表为空且密码非空时创建 admin。登录地址 http://localhost:8000/login 。开发环境未配置 AUTH_JWT_SECRET 时重启随机生成新密钥。固定密钥至少 32 字节，多实例共用密钥和数据库。令牌有效期一小时，注销立即撤销。
+使用一键脚本时自动提供初始口令，单独启动后端时需设置 `AUTH_ADMIN_PASSWORD`。仅当用户表为空且密码非空时创建 admin。本地联调地址 http://127.0.0.1:5173/login 。开发环境未配置 AUTH_JWT_SECRET 时重启随机生成新密钥。固定密钥至少 32 字节，多实例共用密钥和数据库。令牌有效期一小时，注销立即撤销。
 
 Helm 通过受保护的 values 文件提供 config.adminPassword 与 config.jwtSecret，Windows Desktop 入口 http://localhost:30080/login 。升级前释放原网关占用的端口。旧身份服务密码不会迁移，开发库使用空库执行 Flyway。已有用户不会重置密码。
-
---------|------|------|
-| `admin` | `admin123` | 平台管理员 |
-
-登录页：http://localhost:8000/user/login
-
-> 生产环境务必修改 JWT Secret 与默认密码。本地开发库可随时删除 `./data/hfwas-devops.db` 重建。
 
 ---
 
