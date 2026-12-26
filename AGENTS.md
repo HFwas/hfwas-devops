@@ -1,7 +1,7 @@
 # Agent instructions
 
-> 日期：2026-12-25
-> 版本：v0.27
+> 日期：2026-12-26
+> 版本：v0.28
 
 ### 变更记录
 
@@ -34,8 +34,11 @@
 | v0.25 | 2026-10-20 | 迁移编号修正：目录已用到 `17-clone-job-config.sql`，下一个编号为 `18`；补充分支内新增迁移前先复核目录最大编号 |
 | v0.26 | 2026-10-21 | 数据库切换为 MySQL 8 + Flyway：删除 SQLite/embedded/external 双模式，迁移文件改为 `backend/db-migration` 下的 `Vn__*.sql`，重建库不迁旧数据 |
 | v0.27 | 2026-12-25 | 清理下线产品相关引用 |
+| v0.28 | 2026-12-26 | 统一 PM 原型入口，要求新功能开发前检查工作区与暂存区 |
 
 ---
+
+> 项目管理（PM）统一使用 `docs/product/06-prototype/pm/index.html`（默认 `#/overview`）作为原型入口。后续 PM 需求直接修改该原型，不再为每次需求输出独立原型；功能文档记录变更并链接统一入口，历史专题原型仅供参考。
 
 HFWAS DevOps：从 0 到 1 的 DevOps 平台。后端 Spring Boot 3 / Java 21。前端 `frontend/` 为 React 19 + Tailwind v4 + shadcn/ui，必须遵守「前端」一节与 `docs/frontend/ai-collaboration-frontend.md`。Cursor 额外规则在 `.cursor/rules/`。
 
@@ -278,6 +281,8 @@ Docker 容器访问宿主机代理用 `host.docker.internal:7890`，不要把 `1
 - 仅 `@` 引用其它文件的薄封装（如 `CLAUDE.md`）不必单独做版本表。
 
 ## Git 操作
+
+开始每个新功能前，运行 `git status --short --untracked-files=all`，确认工作区和暂存区干净。若有遗留改动，先核对归属，按授权单独处理，或使用干净的独立 worktree 开发。不得为清空状态丢弃用户改动。
 
 禁止自动 commit 和 push。所有 commit 和 push 须在用户明确指令下执行。
 

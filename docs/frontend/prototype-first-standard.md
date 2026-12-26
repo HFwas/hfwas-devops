@@ -1,7 +1,7 @@
 # 前端原型先行规范
 
-> 日期：2026-10-18
-> 版本：v0.2
+> 日期：2026-12-26
+> 版本：v0.3
 > 状态：强制。任何新增或改版前端页面，未完成并通过评审的原型不得进入实现阶段。
 > 关联：[ai-collaboration-frontend.md](./ai-collaboration-frontend.md) v0.7、[kite-frontend-style-guide.md](./kite-frontend-style-guide.md)、[shared-ui-patterns.md](./shared-ui-patterns.md)、[visual-regression-checklist.md](./visual-regression-checklist.md)、[prototype-contract-template.md](./prototype-contract-template.md)、[产品原型索引](../product/06-prototype/prototype-index.md)
 
@@ -11,8 +11,11 @@
 |------|------|----------|
 | v0.1 | 2026-10-18 | 初版：调研 v0 / Lovable / Figma Make / OpenUI / html.to.design / Spec Kit / Playwright 视觉回归后，建立「原型规格 → 高保真可点击原型 → 评审冻结 → 实现 → 视觉校验」门禁与交付物标准 |
 | v0.2 | 2026-10-18 | 新增原型 / 前端 / 设计系统权责矩阵与实现参照清单；新增 A0–A3 对齐等级、偏差分类模板、视觉验收数据 profile 与共享组件对账要求；补外部参考与落地检查项 |
+| v0.3 | 2026-12-26 | 明确 PM 页面沿用统一原型 |
 
 ---
+
+> 项目管理（PM）统一原型入口：`docs/product/06-prototype/pm/index.html`（默认 `#/overview`）。后续 PM 需求直接在该原型上修改，功能目录记录设计、测试、变更和进度并链接统一入口，不再为每次需求新建额外原型。历史专题原型保留为参考。
 
 ## 1. 结论
 

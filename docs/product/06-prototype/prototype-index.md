@@ -1,7 +1,7 @@
 # 产品原型索引
 
-> 日期：2026-12-25
-> 版本：v0.15
+> 日期：2026-12-26
+> 版本：v0.16
 > 状态：部分完成
 > 数据来源：`docs/pipeline/prototype/`、`docs/pipeline/pipeline-management-ui-prototype.md`、`docs/pipeline/pipeline-management-prototype-spec.md`
 
@@ -24,6 +24,7 @@
 | v0.13 | 2026-10-20 | PM 原型升级 v1.8：评审修复、画板扩至 54 张（含 1280 宽度） |
 | v0.14 | 2026-10-20 | PM 原型升级 v1.9：复评 4 个阻断项修复，画板重出 |
 | v0.15 | 2026-12-25 | 清理下线产品相关引用 |
+| v0.16 | 2026-12-26 | 标明 PM 历史专题资产仅供参考 |
 
 ---
 
@@ -73,7 +74,7 @@
 | 设计 | [PM 文档索引](../../pm/README.md)、[pm-design.md](../../pm/pm-design.md)（v2.0） |
 | 交互 | 单文件可点击原型；总览 + 项目类型导航 + 工作项列表 + 可编辑详情 + 视图配置 + 批量编辑/导入/导出 + 批量操作配置 |
 | 截图 | `docs/product/06-prototype/pm/shots/01~54*.png`（其中 52–54 为 1280×800 @2x，其余 1440×900 @2x） |
-| 专题资产 | [工作台改版](../../superpowers/features/20261019-pm-workbench-redesign/prototype/index.html)、[事项类型](../../superpowers/features/20261019-pm-work-item-types/prototype/index.html) |
+| 历史专题资产（仅供参考） | [工作台改版](../../superpowers/features/20261019-pm-workbench-redesign/prototype/index.html)、[事项类型](../../superpowers/features/20261019-pm-work-item-types/prototype/index.html) |
 | 待建能力 | 看板列映射、迭代燃尽、工时与容量、自动化规则 |
 
 > 总览 `#/overview` 是 PM 模块唯一原型入口。左侧工作项类型来自项目启用方案，类型数量合计与「全部工作项」一致；列表显示列、搜索字段、筛选字段由视图配置驱动；筛选用「字段 + 操作符 + 值」配合 AND/OR 与条件组；详情支持标题、描述与高频属性内联编辑、Markdown 描述编辑/预览、状态流转、评论与活动；批量动作可配置启停、角色、上限、确认与字段白名单。
