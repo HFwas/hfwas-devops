@@ -36,13 +36,13 @@ import type {
   ResolvedFieldOption,
   StatusDefinition,
 } from '@/modules/pm/types'
-import { PRIORITY_OPTIONS, typeLabel } from '@/modules/pm/types'
+import { PRIORITY_OPTIONS, systemFieldProp, typeLabel } from '@/modules/pm/types'
 import { buildColumnCatalog, renderPmCell, type CellContext } from '@/modules/pm/utils/columns'
 import { cropFilterTree, emptyFilterTree, filterTreeToChips } from '@/modules/pm/utils/filterTree'
 import { asId } from '@/modules/pm/utils/id'
 import { effectiveConfig, pruneSelection } from '@/modules/pm/utils/listUrlState'
 import { buildQuerySpec, estimateCountSpec } from '@/modules/pm/utils/querySpec'
-import { defaultViewConfig, builtInView, configToSavedColumns, isBuiltInView, isViewDirty, normalizeSavedView } from '@/modules/pm/utils/viewConfig'
+import { typeLayout, defaultViewConfig, builtInView, configToSavedColumns, isBuiltInView, isViewDirty, normalizeSavedView } from '@/modules/pm/utils/viewConfig'
 import { resolveRouteProjectId } from '@/modules/pm/utils/projectRoute'
 import { useWorkItemPeople } from '@/modules/pm/hooks/useWorkItemPeople'
 import { useAuthStore } from '@/stores/auth'
@@ -185,9 +185,10 @@ export function WorkItemListPage() {
   const viewSaved = savedViews.find((view) => String(view.id) === viewParam)
   const normalizedSaved = useMemo(() => viewSaved ? normalizeSavedView(viewSaved) : null, [viewSaved])
   const builtIn = builtInView(viewParam)
+  const layoutFields = typeCode ? fieldsQuery.data : undefined
   const fallbackConfig = useMemo(
-    () => normalizedSaved?.config ?? builtIn?.config ?? defaultViewConfig(),
-    [normalizedSaved, builtIn],
+    () => normalizedSaved?.config ?? typeLayout(builtIn?.config ?? defaultViewConfig(), layoutFields),
+    [normalizedSaved, builtIn, layoutFields],
   )
   const baselineTree = useMemo(
     () => normalizedSaved?.filterTree ?? emptyFilterTree(),
@@ -204,8 +205,8 @@ export function WorkItemListPage() {
     [activeSavedView],
   )
   const activeFallbackConfig = useMemo(
-    () => activeNormalized?.config ?? activeBuiltIn?.config ?? defaultViewConfig(),
-    [activeNormalized, activeBuiltIn],
+    () => activeNormalized?.config ?? typeLayout(activeBuiltIn?.config ?? defaultViewConfig(), layoutFields),
+    [activeNormalized, activeBuiltIn, layoutFields],
   )
   const activeBaselineTree = useMemo(
     () => activeNormalized?.filterTree ?? emptyFilterTree(),
@@ -256,7 +257,7 @@ export function WorkItemListPage() {
     viewId: activeView,
     filterTree: state.filterTree,
     q: state.q,
-    searchFields: activeConfig.searchFields,
+    searchFields: activeConfig.searchFields, optionLabels,
     sort: displayConfig.sort,
     page: state.page,
     size: state.size,
@@ -266,7 +267,7 @@ export function WorkItemListPage() {
     riskHighValue,
     enabledTypeCodes: enabledTypes.map((type) => type.code),
   }), [projectId, typeCode, activeView, state.filterTree, state.q, activeConfig.searchFields, displayConfig.sort,
-    state.page, state.size, currentUser?.id, users, catalog, riskHighValue, enabledTypes])
+    state.page, state.size, currentUser?.id, users, catalog, optionLabels, riskHighValue, enabledTypes])
 
   const itemsQuery = useQuery({
     queryKey: ['pm-work-items', projectId, typeParam, spec],
@@ -396,17 +397,26 @@ export function WorkItemListPage() {
 
   const newType = typeCode || createType || enabledTypes[0]?.code || 'task'
   const [createFields, setCreateFields] = useState<Record<string, string>>({})
-  const required = fields.filter(f => !f.systemFlag && f.requiredFlag === 1 &&
-    (typeCode || f.applicableTypes?.includes(newType)))
+  const creation = useQuery({
+    queryKey: ['pm-list-fields', projectId, newType],
+    queryFn: () => pmFieldApi.list(projectId!, newType),
+    enabled: createOpen && !!projectId,
+  })
+  const visible = (creation.data ?? []).filter(f => f.showInCreate && !['title', 'type_code'].includes(f.fieldKey))
+  const required = visible.filter(f => f.requiredFlag === 1 && f.fieldKey !== 'status')
+  const filled = visible.filter(f => createFields[f.fieldKey]?.trim())
   const createItem = useMutation({
     mutationFn: () => pmWorkItemApi.save({
       projectId: projectId!,
       typeCode: newType,
-      ...(required.length ? { customFields: Object.fromEntries(required.map(f => {
+      ...Object.fromEntries(filled.filter(f => f.systemFlag).map(f => [
+        f.fieldKey === 'end_time' ? 'endTime' : systemFieldProp(f.fieldKey), createFields[f.fieldKey].trim(),
+      ])),
+      customFields: Object.fromEntries(filled.filter(f => !f.systemFlag).map(f => {
         const raw = createFields[f.fieldKey]?.trim()
         return [f.fieldKey, f.fieldType === 'MULTI_SELECT' ? raw.split(',').map(v => v.trim())
           : f.fieldType === 'BOOLEAN' ? raw === 'true' : raw]
-      })) } : {}),
+      })),
       title: createTitle.trim(),
     }),
     onSuccess: async () => {
@@ -472,7 +482,7 @@ export function WorkItemListPage() {
       viewId: activeView,
       filterTree: tree,
       q: state.q,
-      searchFields: activeConfig.searchFields,
+      searchFields: activeConfig.searchFields, optionLabels,
       sort: displayConfig.sort,
       page: 1,
       size: 1,
@@ -484,7 +494,7 @@ export function WorkItemListPage() {
     })))
     return Number(result.total)
   }, [projectId, typeCode, activeView, state.q, activeConfig.searchFields, displayConfig.sort,
-    currentUser?.id, users, catalog, riskHighValue, enabledTypes])
+    currentUser?.id, users, catalog, optionLabels, riskHighValue, enabledTypes])
 
   if (!projectId) {
     return <p className="text-sm text-destructive">项目地址无效</p>
@@ -833,7 +843,7 @@ export function WorkItemListPage() {
       />
 
       <Dialog open={createOpen} onOpenChange={open => { setCreateOpen(open); if (!open) setCreateFields({}) }}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>新建工作项</DialogTitle>
           </DialogHeader>
@@ -860,15 +870,22 @@ export function WorkItemListPage() {
                 placeholder="简要说明"
               />
             </div>
-            {required.map(f => {
+            {creation.isError && <p role="alert">字段加载失败，请重新打开</p>}
+            {visible.map(f => {
+              if (f.fieldKey === 'status') return <div key="status" className="text-sm">
+                状态 · {statusesQuery.data?.[newType]?.find(s => s.isInitial)?.statusName ?? '工作流初始状态'}
+              </div>
               const setValue = (value: string) => setCreateFields(prev => ({ ...prev, [f.fieldKey]: value }))
-              const options = f.fieldType === 'BOOLEAN'
+              const options = f.fieldType === 'USER' ? users.map(u => ({ value: String(u.id), label: u.displayName || u.username }))
+                : f.fieldType === 'MODULE' ? (modulesQuery.data ?? []).map(m => ({ value: String(m.id), label: m.name }))
+                : f.fieldType === 'PRIORITY' ? PRIORITY_OPTIONS
+                : f.fieldType === 'BOOLEAN'
                 ? [{ value: 'true', label: '是' }, { value: 'false', label: '否' }]
                 : fieldOptionsQuery.data?.[f.fieldKey] ?? []
               return (
                 <div key={f.fieldKey} className="flex flex-col gap-1.5">
-                  <Label htmlFor={`pm-create-${f.fieldKey}`}>{f.fieldName}（必填）</Label>
-                  {['SELECT', 'BOOLEAN'].includes(f.fieldType) ? (
+                  <Label htmlFor={`pm-create-${f.fieldKey}`}>{f.fieldName}{f.requiredFlag === 1 && '（必填）'}</Label>
+                  {['SELECT', 'BOOLEAN', 'USER', 'MODULE', 'PRIORITY'].includes(f.fieldType) ? (
                     <Select value={createFields[f.fieldKey] ?? ''} onValueChange={setValue}>
                       <SelectTrigger id={`pm-create-${f.fieldKey}`}><SelectValue placeholder="请选择" /></SelectTrigger>
                       <SelectContent>{options.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
@@ -888,7 +905,7 @@ export function WorkItemListPage() {
             <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>取消</Button>
             <Button
               type="button"
-              disabled={createItem.isPending || !createTitle.trim() || required.some(f => !createFields[f.fieldKey]?.trim())}
+              disabled={!creation.isSuccess || creation.isFetching || createItem.isPending || !createTitle.trim() || required.some(f => !createFields[f.fieldKey]?.trim())}
               onClick={() => createItem.mutate()}
             >
               创建

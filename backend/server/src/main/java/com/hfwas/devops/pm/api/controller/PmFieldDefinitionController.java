@@ -56,6 +56,9 @@ public class PmFieldDefinitionController {
     @OperLog(module = "pm", action = "save", bizType = "field_definition", summary = "保存字段定义", bizId = "#result.data")
     @PostMapping("/save")
     public BaseResult<Long> save(@RequestBody FieldDefinitionSaveDto dto) {
+        if (dto.getDefinition() == null || dto.getDefinition().getProjectId() == null && dto.getDefinition().getId() == null) {
+            throw new com.hfwas.devops.common.error.BizException(com.hfwas.devops.common.error.ResultCode.PROJECT_ID_REQUIRED);
+        }
         return BaseResult.ok(fieldDefinitionService.save(dto.getDefinition(), dto.getOptions()));
     }
 

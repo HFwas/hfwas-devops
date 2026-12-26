@@ -7,8 +7,8 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ResultCode } from '@/shared/errors/resultCode'
 import { tenantMemberApi } from '@/modules/user/api'
-import { pmFieldApi, pmProjectApi, pmProjectIssueTypeApi } from '../api'
-import { FIELD_TYPE_LABELS } from '../types'
+import { pmProjectApi, pmProjectIssueTypeApi } from '../api'
+import { FieldSettings } from './FieldSettings'
 import { resolveRouteProjectId } from '../utils/projectRoute'
 
 export function useProjectTypes(projectId: string) {
@@ -35,14 +35,22 @@ export function SettingsHeading({
   const navigate = useNavigate()
   return (
     <div className="flex items-center gap-3">
-      <h1 className="text-lg font-semibold">{title}</h1>
+      {title && <h1 className="text-lg font-semibold">{title}</h1>}
       <Select
         value={typeCode}
         onValueChange={(code) =>
           navigate(`/pm/projects/${projectId}/settings/${section}/${encodeURIComponent(code)}`)
         }
       >
-        <SelectTrigger size="sm" aria-label="事项类型" className="max-w-56">
+        <SelectTrigger
+          size="sm"
+          aria-label="事项类型"
+          className={
+            section === 'fields'
+              ? 'max-w-56 border-transparent bg-transparent text-lg font-semibold shadow-none'
+              : 'max-w-56'
+          }
+        >
           <SelectValue placeholder={typeCode} />
         </SelectTrigger>
         <SelectContent>
@@ -106,25 +114,20 @@ export function SettingsPage({ section }: { section: keyof typeof names }) {
   const params = useParams()
   const projectId = resolveRouteProjectId(params.projectId) ?? ''
   const typeCode = params.typeCode ?? 'task'
-  return (
-    <SettingsContent
-      key={projectId + section + typeCode}
-      projectId={projectId}
-      section={section}
-      typeCode={typeCode}
-    />
-  )
+  if (!projectId) return <p>项目地址无效</p>
+  if (section === 'fields')
+    return (
+      <FieldSettings
+        key={projectId + ':' + typeCode}
+        projectId={projectId}
+        typeCode={typeCode}
+        selector={<SettingsHeading section="fields" projectId={projectId} typeCode={typeCode} title="" />}
+      />
+    )
+  return <SettingsContent key={projectId + section + typeCode} projectId={projectId} section={section} />
 }
 
-function SettingsContent({
-  projectId,
-  section,
-  typeCode,
-}: {
-  projectId: string
-  section: keyof typeof names
-  typeCode: string
-}) {
+function SettingsContent({ projectId, section }: { projectId: string; section: 'members' | 'issue-types' }) {
   const [search, setSearch] = useState('')
   const [pageNo, setPage] = useState(1)
   const keyword = search.trim().toLowerCase()
@@ -142,66 +145,40 @@ function SettingsContent({
     enabled: !!tenant && section === 'members' && search.length <= 80,
     retry: false,
   })
-  const fields = useQuery({
-    queryKey: ['pm-settings-fields', projectId, typeCode],
-    queryFn: () => pmFieldApi.list(projectId, typeCode),
-    enabled: !!projectId && section === 'fields',
-    retry: false,
-  })
-  if (!projectId) return <p>项目地址无效</p>
-  const query = section === 'fields' ? fields : section === 'members' ? (!tenant ? project : members) : types
+  const query = section === 'members' ? (!tenant ? project : members) : types
   const heads = {
     'issue-types': ['类型名称', '编码', '工作项数', '状态', '操作'],
-    fields: ['字段名称', '字段编码', '字段类型', '来源'],
     members: ['姓名', '账号', '租户角色', '状态'],
   }[section]
   const base = `/pm/projects/${projectId}/settings`
   type Row = { key: string; cells: ReactNode[] }
   const rows: Row[] =
-    section === 'fields'
-      ? (fields.data ?? []).map((f) => ({
-          key: f.fieldKey,
+    section === 'members'
+      ? (members.data?.records ?? []).map((m) => ({
+          key: String(m.userId ?? m.username),
           cells: [
-            f.fieldName,
-            f.fieldKey,
-            FIELD_TYPE_LABELS[f.fieldType] ?? f.fieldType,
-            f.systemFlag === 1 ? '系统' : '自定义',
+            m.displayName,
+            m.username,
+            m.tenantRole === 'tenant_admin' ? '租户管理员' : m.tenantRole === 'member' ? '普通成员' : m.tenantRole,
+            m.status === 0 ? '已停用' : '已启用',
           ],
         }))
-      : section === 'members'
-        ? (members.data?.records ?? []).map((m) => ({
-            key: String(m.userId ?? m.username),
-            cells: [
-              m.displayName,
-              m.username,
-              m.tenantRole === 'tenant_admin'
-                ? '租户管理员'
-                : m.tenantRole === 'member'
-                  ? '普通成员'
-                  : m.tenantRole,
-              m.status === 0 ? '已停用' : '已启用',
-            ],
-          }))
-        : (types.data ?? []).map((t) => ({
-            key: t.code,
-            cells: [
-              t.name,
-              t.code,
-              t.workItemCount ?? 0,
-              t.enabled === 0 ? '已停用' : '已启用',
-              <div className="flex gap-4 text-primary">
-                <Link to={base + '/fields/' + encodeURIComponent(t.code)}>字段配置</Link>
-                <Link to={base + '/workflow/' + encodeURIComponent(t.code)}>工作流</Link>
-              </div>,
-            ],
-          }))
+      : (types.data ?? []).map((t) => ({
+          key: t.code,
+          cells: [
+            t.name,
+            t.code,
+            t.workItemCount ?? 0,
+            t.enabled === 0 ? '已停用' : '已启用',
+            <div className="flex gap-4 text-primary">
+              <Link to={base + '/fields/' + encodeURIComponent(t.code)}>字段配置</Link>
+              <Link to={base + '/workflow/' + encodeURIComponent(t.code)}>工作流</Link>
+            </div>,
+          ],
+        }))
   return (
     <section className="flex min-w-0 flex-col gap-4">
-      {section === 'fields' ? (
-        <SettingsHeading title={names[section]} section={section} projectId={projectId} typeCode={typeCode} />
-      ) : (
-        <h1 className="text-lg font-semibold">{names[section]}</h1>
-      )}
+      <h1 className="text-lg font-semibold">{names[section]}</h1>
       {query.error ? (
         <SettingsMessage error={query.error} retry={() => query.refetch()} />
       ) : query.isLoading && !keyword ? (

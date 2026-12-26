@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM 模块总原型 · v1.15</title>
+<title>PM 模块总原型 · v1.19</title>
 <style>
 :root{
   --background:oklch(1 0 0);--foreground:oklch(.141 .005 285.823);
@@ -631,13 +631,67 @@ body:not(.capture) .edit-bar{margin-right:244px}
 .config-table :is(th,td){height:46px;padding:0 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .config-table a{color:var(--primary)}
 #filterMsg:not(:empty){padding:30px;text-align:center}
+.fd-head,.fd-tools,.fd-actions,.fd-source,.fd-search{display:flex;align-items:center;gap:12px}
+.fd-head .btn{background:var(--muted);width:32px;padding:0}
+.fd-head #configType{font-size:19px;font-weight:600;border:0;padding:0 4px;cursor:pointer;background:transparent}
+.fd-head #configType option{font-size:14px;color:var(--foreground);background:var(--card)}
+.fd-tools{justify-content:space-between;flex-wrap:wrap;margin:0 0 20px}
+.fd-actions{flex-wrap:wrap}
+.fd-search{position:relative}
+.fd-search svg{width:15px;position:absolute;left:10px;color:var(--muted-foreground)}
+.fd-search input{width:235px;height:32px;padding:0 8px 0 32px;background:var(--card);color:inherit;border:1px solid var(--border);border-radius:6px;font-size:13px}
+.fd-actions [aria-pressed=true]{background:var(--st-progress-bg);border-color:var(--primary);color:var(--primary)}
+.fd-scroll{overflow:auto;max-height:calc(100dvh - 230px);border-radius:9px}
+.fd-table{width:100%;min-width:875px;border-spacing:0;table-layout:fixed;font-size:13px;border-collapse:separate}
+.fd-table th,.fd-table td{text-align:center;padding:0 12px;height:60px;border-bottom:1px solid var(--border)}
+.fd-table th{position:sticky;top:0;background:var(--muted);color:var(--muted-foreground);height:43px;font-size:12px;font-weight:550;z-index:1}
+.fd-table :is(th,td):nth-child(-n+3){text-align:left}
+.fd-table :is(th,td):first-child{width:23%;padding-left:20px}
+.fd-table th:nth-child(2),.fd-table th:nth-child(3){width:14%}
+.fd-table th:last-child{width:8%}
+.fd-table tr:hover td{background:var(--sidebar)}
+.fd-table strong{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-table small{display:block;font:11px var(--font-mono);color:var(--muted-foreground);margin-top:4px}
+.fd-table em{color:var(--destructive);font-style:normal;margin-left:4px}
+.fd-source{gap:7px;font-size:12px}
+.fd-source i,.fd-yes{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;width:23px;height:23px;background:var(--st-progress-bg);color:var(--st-progress)}
+.fd-source.custom i{color:var(--type-purple);background:var(--type-purple-bg)}
+.fd-source svg,.fd-yes svg{width:14px}
+.fd-yes{height:19px;width:19px;background:var(--primary);color:var(--primary-foreground)}
+.fd-no{color:var(--muted-foreground)}
+.fd-remove{display:inline-flex;align-items:center;justify-content:center;color:var(--destructive);height:30px;width:30px;border-radius:6px}
+.fd-remove:hover{background:var(--st-blocked-bg)}
+.fd-remove svg{width:16px}
+.fd-danger{background:var(--destructive);color:var(--destructive-foreground)}
+.fd-head small,.fd-hint{color:var(--muted-foreground);font-size:13px}
+.fd-actions{margin-left:auto}
+#fdDialog footer,.fd-flags{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+#fdDialog fieldset{border:0;margin:0;padding:0;min-width:0}
+#fdDialog label{display:grid;gap:6px;font-size:13px;margin-bottom:15px}
+#fdDialog :is(select,input:not([type=checkbox])){border:1px solid var(--border);background:var(--background);color:var(--foreground);padding:0 10px;width:100%;height:36px;border-radius:6px;font-size:13px}
+#fdDialog .fd-flags{justify-content:space-between}
+#fdDialog .fd-flags label{display:flex;align-items:center;margin:0}
+#fdDialog [role=alert]{font-size:13px;color:var(--destructive)}
+#fdDialog footer{margin-top:22px}
+
+#fdDialog{margin:auto;width:min(440px,90vw);background:var(--card);color:var(--foreground);border:1px solid var(--border);border-radius:12px;padding:24px}
+#fdDialog::backdrop{background:oklch(0 0 0/.38)}
+#fdDialog h2{margin:0 0 20px;font-size:17px}
+body .fd-switch{display:inline-flex;align-items:center;justify-content:center;width:44px;height:34px;vertical-align:middle;border-radius:6px;cursor:pointer}
+.fd-switch span{display:block;width:30px;height:17px;background:color-mix(in oklab,var(--muted-foreground) 56%,var(--card));border-radius:12px;padding:2px;transition:background .14s}
+.fd-switch span:before{content:"";display:block;width:13px;height:13px;border-radius:50%;background:var(--primary-foreground);transition:transform .14s}
+.fd-switch[aria-checked=true] span{background:var(--primary)}
+.fd-switch[aria-checked=true] span:before{transform:translateX(13px)}
+body .fd-switch:disabled{opacity:.52;cursor:not-allowed}
+.fd-switch:focus-visible{outline:2px solid var(--ring)}
+#fdIssue:not(:empty){font-size:13px;margin-bottom:12px;color:var(--destructive)}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="overlayRoot"></div>
 <div id="toast"></div>
-<div class="proto-badge">PM 模块总原型 v1.15 · 非生产环境</div>
+<div class="proto-badge">PM 模块总原型 v1.19 · 非生产环境</div>
 <script>
 /* ================= 数据 ================= */
 const TYPES=[
@@ -1297,6 +1351,155 @@ function matrix(type,state){
     '<div class="flow-scroll"><table class="flow-grid" aria-label="状态流转矩阵"><thead><tr><th class="axis"><span>目标状态</span><span>起始状态</span></th>'+codes.map(k=>'<th scope="col">'+pill(k)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
     '<p class="flow-issue" role="alert">'+issue+'</p>';
 }
+const fieldSets=new Map();
+function fieldSetKey(type,state){
+  return type.code+(['dense','long','required','switch-error'].includes(state)?':'+state:'');
+}
+function fieldLayout(type,state,selector,message){
+  const extra={
+    task:['预估工时','estimate','数字'],bug:['严重程度','severity','单选列表'],
+    requirement:['业务价值','value','单选列表'],iteration:['迭代目标','goal','多行文本'],
+    test_case:['前置条件','precondition','多行文本'],story:['故事点','points','数字'],
+    tech_debt:['影响范围','impact','多选列表']
+  };
+  // 名称、编码、类型、必填、新建、列表、搜索、自定义
+  const initial=[
+    ['标题','title','单行文本',1,1,1,1],
+    ['状态','status','单选列表',1,1,1,1],
+    ['负责人','assignee_id','单选用户',0,1,1,1],
+    ['优先级','priority','单选列表',1,1,1,1],
+    ['所属模块','module_id','单选列表',0,1,0,1],
+    ['截止时间','end_time','日期时间',0,1,1,1],
+    ['描述','description','富文本',0,1,0,0],
+    [...extra[type.code],0,1,1,0,1],
+    ['发布批次','release_batch','单选列表',0,1,0,1,1],
+    ['更新时间','update_time','日期时间',0,0,1,1]
+  ];
+  if(state==='required')initial[2][3]=1;
+  if(state==='dense')for(let i=1;i<=90;i++)initial.push(['验收指标 '+i,'metric_'+i,'数字',0,1,0,0,1]);
+  if(state==='long')initial[8][0]='跨项目集成交付及生产环境灰度发布批次与变更窗口';
+  if(!fieldSets.has(fieldSetKey(type,state)))fieldSets.set(fieldSetKey(type,state),{rows:initial,available:[
+    ['风险等级','risk_level','单选列表',0,1,1,1,1],
+    ['验收标准','acceptance','多行文本',0,1,0,0,1]
+  ]});
+  const fields=fieldSets.get(fieldSetKey(type,state)).rows;
+  const base='#/settings/',suffix='?type='+type.code;
+  function toggle(name,key,index,column,on,required){
+    const label=name+' · '+['是否必填','新建时显示','列表显示','可搜索'][column-3];
+    const reason=column>=5?'':key==='title'?'标题始终必填':key==='update_time'?'更新时间由系统生成':column===4&&required?'请先取消必填，再隐藏该字段':'';
+    return '<button class="fd-switch" role="switch" data-row="'+index+'" data-col="'+column+'" aria-label="'+esc(label)+'" title="'+esc(reason||label)+'" aria-checked="'+Boolean(on)+'" '+(reason?'disabled':'')+'><span></span></button>';
+  }
+  const rows=fields.map(([name,key,kind,req,create,list,search,custom],i)=>
+    '<tr data-name="'+esc(name)+key+'" data-create="'+create+'"><td><strong title="'+esc(name)+'">'+esc(name)+(req?'<em>*</em>':'')+'</strong><small>'+key+'</small></td><td>'+kind+'</td><td><span class="fd-source '+(custom?'custom':'')+'"><i>'+icon(custom?'sliders':'settings')+'</i>'+(custom?'自定义':'系统')+'</span></td>'+
+    [toggle(name,key,i,3,req,req),toggle(name,key,i,4,create,req),toggle(name,key,i,5,list,req),toggle(name,key,i,6,search,req)].map(v=>'<td>'+v+'</td>').join('')+'<td>'+(custom?'<button class="fd-remove" data-field="'+i+'" title="删除字段" aria-label="删除'+esc(name)+'">'+icon('trash')+'</button>':'<span class="fd-no" title="系统字段不可删除">—</span>')+'</td></tr>').join('');
+  const header='<div class="fd-head"><a class="btn btn-ghost" aria-label="返回事项类型" href="'+base+'issue-types'+suffix+'">'+icon('chevronLeft')+'</a>'+selector+(message?'':'<small>共 '+fields.length+' 个字段</small>')+'</div>';
+  const tools='<div class="fd-actions"><label class="fd-search">'+icon('search')+'<input type="search" aria-label="搜索字段" placeholder="搜索字段名称或编码"></label><button id="fdHidden" class="btn btn-outline" aria-pressed="'+(state==='hidden')+'">'+icon('filter')+'新建时隐藏 · '+fields.filter(f=>!f[4]).length+'</button><button id="fdAdd" class="btn btn-primary">'+icon('plus')+'添加字段</button></div>';
+  const table='<div id="fdIssue" role="alert">'+(state==='switch-error'?'保存失败，已保留原设置，请重试。':'')+'</div><div class="fd-scroll"><table class="fd-table"><thead><tr>'+['字段名','类型','来源','是否必填','新建时显示','列表显示','可搜索','操作'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table><div id="filterMsg" role="status"></div></div><dialog id="fdDialog" aria-label="字段配置"></dialog>';
+  return '<section class="pm-config">'+'<div class="fd-tools">'+header+(message?'':tools)+'</div>'+(message||table)+'</section>';
+}
+function bindFieldLayout(params){
+  const input=document.querySelector('.fd-search input');
+  if(!input)return;
+  const hidden=document.getElementById('fdHidden'),dialog=document.getElementById('fdDialog');
+  const state=params.get('state');
+  const filter=()=>{
+    const q=input.value.trim().toLowerCase();
+    let count=0;
+    document.querySelectorAll('.fd-table tbody tr').forEach(row=>{
+      row.hidden=q.length>80||!row.dataset.name.toLowerCase().includes(q)||(hidden.ariaPressed==='true'&&row.dataset.create==='1');
+      if(!row.hidden)count++;
+    });
+    document.getElementById('filterMsg').textContent=q.length>80?'搜索词不能超过 80 个字符':count?'':'未找到匹配结果';
+    document.querySelector('.fd-scroll').scrollTop=0;
+  };
+  if(state==='invalid')input.value='字段'.repeat(41);
+  input.oninput=filter;
+  hidden.onclick=()=>{hidden.ariaPressed=String(hidden.ariaPressed!=='true');filter()};
+  filter();
+  const type=flowType(params);
+  const {rows,available}=fieldSets.get(fieldSetKey(type,state));
+  document.querySelectorAll('.fd-switch').forEach(btn=>btn.onclick=()=>{
+    const row=rows[Number(btn.dataset.row)],col=Number(btn.dataset.col);
+    if(btn.disabled)return;
+    if(state==='switch-error'){
+      document.getElementById('fdIssue').textContent='保存失败，已保留原设置，请重试。';
+      return;
+    }
+    row[col]=Number(!row[col]);
+    if(col>=5){
+      btn.setAttribute('aria-checked',String(!!row[col]));
+      return;
+    }
+    if(row[3])row[4]=1;
+    const tr=btn.closest('tr'),show=tr.querySelector('[data-col="4"]');
+    btn.setAttribute('aria-checked',String(!!row[col]));
+    show.setAttribute('aria-checked',String(!!row[4]));
+    show.disabled=!!row[3];
+    show.title=row[3]?'请先取消必填，再隐藏该字段':show.getAttribute('aria-label');
+    tr.dataset.create=String(row[4]);
+    tr.querySelector('strong').innerHTML=esc(row[0])+(row[3]?'<em>*</em>':'');
+    hidden.lastChild.textContent='新建时隐藏 · '+rows.filter(r=>!r[4]).length;
+    const scroll=tr.closest('.fd-scroll'),top=scroll.scrollTop;
+    filter();
+    scroll.scrollTop=top;
+    if(tr.hidden)hidden.focus();
+  });
+  const open=(title,body,action,submit)=>{
+    dialog.setAttribute('aria-label',title);
+    dialog.innerHTML='<form><h2>'+title+'</h2>'+body+'<p role="alert"></p><footer><button type="button" class="btn btn-outline">取消</button><button class="btn '+(action==='删除'?'fd-danger':'btn-primary')+'">'+action+'</button></footer></form>';
+    const form=dialog.querySelector('form');
+    form.querySelector('button[type=button]').onclick=()=>dialog.close();
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const error=submit(new FormData(form));
+      if(error){form.querySelector('[role=alert]').textContent=error;return}
+      dialog.onclose=null;
+      dialog.close();
+      if(['add','delete','invalid','hidden'].includes(state)||params.get('overlay')){go({state:'default',overlay:null});return}
+      render();
+      if(action==='添加')document.querySelector('.fd-table tbody tr:last-child')?.scrollIntoView({block:'nearest'});
+    };
+    dialog.showModal();
+    return form;
+  };
+  document.querySelectorAll('[data-field]').forEach(btn=>btn.onclick=()=>{
+    const index=Number(btn.dataset.field),row=rows[index];
+    if(!row?.[7])return;
+    open('删除字段','<p>确定从「'+type.name+'」中删除「'+esc(row[0])+'」？</p><p class="fd-hint">其他事项类型和已有数据不受影响。</p>','删除',()=>{
+      rows.splice(index,1);
+      available.unshift(row);
+    });
+  });
+  document.getElementById('fdAdd').onclick=()=>{
+    const form=open('添加字段',
+      '<label>选择字段<select name="existing"><option value="">新建自定义字段</option>'+available.map((f,i)=>'<option value="'+i+'">'+esc(f[0])+' · '+f[2]+'</option>').join('')+'</select></label>'+
+      '<fieldset><label>字段名称<input required maxlength="40" name="label" placeholder="例如：验收标准"></label>'+
+      '<label>字段编码<input required maxlength="64" name="code" placeholder="英文小写字母开头，可含数字和下划线"></label>'+
+      '<label>字段类型<select name="kind">'+['单行文本','多行文本','数字','日期','日期时间'].map(k=>'<option>'+k+'</option>').join('')+'</select></label>'+
+      '<div class="fd-flags">'+['必填','新建时显示','列表显示','可搜索'].map((k,i)=>'<label><input type="checkbox" name="flag'+i+'" '+(i===1?'checked':'')+'>'+k+'</label>').join('')+'</div></fieldset>',
+      '添加',data=>{
+        const pick=data.get('existing');
+        if(pick!==''){rows.push(...available.splice(Number(pick),1));return}
+        const name=data.get('label').trim(),code=data.get('code').trim();
+        if(!name)return '请输入字段名称';
+        if(!/^[a-z][a-z0-9_]*$/.test(code))return '字段编码须以小写字母开头，仅支持小写字母、数字和下划线';
+        if([...rows,...available].some(f=>f[1]===code||f[0]===name))return '字段名称或编码已存在，请选择已有字段或修改后重试';
+        rows.push([name,code,data.get('kind'),...[0,1,2,3].map(i=>Number(data.has('flag'+i)||(i===1&&data.has('flag0')))),1]);
+      });
+    form.elements.flag0.onchange=()=>{
+      const required=form.elements.flag0.checked;
+      if(required)form.elements.flag1.checked=true;
+      form.elements.flag1.disabled=required;
+    };
+    const select=form.elements.existing,group=form.querySelector('fieldset');
+    select.onchange=()=>{group.hidden=group.disabled=select.value!=='';form.querySelector('[role=alert]').textContent=''};
+  };
+  const overlay=params.get('overlay')||state;
+  if(overlay==='add'||overlay==='delete'){
+    dialog.onclose=()=>{if(dialog.isConnected)go({state:'default',overlay:null})};
+    document.querySelector(overlay==='add'?'#fdAdd':'[data-field]')?.click();
+  }
+}
 function pmConfig(params,entry){
   const [key,label]=entry,t=flowType(params),state=params.get('theme')==='dark'&&!params.get('state')?'dark':params.get('state');
   const flow=key==='workflow';
@@ -1305,19 +1508,20 @@ function pmConfig(params,entry){
   const msg={loading:'正在加载…',error:'配置读取失败',network:'网络连接失败',empty:'暂无配置'}[state]||(!flow&&state==='permission'?'无权查看'+label:'');
   if(msg)body='<div class="flow-empty">'+msg+(state==='loading'?'':'<a class="btn btn-outline" href="'+(['network','error'].includes(state)?'#/settings/'+key+'?type='+t.code:'#/workbench')+'">'+(['network','error'].includes(state)?'重试':'返回')+'</a>')+'</div>';
   else if(flow)body=matrix(t.code,state);
-  else{
+  else if(key!=='fields'){
     const [head,rows]={
       'issue-types':[['类型名称','编码','工作项数','状态','操作'],flowTypes.map(x=>[x.name,x.code,x.count,'已启用','<a href="#/settings/fields?type='+x.code+'">字段配置</a>　<a href="#/settings/workflow?type='+x.code+'">工作流</a>'])],
-      fields:[['字段名称','字段编码','字段类型','来源'],[['标题','title','单行文本','系统'],['负责人','assignee_id','人员','系统'],['优先级','priority','单选','系统'],['截止时间','end_time','日期时间','系统'],['发布批次','release_batch','单选','自定义']]],
       members:[['姓名','账号','租户角色','状态'],[['陈思远','chen.sy','租户管理员','已启用'],['周贺','zhou.he','普通成员','已启用'],['林晓宁','lin.xn','普通成员','已启用']]]
     }[key];
     body=(key==='members'?'<div class="flow-note">此处展示项目所属租户的成员和角色，项目未单独分配角色。</div>':'')+
       '<input id="configFilter" aria-label="搜索配置" placeholder="搜索名称或编码" value="'+(state==='invalid'?'项目'.repeat(41):'')+'"><div class="flow-scroll"><table class="config-table"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
       Array.from({length:state==='dense'?20:1},()=>rows.map(row=>'<tr>'+row.map((x,i)=>'<td>'+(state==='long'&&!i?x.repeat(15):x)+'</td>').join('')+'</tr>').join('')).join('')+'</tbody></table><div id="filterMsg" role="status"></div></div>';
   }
+  if(key==='fields')return fieldLayout(t,state,selector,body);
   return '<section class="pm-config"><div class="flow-head"><h1>'+label+'</h1>'+selector+'</div>'+body+'</section>';
 }
 function bindConfig(params){
+  bindFieldLayout(params);
   const select=document.getElementById('configType');
   if(select)select.onchange=()=>go({type:select.value});
   const filter=document.getElementById('configFilter');
@@ -1417,7 +1621,7 @@ function renderOverview(){
   const lane=(label,sub,nodes)=>'<div class="ov-lane"><div class="ov-lane-label"><b>'+label+'</b>'+sub+'</div>'+nodes+'</div>';
   const content='<div class="content"><div class="ov-board">'+
     '<div class="ov-head"><div><h1 class="ov-title">项目管理原型总览</h1><div class="ov-sub">PM 模块唯一原型入口：项目类型、配置驱动的列表与搜索、批量编辑、导入导出与治理配置都在这里收敛。功能目录只引用，不复制页面。</div></div>'+
-    '<div class="ov-meta"><span class="ov-pill">原型 <b>v1.15</b></span><span class="ov-pill"><b>10</b> 个页面</span><span class="ov-pill"><b>13</b> 个弹层/抽屉</span><span class="ov-pill">A2 · 1440×900</span></div></div>'+
+    '<div class="ov-meta"><span class="ov-pill">原型 <b>v1.19</b></span><span class="ov-pill"><b>10</b> 个页面</span><span class="ov-pill"><b>13</b> 个弹层/抽屉</span><span class="ov-pill">A2 · 1440×900</span></div></div>'+
     '<div class="ov-stages">'+stage('01','项目与类型','项目启用类型、左侧导航与数量')+stage('02','视图与详情','全字段内联更新、操作记录分页、Markdown 详情')+stage('03','批量处理','批量编辑、导入、导出、删除')+stage('04','治理与扩展','权限、上限、确认与审计')+'</div>'+
     '<div class="ov-grid"><section class="ov-panel"><h2>核心流程<span class="hint">点击节点进入页面</span></h2><div class="ov-lanes">'+
       lane('项目与类型','列表 → 详情 → 类型',ovNode('P01','工作项列表','#/workbench','左侧类型导航','#/workbench')+arrow+ovNode('P06','事项详情','#/workbench?detail=1','字段编辑 / 评论','#/workbench?detail=1')+arrow+ovNode('P02','类型筛选','#/workbench?type=bug','缺陷 / 任务 / 自定义','#/workbench?type=bug')+arrow+ovNode('P03','事项类型','事项类型原型','项目启用方案','#/settings/issue-types'))+
@@ -2098,7 +2302,7 @@ function renderProtoNav(){
     ['详情','#/workbench?detail=1'],['详情·编辑','#/workbench?detail=1&edit=1'],['状态直改','#/workbench?detail=1&inline=status'],['优先级直改','#/workbench?detail=1&inline=priority'],['截止时间直改','#/workbench?detail=1&inline=end_time'],['类型直改','#/workbench?detail=1&inline=type'],['关注者','#/workbench?detail=1&inline=watchers'],['标题直改','#/workbench?detail=1&inline=title'],['描述编辑','#/workbench?detail=1&descEdit=1'],['操作记录·更新','#/workbench?detail=1&dtab=activity&recent=status'],['操作记录·第2页','#/workbench?detail=1&dtab=activity&actPage=2'],['详情·校验','#/workbench?detail=1&edit=1&invalid=1'],['详情·评论','#/workbench?detail=1&dtab=comments'],['详情·只读','#/workbench?detail=1&dstate=permission'],['状态流转','#/workbench?detail=1&overlay=transition'],['放弃修改','#/workbench?detail=1&edit=1&overlay=discard'],['删除事项','#/workbench?detail=1&overlay=delete&enabledActions=delete'],['视图设置','#/settings/views'],['批量配置','#/settings/bulk-actions'],['动作编辑','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit'],['暗色','#/workbench?theme=dark']
   ];
   const cur=location.hash;
-  document.body.insertAdjacentHTML('beforeend','<div class="proto-nav"><header>原型导航<span class="tag">v1.15</span></header><div class="body">'+items.map(([label,href])=>'<a href="'+href+'" class="'+(cur===href?'on':'')+'">'+label+'</a>').join('')+'</div></div>');
+  document.body.insertAdjacentHTML('beforeend','<div class="proto-nav"><header>原型导航<span class="tag">v1.19</span></header><div class="body">'+items.map(([label,href])=>'<a href="'+href+'" class="'+(cur===href?'on':'')+'">'+label+'</a>').join('')+'</div></div>');
 }
 
 /* ================= 事件 ================= */

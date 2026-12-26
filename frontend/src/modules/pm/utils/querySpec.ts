@@ -19,6 +19,7 @@ export interface QueryBuildContext {
   filterTree: FilterTree
   q: string
   searchFields: string[]
+  optionLabels?: Map<string, Map<string, string>>
   sort: SortSpec[]
   page: number
   size: number
@@ -83,25 +84,34 @@ export function buildSearchGroup(ctx: QueryBuildContext): QueryConditionGroup | 
       if (match) conditions.push({ field: 'item_no', operator: 'EQ', value: Number(match[1]) })
       continue
     }
-    if (key === 'assignee_id') {
+    if (meta.filterType === 'user') {
       const matched = ctx.users
         .filter((user) =>
           user.displayName?.toLowerCase() === q.toLowerCase() ||
           user.username?.toLowerCase() === q.toLowerCase())
-        .map((user) => Number(user.id))
-        .filter((id) => Number.isFinite(id))
-      if (matched.length) conditions.push({ field: 'assignee_id', operator: 'IN', value: matched })
+        .map(user => Number.isSafeInteger(Number(user.id)) ? Number(user.id) : String(user.id))
+      if (matched.length) conditions.push({ field: meta.queryField, operator: 'IN', value: matched })
       continue
     }
     if (meta.filterType === 'text') {
       conditions.push({ field: meta.queryField, operator: 'LIKE', value: q })
       continue
     }
-    if ((key === 'status' || key === 'priority') && meta.queryField === key) {
-      conditions.push({ field: meta.queryField, operator: 'EQ', value: q })
+    if (meta.filterType === 'number' && !/^-?\d+(?:\.\d+)?$/.test(q)) continue
+    if (meta.filterType === 'date') {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(q) || dayjs(q).format('YYYY-MM-DD') !== q) continue
+      if (meta.fieldType === 'DATETIME') {
+        conditions.push({ field: meta.queryField, operator: 'BETWEEN', value: [q + ' 00:00:00', q + ' 23:59:59'] })
+        continue
+      }
     }
+    const options = ctx.optionLabels?.get(key)
+    const value = options && [...options].find(([, label]) => label === q)?.[0]
+    conditions.push({ field: meta.queryField, operator: 'EQ', value: value ?? q })
   }
-  return conditions.length ? { logic: 'OR', conditions } : null
+  // No typed field could match the input. Avoid dropping the search and returning every item.
+  if (!conditions.length) conditions.push({ field: 'item_no', operator: 'EQ', value: -1 })
+  return { logic: 'OR', conditions }
 }
 
 function mapDateCondition(condition: FilterCondition, field: string): QueryCondition | null {

@@ -16,6 +16,8 @@ import com.hfwas.devops.pm.field.model.ResolvedFieldOption;
 import com.hfwas.devops.pm.field.model.TypeFieldLayoutConfig;
 import com.hfwas.devops.pm.project.service.ProjectService;
 import com.hfwas.devops.user.context.CurrentUserAccessor;
+import com.hfwas.devops.pm.workitem.mapper.PmWorkItemMapper;
+import org.springframework.transaction.annotation.Isolation;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -38,6 +40,43 @@ public class FieldDefinitionService {
     private final FieldOptionConfigHelper fieldOptionConfigHelper;
     private final ProjectService projectService;
     private final CurrentUserAccessor currentUserAccessor;
+
+    private final PmWorkItemMapper workItemMapper;
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void toggle(Long projectId, String typeCode, String key, String property, Boolean enabled) {
+        if (projectId == null || StringUtils.isBlank(typeCode)) throw new BizException(ResultCode.PROJECT_TYPE_CODE_REQUIRED);
+        projectService.assertProjectAccess(projectId);
+        boolean list = "showInList".equals(property);
+        boolean search = "searchable".equals(property);
+        if (enabled == null || StringUtils.isBlank(key)
+                || (!list && !search && Set.of("title", "type_code", "update_time").contains(key))) {
+            throw new IllegalArgumentException("字段不可配置或缺少开关值");
+        }
+        workItemMapper.lockProject(projectId);
+        var fields = listRawByProjectAndType(projectId, typeCode);
+        var layout = fieldLayoutService.resolveLayout(projectId, typeCode, fields);
+        fieldLayoutService.applyLayout(fields, layout);
+        var field = fields.stream().filter(f -> key.equals(f.getFieldKey())).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("当前类型不存在该字段"));
+        boolean required = Integer.valueOf(1).equals(field.getRequiredFlag());
+        var visible = layout.getCreateFields();
+        if (list || search) {
+            var keys = list ? layout.getListFields() : layout.getSearchFields();
+            if (enabled && !keys.contains(key)) keys.add(key);
+            if (!enabled) keys.removeIf(key::equals);
+        } else if ("required".equals(property)) {
+            layout.getRequiredOverrides().put(key, enabled);
+            if ((enabled || required) && !visible.contains(key)) visible.add(key);
+        } else if ("showInCreate".equals(property)) {
+            if (!enabled && required) throw new IllegalArgumentException("必填字段不能隐藏");
+            if (enabled && !visible.contains(key)) visible.add(key);
+            if (!enabled) visible.removeIf(key::equals);
+        } else {
+            throw new IllegalArgumentException("未知字段开关");
+        }
+        fieldLayoutService.saveLayout(projectId, typeCode, layout);
+    }
 
     public List<FieldDefinition> listByProjectAndType(Long projectId, String typeCode) {
         if (projectId == null) {
@@ -139,6 +178,13 @@ public class FieldDefinitionService {
         }
         if (definition.getId() == null) {
             fieldDefinitionMapper.insert(definition);
+            if (definition.getShowInCreate() != null || definition.getShowInList() != null
+                    || definition.getSearchable() != null) {
+                for (String type : definition.getApplicableTypes()) {
+                    Long projectId = definition.getProjectId();
+                    fieldLayoutService.applyNewField(projectId, type, definition, listRawByProjectAndType(projectId, type));
+                }
+            }
         } else {
             fieldDefinitionMapper.updateById(definition);
             fieldOptionMapper.delete(Wrappers.<FieldOption>lambdaQuery().eq(FieldOption::getFieldId, definition.getId()));
@@ -254,6 +300,8 @@ public class FieldDefinitionService {
 
     @Transactional
     public void removeFromType(Long projectId, Long fieldId, String typeCode) {
+        if (projectId == null || StringUtils.isBlank(typeCode)) throw new BizException(ResultCode.PROJECT_TYPE_CODE_REQUIRED);
+        if (fieldId == null) throw new IllegalArgumentException("fieldId 不能为空");
         projectService.assertProjectAccess(projectId);
         FieldDefinition def = fieldDefinitionMapper.selectById(fieldId);
         if (def == null) {
@@ -276,20 +324,18 @@ public class FieldDefinitionService {
         if (!bound) {
             throw new IllegalArgumentException("该字段未绑定到当前事项类型");
         }
-        List<String> types = def.getApplicableTypes();
-        if (types == null || types.isEmpty() || (types.size() == 1 && types.contains(typeCode))) {
-            deleteField(fieldId);
-        } else if (types.contains(typeCode)) {
-            List<String> updated = new ArrayList<>(types);
-            updated.remove(typeCode);
-            def.setApplicableTypes(updated);
-            fieldDefinitionMapper.updateById(def);
-        }
+        // A project field with no bindings remains available for reuse, including its options.
+        List<String> updated = new ArrayList<>(def.getApplicableTypes());
+        updated.removeIf(typeCode::equals);
+        def.setApplicableTypes(updated);
+        fieldDefinitionMapper.updateById(def);
         fieldLayoutService.removeFieldKey(projectId, typeCode, def.getFieldKey(), currentFields);
     }
 
     @Transactional
     public void addToType(Long projectId, Long fieldId, String typeCode) {
+        if (projectId == null || StringUtils.isBlank(typeCode)) throw new BizException(ResultCode.PROJECT_TYPE_CODE_REQUIRED);
+        if (fieldId == null) throw new IllegalArgumentException("fieldId 不能为空");
         projectService.assertProjectAccess(projectId);
         FieldDefinition def = fieldDefinitionMapper.selectById(fieldId);
         if (def == null) {

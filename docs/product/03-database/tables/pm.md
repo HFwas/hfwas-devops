@@ -1,7 +1,7 @@
 # 项目管理（PM）数据字典
 
-> 日期：2026-12-25
-> 版本：v0.4
+> 日期：2026-12-26
+> 版本：v0.6
 > 状态：已完成（表级）
 > 数据来源：`backend/db-migration/src/main/resources/db/migration/V1__initial_schema.sql`、`V2__seed_system_data.sql`、`V3__pm_backend_shared_foundation.sql`、V4–V6
 
@@ -13,6 +13,8 @@
 | v0.2 | 2026-10-21 | V3：事项补 `end_time`/`version`；类型补内置/描述/模板；字段补批量属性；活动批次号改字符串并放宽值长度；新增关注者与批量动作配置表；补索引与迭代种子 |
 | v0.3 | 2026-12-14 | 新增 V4 元数据索引、V5 工作项索引和 V6 活动追踪列 |
 | v0.4 | 2026-12-25 | 说明流转暂停标记，无 DDL |
+| v0.5 | 2026-12-26 | 明确最后解绑后的项目字段适用范围 |
+| v0.6 | 2026-12-26 | 说明字段必填覆盖映射 |
 
 ---
 
@@ -130,7 +132,7 @@
 | `scope` | 作用域（system/project） |
 | `field_key` / `field_name` / `field_type` | 字段标识、名称、类型 |
 | `config` | 字段配置 JSON |
-| `applicable_types` | 适用类型 |
+| `applicable_types` | 事项类型编码 JSON 数组。项目字段最后解绑后为 []，保留在项目字段目录，可重新关联。 |
 | `required_flag` | 是否必填 |
 | `sort_order` / `system_flag` | 排序与系统字段标记 |
 | `batch_editable` | 是否允许批量编辑（1 允许） |
@@ -220,7 +222,7 @@
 | 字段 | 说明 |
 |------|------|
 | `id` / `project_id` / `type_code` | 主键、项目、类型 |
-| `layout_config` | 布局 JSON |
+| `layout_config` | 布局 JSON，requiredOverrides 为字段编码到布尔值的映射，缺省沿用定义。createFields 为新建显示编码数组，必填时强制显示。 |
 | `create_time` / `update_time` | 时间 |
 
 ## pm_work_item_watcher

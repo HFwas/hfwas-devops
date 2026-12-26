@@ -107,15 +107,17 @@ public class WorkItemWriteService {
             assertParentValid(item, item.getParentId());
         }
         for (FieldDefinition def : definitions) {
-            if (Integer.valueOf(1).equals(def.getSystemFlag())) continue;
             String key = def.getFieldKey();
-            Object value = item.getCustomFields() == null ? null : item.getCustomFields().get(key);
+            boolean system = Integer.valueOf(1).equals(def.getSystemFlag());
+            Object value = system ? SystemFieldRegistry.read(item, key)
+                    : item.getCustomFields() == null ? null : item.getCustomFields().get(key);
+            if (system && before != null && java.util.Objects.equals(value, SystemFieldRegistry.read(before, key))) continue;
             if (Integer.valueOf(1).equals(def.getRequiredFlag()) && (value == null
                     || value instanceof String str && str.isBlank()
                     || value instanceof java.util.Collection<?> list && list.isEmpty())) {
                 throw new BizException(ResultCode.BAD_REQUEST, "必填字段 " + key);
             }
-            if (value != null && ("SELECT".equals(def.getFieldType()) || "MULTI_SELECT".equals(def.getFieldType()))
+            if (!system && value != null && ("SELECT".equals(def.getFieldType()) || "MULTI_SELECT".equals(def.getFieldType()))
                     && (before == null || before.getCustomFields() == null
                     || !java.util.Objects.equals(before.getCustomFields().get(key), value))) {
                 var options = fieldDefinitionService.resolveOptions(def).stream().map(o -> o.getValue()).collect(Collectors.toSet());

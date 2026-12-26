@@ -1,7 +1,7 @@
 # PM 模块接口文档
 
-> 版本：1.8
-> 更新日期：2026-12-25
+> 版本：1.11
+> 更新日期：2026-12-26
 > 适用范围：hfwas-devops 项目管理（PM）REST API
 
 ### 变更记录
@@ -14,6 +14,9 @@
 | 1.6 | 2026-10-22 | QuerySpec 新增 `NOT_LIKE`（文本不包含）；补事项 `endTime`/`version` 字段与 NOT_LIKE 正常/失败示例 |
 | 1.7 | 2026-12-14 | 工作项写版本、导入预览、游标列表、看板聚合、配置影响和活动追踪 |
 | 1.8 | 2026-12-25 | 新增工作流方向启停，流转对象增加 paused |
+| 1.9 | 2026-12-26 | 字段新增同步布局，解绑保留字段定义，补充绑定校验 |
+| 1.10 | 2026-12-26 | 按类型切换字段必填与新建显示，工作项新建校验必填项 |
+| 1.11 | 2026-12-26 | 扩展列表与搜索开关 |
 
 ---
 
@@ -990,6 +993,44 @@ Base path: `/pm/fields/definitions`
 
 ---
 
+### 7.7.1 字段配置写入示例
+
+**新建字段**
+
+POST /pm/fields/definitions/save。无路径及查询参数。Authorization: Bearer {{token}}，X-Tenant-Id: {{tenantId}}，Content-Type: application/json，X-Request-Id 可选。需要项目访问权。新建时 definition 必填。projectId 为雪花 ID，fieldName、fieldType、fieldKey 为必填字符串，编码以字母或下划线开头，仅含字母数字下划线，最长 64。applicableTypes 为非空类型编码数组。requiredFlag 可选 0/1，sortOrder 为可选整数。showInCreate、showInList、searchable 为可选布尔值，新增时与类型布局原子写入，未指定沿用原规则。选项见 §7.5。返回字段 ID。
+
+成功，请求 `{"definition": {"projectId": "{{projectId}}", "fieldKey": "acceptance", "fieldName": "验收说明", "fieldType": "TEXT", "applicableTypes": ["task"], "requiredFlag": 0, "sortOrder": 20, "showInCreate": true, "showInList": false, "searchable": true}}`，HTTP 200 响应 `{"code": 0, "msg": null, "data": "2136394215945621505", "requestId": "pm-field-01"}`。
+
+参数缺失，请求 `{"definition": {"projectId": null, "fieldKey": "acceptance", "fieldName": "验收说明", "fieldType": "TEXT", "applicableTypes": ["task"], "requiredFlag": 0, "sortOrder": 20, "showInCreate": true, "showInList": false, "searchable": true}}`，HTTP 400 响应 `{"code": 20005, "msg": "projectId 不能为空", "data": null, "requestId": "pm-field-01"}`。
+
+业务失败，请求 `{"definition": {"projectId": "{{projectId}}", "fieldKey": "acceptance", "fieldName": "验收说明", "fieldType": "TEXT", "applicableTypes": ["task"], "requiredFlag": 0, "sortOrder": 20, "showInCreate": true, "showInList": false, "searchable": true}}`，HTTP 200 响应 `{"code": 10002, "msg": "字段编码已存在或为系统保留字段", "data": null, "requestId": "pm-field-01"}`。
+
+无权限，请求 `{"definition": {"projectId": "99999", "fieldKey": "acceptance", "fieldName": "验收说明", "fieldType": "TEXT", "applicableTypes": ["task"], "requiredFlag": 0, "sortOrder": 20, "showInCreate": true, "showInList": false, "searchable": true}}`，HTTP 403 响应 `{"code": 20002, "msg": "项目不存在或无权访问", "data": null, "requestId": "pm-field-01"}`。
+
+**添加已有字段**
+
+POST /pm/fields/definitions/add-to-type。无路径及查询参数。Authorization: Bearer {{token}}，X-Tenant-Id: {{tenantId}}，Content-Type: application/json，X-Request-Id 可选。需要项目访问权。projectId、fieldId 为必填雪花 ID，typeCode 为必填非空字符串。系统字段不可绑定或解绑。为当前类型加入字段并加入新建和列表布局。
+
+成功，请求 `{"projectId": "{{projectId}}", "fieldId": "{{fieldId}}", "typeCode": "task"}`，HTTP 200 响应 `{"code": 0, "msg": null, "data": null, "requestId": "pm-field-01"}`。
+
+参数缺失，请求 `{"projectId": "{{projectId}}", "fieldId": "{{fieldId}}", "typeCode": ""}`，HTTP 400 响应 `{"code": 20006, "msg": "projectId 与 typeCode 不能为空", "data": null, "requestId": "pm-field-01"}`。
+
+业务失败，请求 `{"projectId": "{{projectId}}", "fieldId": null, "typeCode": "task"}`，HTTP 200 响应 `{"code": 10002, "msg": "fieldId 不能为空", "data": null, "requestId": "pm-field-01"}`。
+
+无权限，请求 `{"projectId": "99999", "fieldId": "{{fieldId}}", "typeCode": "task"}`，HTTP 403 响应 `{"code": 20002, "msg": "项目不存在或无权访问", "data": null, "requestId": "pm-field-01"}`。
+
+**从当前类型移除字段**
+
+POST /pm/fields/definitions/remove-from-type。无路径及查询参数。Authorization: Bearer {{token}}，X-Tenant-Id: {{tenantId}}，Content-Type: application/json，X-Request-Id 可选。需要项目访问权。projectId、fieldId 为必填雪花 ID，typeCode 为必填非空字符串。系统字段不可绑定或解绑。仅解除当前类型关联并清理其布局。最后解绑也保留字段和选项，可通过 available 再次添加。
+
+成功，请求 `{"projectId": "{{projectId}}", "fieldId": "{{fieldId}}", "typeCode": "task"}`，HTTP 200 响应 `{"code": 0, "msg": null, "data": null, "requestId": "pm-field-01"}`。
+
+参数缺失，请求 `{"projectId": "{{projectId}}", "fieldId": "{{fieldId}}", "typeCode": ""}`，HTTP 400 响应 `{"code": 20006, "msg": "projectId 与 typeCode 不能为空", "data": null, "requestId": "pm-field-01"}`。
+
+业务失败，请求 `{"projectId": "{{projectId}}", "fieldId": null, "typeCode": "task"}`，HTTP 200 响应 `{"code": 10002, "msg": "fieldId 不能为空", "data": null, "requestId": "pm-field-01"}`。
+
+无权限，请求 `{"projectId": "99999", "fieldId": "{{fieldId}}", "typeCode": "task"}`，HTTP 403 响应 `{"code": 20002, "msg": "项目不存在或无权访问", "data": null, "requestId": "pm-field-01"}`。
+
 ### 7.8 字段静态选项
 
 **GET** `/pm/fields/definitions/options?fieldId={fieldId}`
@@ -1021,6 +1062,22 @@ Base path: `/pm/fields/definitions`
 Base path: `/pm/fields/layout`
 
 ### 8.1 获取布局配置
+
+### 字段开关与必填校验
+
+布局 get/save 的 requiredOverrides 为可选字段编码到布尔值的映射，覆盖定义默认值。新建工作项缺失必填值会被拒绝。
+
+**切换字段配置**
+
+POST /pm/fields/layout/toggle。无路径和查询参数。Authorization: Bearer {{token}}，X-Tenant-Id: {{tenantId}}，Content-Type: application/json，X-Request-Id 可选。需要项目访问权。projectId 雪花 ID、typeCode 类型编码、fieldKey 字段编码、property 字符串 required、showInCreate、showInList 或 searchable（后两项独立增删 listFields 或 searchFields 中的字段，允许系统字段，未知属性返回 10002）、enabled 布尔值均必填。开启必填同步显示，取消保留显示，隐藏必填字段返回 10002。
+
+成功，请求 `{"projectId": "{{projectId}}", "typeCode": "task", "fieldKey": "description", "property": "required", "enabled": true}`，HTTP 200 响应 `{"code": 0, "msg": null, "data": null, "requestId": "pm-field-01"}`。
+
+参数缺失，请求 `{"projectId": "{{projectId}}", "typeCode": "", "fieldKey": "description", "property": "required", "enabled": true}`，HTTP 400 响应 `{"code": 20006, "msg": "projectId 与 typeCode 不能为空", "data": null, "requestId": "pm-field-01"}`。
+
+业务失败，请求 `{"projectId": "{{projectId}}", "typeCode": "task", "fieldKey": "title", "property": "required", "enabled": true}`，HTTP 200 响应 `{"code": 10002, "msg": "字段不可配置或缺少开关值", "data": null, "requestId": "pm-field-01"}`。
+
+无权限，请求 `{"projectId": "99999", "typeCode": "task", "fieldKey": "description", "property": "required", "enabled": true}`，HTTP 403 响应 `{"code": 20002, "msg": "项目不存在或无权访问", "data": null, "requestId": "pm-field-01"}`。
 
 **POST** `/pm/fields/layout/get`
 

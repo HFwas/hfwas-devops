@@ -1,8 +1,8 @@
 {
   "meta": {
     "name": "pm-module-prototype",
-    "version": "1.15",
-    "date": "2026-12-25",
+    "version": "1.19",
+    "date": "2026-12-26",
     "viewport": {
       "width": 1440,
       "height": 900,
@@ -12,7 +12,8 @@
       "docs/superpowers/features/20261019-pm-list-config-bulk/design.md",
       "docs/pm/pm-design.md",
       "docs/pm/pm-api.md",
-      "docs/superpowers/features/20261225-pm-settings-menu/design.md"
+      "docs/superpowers/features/20261225-pm-settings-menu/design.md",
+      "docs/superpowers/features/20261225-pm-field-layout/design.md"
     ],
     "status": "frozen",
     "tech": "React 19 + TypeScript + Vite + Tailwind CSS v4 + shadcn/ui"
@@ -204,7 +205,23 @@
         "long",
         "dense",
         "dark",
-        "invalid"
+        "invalid",
+        "hidden",
+        "add",
+        "delete",
+        "required",
+        "switch-error"
+      ],
+      "switches": ["required", "showInCreate", "showInList", "searchable"],
+      "columns": [
+        "字段名",
+        "类型",
+        "来源",
+        "是否必填",
+        "新建时显示",
+        "列表显示",
+        "可搜索",
+        "操作"
       ]
     },
     {
@@ -1161,6 +1178,36 @@
       "page": "P10",
       "state": "invalid",
       "criterion": "成员与权限：超长筛选提示"
+    },
+    {
+      "id": "AC-73",
+      "page": "P08",
+      "state": "hidden",
+      "criterion": "仅显示新建时隐藏字段"
+    },
+    {
+      "id": "AC-74",
+      "page": "P08",
+      "state": "add",
+      "criterion": "可添加已有或新建字段，拒绝重复编码"
+    },
+    {
+      "id": "AC-75",
+      "page": "P08",
+      "state": "delete",
+      "criterion": "确认删除只影响当前类型的额外字段"
+    },
+    {
+      "id": "AC-76",
+      "page": "P08",
+      "state": "required",
+      "criterion": "负责人必填，红星显示且新建显示锁定"
+    },
+    {
+      "id": "AC-77",
+      "page": "P08",
+      "state": "switch-error",
+      "criterion": "切换失败保留原值并提示"
     }
   ],
   "pagination": {

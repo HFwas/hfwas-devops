@@ -1,7 +1,7 @@
 # PM 模块总原型规格（人读版）
 
-> 日期：2026-12-25
-> 版本：v1.15
+> 日期：2026-12-26
+> 版本：v1.21
 > 机器可读版本：[prototype-spec.json](./prototype-spec.json)
 > 功能设计：[20261019-pm-list-config-bulk/design.md](../../../superpowers/features/20261019-pm-list-config-bulk/design.md)
 > 关联原型：[工作台改版](../../../superpowers/features/20261019-pm-workbench-redesign/prototype/index.html)、[事项类型](../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html)
@@ -26,6 +26,12 @@
 | v1.13 | 2026-10-22 | 顶部左侧改为产品选择（品牌 + 产品下拉），其后展示当前产品名称；侧栏只保留菜单，移除项目切换块 |
 | v1.14 | 2026-12-25 | 项目配置接入统一 PM 原型，新增可启停的状态流转矩阵 |
 | v1.15 | 2026-12-25 | 流转开关即时更新，移除草稿与保存操作栏，用户确认实施并冻结 |
+| v1.16 | 2026-12-25 | v1.16 调整 P08 事项类型字段页 |
+| v1.17 | 2026-12-25 | 移除字段页签和查看操作，支持添加字段和删除当前类型的额外字段 |
+| v1.18 | 2026-12-26 | P08 必填和新建显示改为联动开关 |
+| v1.19 | 2026-12-26 | 确认实施并冻结 P08 开关 |
+| v1.20 | 2026-12-26 | P08 列表显示与可搜索独立切换 |
+| v1.21 | 2026-12-26 | 确认并冻结四列开关原型 |
 
 ---
 
@@ -312,3 +318,17 @@
 从总览进入 [工作流](./index.html#/settings/workflow?type=task)。P07–P10 路由为 #/settings/ 下的 issue-types、fields、workflow、members。使用 type=task 或 bug，state 参数见 JSON，theme=dark，capture=1 隐藏原型标识。参考 1440×900 @2x，A2。工作流使用原有状态标签、原生表格和带可访问名称的开关，正式实现对应 SidebarMenuButton、Switch、Button 与语义表头。样例为内存数据，按类型即时更新，直接联动单项详情，刷新还原。只读角色不能修改。不提供删除操作。
 
 开关按方向独立生效。校验失败时保持原值并说明原因。无底部操作栏、待保存计数或变更底色。刷新重置。
+
+
+## P08 事项类型字段 v1.17（已冻结）
+字段页不设页签，工作流通过侧栏进入。保留返回、类型选择、搜索和新建时隐藏筛选。添加字段可选择已有字段或新建自定义字段；仅额外字段显示删除按钮，确认后只移出当前类型。原型按类型在内存保存，刷新重置。画板 65–74、97–99，state=add 或 delete 直达弹窗。
+
+## P08 字段开关 v1.18（已冻结）
+[字段开关](index.html#/settings/fields?type=task) 按事项类型独立切换是否必填、新建时显示。开启必填同步显示红星和新建字段，必填期间禁止隐藏。取消必填保留显示，隐藏数量和筛选实时更新。标题、自动生成的更新时间锁定，列表显示及可搜索保留只读。正式版需同步新建表单及服务端校验，写入失败恢复，不能影响其他类型。原型仅内存演示。新增 100–101 画板，state=required、switch-error。
+
+用户确认 v1.18，基线 24e4f14 工作区，SHA256 c7bf9900e3782c92b8a427549bec3ab98934fa057b5ec1c11c195734c8cde60a。复用 Switch。POST /pm/fields/layout/toggle 单项更新 createFields、requiredOverrides，类型由新建入口决定，禁止修改。
+
+## P08 四列开关 v1.19（已冻结）
+[需求字段配置](index.html#/settings/fields?type=requirement) 沿用 A2 和既有 15 态。列表显示决定该类型默认展示列，可搜索决定该类型可选搜索字段。两列均可单独切换，包含系统字段，不改变必填、新建显示、其他类型或已保存的个人视图。正式版复用 Switch 和 layout/toggle，按项目、类型更新 listFields、searchFields，失败保留原值。原型仅内存演示，刷新重置。
+
+用户确认按 v1.19 实施。24e4f14 工作区 SHA256 633c76eeef319c65e69ef82e9b26e41b2fbe1d967c06fafd25084752c343689f。编号作为固定入口和检索项，保留个人视图。

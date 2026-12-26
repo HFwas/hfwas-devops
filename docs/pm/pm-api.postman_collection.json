@@ -6,6 +6,7 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
+    {"key":"fieldId","value":"2136394215945621505"},
     {
       "key": "baseUrl",
       "value": "http://localhost:8089/api"
@@ -32,6 +33,672 @@
     }
   ],
   "item": [
+    {
+      "name": "字段开关",
+      "item": [
+        {
+          "name": "切换字段配置",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/pm/fields/layout/toggle",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\": \"{{projectId}}\", \"typeCode\": \"task\", \"fieldKey\": \"description\", \"property\": \"required\", \"enabled\": true}"
+            },
+            "description": "POST /pm/fields/layout/toggle。无路径和查询参数。Authorization: Bearer {{token}}，X-Tenant-Id: {{tenantId}}，Content-Type: application/json，X-Request-Id 可选。需要项目访问权。projectId 雪花 ID、typeCode 类型编码、fieldKey 字段编码、property 字符串 required、showInCreate、showInList 或 searchable（后两项独立增删 listFields 或 searchFields 中的字段，允许系统字段，未知属性返回 10002）、enabled 布尔值均必填。开启必填同步显示，取消保留显示，隐藏必填字段返回 10002。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/layout/toggle",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\": \"{{projectId}}\", \"typeCode\": \"task\", \"fieldKey\": \"description\", \"property\": \"required\", \"enabled\": true}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "body": "{\"code\": 0, \"msg\": null, \"data\": null, \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            },
+            {
+              "name": "参数缺失",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/layout/toggle",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\": \"{{projectId}}\", \"typeCode\": \"\", \"fieldKey\": \"description\", \"property\": \"required\", \"enabled\": true}"
+                }
+              },
+              "code": 400,
+              "status": "Bad Request",
+              "body": "{\"code\": 20006, \"msg\": \"projectId 与 typeCode 不能为空\", \"data\": null, \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            },
+            {
+              "name": "业务失败",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/layout/toggle",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\": \"{{projectId}}\", \"typeCode\": \"task\", \"fieldKey\": \"title\", \"property\": \"required\", \"enabled\": true}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "body": "{\"code\": 10002, \"msg\": \"字段不可配置或缺少开关值\", \"data\": null, \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            },
+            {
+              "name": "无权限",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/layout/toggle",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\": \"99999\", \"typeCode\": \"task\", \"fieldKey\": \"description\", \"property\": \"required\", \"enabled\": true}"
+                }
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "body": "{\"code\": 20002, \"msg\": \"项目不存在或无权访问\", \"data\": null, \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "事项类型字段配置",
+      "item": [
+        {
+          "name": "新建字段",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/pm/fields/definitions/save",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"definition\": {\"projectId\": \"{{projectId}}\", \"fieldKey\": \"acceptance\", \"fieldName\": \"验收说明\", \"fieldType\": \"TEXT\", \"applicableTypes\": [\"task\"], \"requiredFlag\": 0, \"sortOrder\": 20, \"showInCreate\": true, \"showInList\": false, \"searchable\": true}}"
+            },
+            "description": "POST /pm/fields/definitions/save。无路径及查询参数。Authorization: Bearer {{token}}，X-Tenant-Id: {{tenantId}}，Content-Type: application/json，X-Request-Id 可选。需要项目访问权。新建时 definition 必填。projectId 为雪花 ID，fieldName、fieldType、fieldKey 为必填字符串，编码以字母或下划线开头，仅含字母数字下划线，最长 64。applicableTypes 为非空类型编码数组。requiredFlag 可选 0/1，sortOrder 为可选整数。showInCreate、showInList、searchable 为可选布尔值，新增时与类型布局原子写入，未指定沿用原规则。选项见 §7.5。返回字段 ID。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/definitions/save",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"definition\": {\"projectId\": \"{{projectId}}\", \"fieldKey\": \"acceptance\", \"fieldName\": \"验收说明\", \"fieldType\": \"TEXT\", \"applicableTypes\": [\"task\"], \"requiredFlag\": 0, \"sortOrder\": 20, \"showInCreate\": true, \"showInList\": false, \"searchable\": true}}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "body": "{\"code\": 0, \"msg\": null, \"data\": \"2136394215945621505\", \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            },
+            {
+              "name": "参数缺失",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/definitions/save",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"definition\": {\"projectId\": null, \"fieldKey\": \"acceptance\", \"fieldName\": \"验收说明\", \"fieldType\": \"TEXT\", \"applicableTypes\": [\"task\"], \"requiredFlag\": 0, \"sortOrder\": 20, \"showInCreate\": true, \"showInList\": false, \"searchable\": true}}"
+                }
+              },
+              "code": 400,
+              "status": "Bad Request",
+              "body": "{\"code\": 20005, \"msg\": \"projectId 不能为空\", \"data\": null, \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            },
+            {
+              "name": "业务失败",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/definitions/save",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"definition\": {\"projectId\": \"{{projectId}}\", \"fieldKey\": \"acceptance\", \"fieldName\": \"验收说明\", \"fieldType\": \"TEXT\", \"applicableTypes\": [\"task\"], \"requiredFlag\": 0, \"sortOrder\": 20, \"showInCreate\": true, \"showInList\": false, \"searchable\": true}}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "body": "{\"code\": 10002, \"msg\": \"字段编码已存在或为系统保留字段\", \"data\": null, \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            },
+            {
+              "name": "无权限",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/definitions/save",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"definition\": {\"projectId\": \"99999\", \"fieldKey\": \"acceptance\", \"fieldName\": \"验收说明\", \"fieldType\": \"TEXT\", \"applicableTypes\": [\"task\"], \"requiredFlag\": 0, \"sortOrder\": 20, \"showInCreate\": true, \"showInList\": false, \"searchable\": true}}"
+                }
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "body": "{\"code\": 20002, \"msg\": \"项目不存在或无权访问\", \"data\": null, \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "添加已有字段",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/pm/fields/definitions/add-to-type",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\": \"{{projectId}}\", \"fieldId\": \"{{fieldId}}\", \"typeCode\": \"task\"}"
+            },
+            "description": "POST /pm/fields/definitions/add-to-type。无路径及查询参数。Authorization: Bearer {{token}}，X-Tenant-Id: {{tenantId}}，Content-Type: application/json，X-Request-Id 可选。需要项目访问权。projectId、fieldId 为必填雪花 ID，typeCode 为必填非空字符串。系统字段不可绑定或解绑。为当前类型加入字段并加入新建和列表布局。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/definitions/add-to-type",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\": \"{{projectId}}\", \"fieldId\": \"{{fieldId}}\", \"typeCode\": \"task\"}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "body": "{\"code\": 0, \"msg\": null, \"data\": null, \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            },
+            {
+              "name": "参数缺失",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/definitions/add-to-type",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\": \"{{projectId}}\", \"fieldId\": \"{{fieldId}}\", \"typeCode\": \"\"}"
+                }
+              },
+              "code": 400,
+              "status": "Bad Request",
+              "body": "{\"code\": 20006, \"msg\": \"projectId 与 typeCode 不能为空\", \"data\": null, \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            },
+            {
+              "name": "业务失败",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/definitions/add-to-type",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\": \"{{projectId}}\", \"fieldId\": null, \"typeCode\": \"task\"}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "body": "{\"code\": 10002, \"msg\": \"fieldId 不能为空\", \"data\": null, \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            },
+            {
+              "name": "无权限",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/definitions/add-to-type",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\": \"99999\", \"fieldId\": \"{{fieldId}}\", \"typeCode\": \"task\"}"
+                }
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "body": "{\"code\": 20002, \"msg\": \"项目不存在或无权访问\", \"data\": null, \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "从当前类型移除字段",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/pm/fields/definitions/remove-from-type",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\": \"{{projectId}}\", \"fieldId\": \"{{fieldId}}\", \"typeCode\": \"task\"}"
+            },
+            "description": "POST /pm/fields/definitions/remove-from-type。无路径及查询参数。Authorization: Bearer {{token}}，X-Tenant-Id: {{tenantId}}，Content-Type: application/json，X-Request-Id 可选。需要项目访问权。projectId、fieldId 为必填雪花 ID，typeCode 为必填非空字符串。系统字段不可绑定或解绑。仅解除当前类型关联并清理其布局。最后解绑也保留字段和选项，可通过 available 再次添加。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/definitions/remove-from-type",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\": \"{{projectId}}\", \"fieldId\": \"{{fieldId}}\", \"typeCode\": \"task\"}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "body": "{\"code\": 0, \"msg\": null, \"data\": null, \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            },
+            {
+              "name": "参数缺失",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/definitions/remove-from-type",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\": \"{{projectId}}\", \"fieldId\": \"{{fieldId}}\", \"typeCode\": \"\"}"
+                }
+              },
+              "code": 400,
+              "status": "Bad Request",
+              "body": "{\"code\": 20006, \"msg\": \"projectId 与 typeCode 不能为空\", \"data\": null, \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            },
+            {
+              "name": "业务失败",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/definitions/remove-from-type",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\": \"{{projectId}}\", \"fieldId\": null, \"typeCode\": \"task\"}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "body": "{\"code\": 10002, \"msg\": \"fieldId 不能为空\", \"data\": null, \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            },
+            {
+              "name": "无权限",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{baseUrl}}/pm/fields/definitions/remove-from-type",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\": \"99999\", \"fieldId\": \"{{fieldId}}\", \"typeCode\": \"task\"}"
+                }
+              },
+              "code": 403,
+              "status": "Forbidden",
+              "body": "{\"code\": 20002, \"msg\": \"项目不存在或无权访问\", \"data\": null, \"requestId\": \"pm-field-01\"}",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "即时启停工作流方向",
       "request": {

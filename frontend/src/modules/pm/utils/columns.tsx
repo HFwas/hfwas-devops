@@ -1,4 +1,5 @@
 import { WorkItemDueDate, WorkItemKey, WorkItemPerson, WorkItemPriority, WorkItemStatus, WorkItemTitleLink, WorkItemType } from '@/modules/pm/components/work-item'
+import { Link } from 'react-router'
 import type { ReactNode } from 'react'
 import type { UserProfile } from '@/modules/user/types'
 import type {
@@ -115,6 +116,10 @@ function missingMeta(key: string): PmColumnMeta {
  */
 export function buildColumnCatalog(fields: FieldDefinition[] = []): ColumnCatalog {
   const system = SYSTEM_COLUMNS.map((column) => ({ ...column }))
+  for (const def of fields) {
+    if (def.systemFlag !== 1 || system.some(c => c.key === def.fieldKey)) continue
+    system.push({ ...customMeta(def), kind: 'system', queryField: def.fieldKey })
+  }
   const customMetas = fields
     .filter((def) => def.fieldKey && (def.systemFlag == null || def.systemFlag === 0))
     .map(customMeta)
@@ -133,6 +138,10 @@ export function buildColumnCatalog(fields: FieldDefinition[] = []): ColumnCatalo
   const custom = customMetas.filter((meta) => !system.some((column) => column.key === meta.key))
   const candidates = [...system, ...custom]
   const byKey = new Map(candidates.map((column) => [column.key, column]))
+  for (const field of fields) {
+    const column = byKey.get(field.fieldKey)
+    if (column && field.searchable != null) column.searchable = field.searchable
+  }
   return {
     byKey,
     candidates,
@@ -192,7 +201,7 @@ export function renderPmCell(item: PmWorkItem, column: PmColumnMeta, ctx: CellCo
   if (column.missing) return '—'
   switch (column.key) {
     case 'itemKey':
-      return <WorkItemKey value={item.itemKey} />
+      return <Link to={ctx.detailHref(item)}><WorkItemKey value={item.itemKey} /></Link>
     case 'title':
       return <WorkItemTitleLink title={item.title} to={ctx.detailHref(item)} />
     case 'type_code':
@@ -201,6 +210,16 @@ export function renderPmCell(item: PmWorkItem, column: PmColumnMeta, ctx: CellCo
       return <WorkItemStatus code={item.status} definition={ctx.statusByType.get(item.typeCode)?.get(item.status ?? '')} />
     case 'priority':
       return <WorkItemPriority value={item.priority} />
+    case 'description':
+      return <span className="block max-w-64 truncate" title={item.description}>{item.description || '—'}</span>
+    case 'reporter_id':
+      return <WorkItemPerson id={item.reporterId} people={ctx.usersById} empty="—" />
+    case 'module_id':
+      return item.moduleId == null ? '—' : optionText(column, item.moduleId, ctx)
+    case 'parent_id':
+      return item.parentId ?? '—'
+    case 'sprint_id':
+      return item.sprintId ?? '—'
     case 'assignee_id':
       return <WorkItemPerson id={item.assigneeId} people={ctx.usersById} empty="—" />
     case 'end_time':

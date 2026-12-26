@@ -1,4 +1,4 @@
-import type { FilterTree, PmSavedView, PmViewConfig, SortSpec } from '@/modules/pm/types'
+import type { FieldDefinition, FilterTree, PmSavedView, PmViewConfig, SortSpec } from '@/modules/pm/types'
 import { emptyFilterTree } from '@/modules/pm/utils/filterTree'
 
 export type BuiltInViewId = 'dev' | 'mine' | 'week' | 'blocked'
@@ -32,6 +32,16 @@ export function defaultViewConfig(): PmViewConfig {
     filterFields: [...DEFAULT_FILTER_FIELDS],
     density: DEFAULT_DENSITY,
     sort: DEFAULT_SORT.map((sort) => ({ ...sort })),
+  }
+}
+
+export function typeLayout(base: PmViewConfig, fields?: FieldDefinition[]): PmViewConfig {
+  if (!fields?.some(f => f.showInList != null || f.searchable != null)) return base
+  const columns = fields.filter(f => f.showInList).sort((a, b) => (a.listOrder ?? 0) - (b.listOrder ?? 0))
+  return {
+    ...base,
+    listFields: ['itemKey', ...columns.map(f => f.fieldKey)],
+    searchFields: ['itemKey', ...fields.filter(f => f.searchable).map(f => f.fieldKey)],
   }
 }
 

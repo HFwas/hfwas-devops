@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { PmSavedView } from '@/modules/pm/types'
 import { emptyFilterTree } from '@/modules/pm/utils/filterTree'
 import {
+  typeLayout,
   BUILT_IN_VIEWS,
   configToSavedColumns,
   defaultViewConfig,
@@ -11,6 +12,18 @@ import {
 } from '@/modules/pm/utils/viewConfig'
 
 describe('view config', () => {
+  it('typeLayout', () => {
+    const base = defaultViewConfig()
+    const config = typeLayout(base, [
+      { fieldKey: 'title', fieldName: '标题', fieldType: 'TEXT', showInList: false, searchable: false },
+      { fieldKey: 'reporter_id', fieldName: '报告人', fieldType: 'USER', showInList: true, searchable: true },
+      { fieldKey: 'extra', fieldName: '备注', fieldType: 'TEXT', showInList: false, searchable: true },
+    ])
+    expect(config.listFields).toEqual(['itemKey', 'reporter_id'])
+    expect(config.searchFields).toEqual(['itemKey', 'reporter_id', 'extra'])
+    expect(base).toEqual(defaultViewConfig())
+  })
+
   it('definesBuiltInViews', () => {
     expect(BUILT_IN_VIEWS.map((view) => view.id)).toEqual(['dev', 'mine', 'week', 'blocked'])
     expect(BUILT_IN_VIEWS[0].config.listFields).toEqual(defaultViewConfig().listFields)

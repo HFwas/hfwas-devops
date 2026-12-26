@@ -44,6 +44,7 @@ public class FieldLayoutService {
 
     private TypeFieldLayoutConfig copyConfig(TypeFieldLayoutConfig source) {
         TypeFieldLayoutConfig copy = new TypeFieldLayoutConfig();
+        if (source.getRequiredOverrides() != null) copy.getRequiredOverrides().putAll(source.getRequiredOverrides());
         copy.setListFields(source.getListFields() != null ? new ArrayList<>(source.getListFields()) : new ArrayList<>());
         copy.setSearchFields(source.getSearchFields() != null ? new ArrayList<>(source.getSearchFields()) : new ArrayList<>());
         copy.setCreateFields(source.getCreateFields() != null ? new ArrayList<>(source.getCreateFields()) : new ArrayList<>());
@@ -88,7 +89,10 @@ public class FieldLayoutService {
             String key = field.getFieldKey();
             field.setShowInList(layout.getListFields().contains(key));
             field.setSearchable(layout.getSearchFields().contains(key));
-            field.setShowInCreate(layout.getCreateFields().contains(key));
+            boolean required = "title".equals(key) || Boolean.TRUE.equals(layout.getRequiredOverrides()
+                    .getOrDefault(key, Integer.valueOf(1).equals(field.getRequiredFlag())));
+            field.setRequiredFlag(required ? 1 : 0);
+            field.setShowInCreate(!EXCLUDED_FROM_CREATE.contains(key) && (required || layout.getCreateFields().contains(key)));
             field.setListOrder(layout.getListFields().indexOf(key));
             if (field.getListOrder() < 0) {
                 field.setListOrder(100 + i);
@@ -116,10 +120,26 @@ public class FieldLayoutService {
     }
 
     @Transactional
+    public void applyNewField(Long projectId, String typeCode, FieldDefinition field, List<FieldDefinition> fields) {
+        var layout = resolveLayout(projectId, typeCode, fields);
+        String key = field.getFieldKey();
+        setIncluded(layout.getCreateFields(), key, field.getShowInCreate());
+        setIncluded(layout.getListFields(), key, field.getShowInList());
+        setIncluded(layout.getSearchFields(), key, field.getSearchable());
+        saveLayout(projectId, typeCode, layout);
+    }
+
+    private void setIncluded(List<String> keys, String key, Boolean included) {
+        if (Boolean.TRUE.equals(included) && !keys.contains(key)) keys.add(key);
+        if (Boolean.FALSE.equals(included)) keys.remove(key);
+    }
+
+    @Transactional
     public void removeFieldKey(Long projectId, String typeCode, String fieldKey, List<FieldDefinition> fields) {
         TypeFieldLayoutConfig layout = copyConfig(resolveLayout(projectId, typeCode, fields));
         layout.getListFields().remove(fieldKey);
         layout.getSearchFields().remove(fieldKey);
+        layout.getRequiredOverrides().remove(fieldKey);
         layout.getCreateFields().remove(fieldKey);
         removeFeatureFieldKey(layout.getFeatures(), fieldKey);
         saveLayout(projectId, typeCode, layout);

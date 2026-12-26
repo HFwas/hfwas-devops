@@ -18,6 +18,15 @@ public class PmFieldLayoutController {
     private final FieldLayoutService fieldLayoutService;
     private final FieldDefinitionService fieldDefinitionService;
 
+    public record Toggle(Long projectId, String typeCode, String fieldKey, String property, Boolean enabled) {}
+
+    @OperLog(module = "pm", action = "save", bizType = "field_layout", summary = "切换字段配置", bizId = "#dto.projectId")
+    @PostMapping("/toggle")
+    public BaseResult<Void> toggle(@RequestBody Toggle dto) {
+        fieldDefinitionService.toggle(dto.projectId(), dto.typeCode(), dto.fieldKey(), dto.property(), dto.enabled());
+        return BaseResult.ok(null);
+    }
+
     @PostMapping("/get")
     public BaseResult<TypeFieldLayoutConfig> get(@RequestBody FieldDefinitionListDto dto) {
         var fields = fieldDefinitionService.listRawByProjectAndType(dto.getProjectId(), dto.getTypeCode());

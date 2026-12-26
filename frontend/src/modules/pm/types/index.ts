@@ -45,7 +45,7 @@ export interface QuerySpec {
 
 export interface FieldDefinition {
   id?: number | string
-  projectId?: number
+  projectId?: number | string
   scope?: string
   fieldKey: string
   fieldName: string
@@ -66,6 +66,7 @@ export interface FieldDefinition {
 export interface TypeFieldLayoutConfig {
   listFields: string[]
   searchFields: string[]
+  requiredOverrides?: Record<string, boolean>
   createFields: string[]
   /** 详情页 Tab id 有序列表 */
   detailTabs?: string[]
