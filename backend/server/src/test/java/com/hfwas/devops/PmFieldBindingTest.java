@@ -45,6 +45,20 @@ class PmFieldBindingTest {
                 .andExpect(jsonPath(key + ".searchable").value(org.hamcrest.Matchers.contains(true)));
         call(auth, "add-to-type", bug.replace(":901,", ":902,")).andExpect(status().isForbidden());
         call(auth, "add-to-type", bug).andExpect(jsonPath("$.code").value(0));
+        String defaults = """
+                {"projectId":901,"typeCode":"task","fieldKey":"acceptance","value":"交付"}
+                """;
+        setDefault(auth, defaults, 0);
+        setDefault(auth, defaults.replace("acceptance", "status"), 10002);
+        String priority = defaults.replace("acceptance", "priority");
+        setDefault(auth, priority, 10002);
+        setDefault(auth, priority.replace("交付", "medium"), 0);
+        call(auth, "list", task).andExpect(jsonPath(key + ".defaultValue").value(org.hamcrest.Matchers.contains("交付")))
+                .andExpect(jsonPath("$.data[?(@.fieldKey == 'priority')].defaultValue").value(org.hamcrest.Matchers.contains("medium")));
+        call(auth, "list", bug).andExpect(jsonPath(key + ".defaultValue").value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.hasItem("交付"))));
+        setDefault(auth, defaults.replace("\"交付\"", "null"), 0);
+        call(auth, "list", task).andExpect(jsonPath(key + ".defaultValue").value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.hasItem("交付"))));
+        setDefault(auth, defaults, 0);
         String toggle = """
                 {"projectId":901,"typeCode":"task","fieldKey":"acceptance","property":"required","enabled":true}
                 """;
@@ -79,7 +93,13 @@ class PmFieldBindingTest {
         call(auth, "remove-from-type", bug).andExpect(jsonPath("$.code").value(0));
         call(auth, "available", task).andExpect(jsonPath(key).isNotEmpty());
         call(auth, "add-to-type", task).andExpect(jsonPath("$.code").value(0));
-        call(auth, "list", task).andExpect(jsonPath(key).isNotEmpty());
+        call(auth, "list", task).andExpect(jsonPath(key).isNotEmpty())
+                .andExpect(jsonPath(key + ".defaultValue").value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.hasItem("交付"))));
+    }
+
+    private void setDefault(String auth, String body, int code) throws Exception {
+        mvc.perform(post("/pm/fields/layout/default-value").header("Authorization", auth)
+                .contentType("application/json").content(body)).andExpect(jsonPath("$.code").value(code));
     }
 
     private void toggle(String auth, String body, int code) throws Exception {

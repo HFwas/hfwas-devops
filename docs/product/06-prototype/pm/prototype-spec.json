@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "pm-module-prototype",
-    "version": "1.19",
+    "version": "1.21",
     "date": "2026-12-26",
     "viewport": {
       "width": 1440,
@@ -210,17 +210,27 @@
         "add",
         "delete",
         "required",
-        "switch-error"
+        "switch-error",
+        "defaults",
+        "default-error",
+        "default-invalid"
       ],
-      "switches": ["required", "showInCreate", "showInList", "searchable"],
+      "switches": [
+        "required",
+        "showInCreate",
+        "showInList",
+        "searchable"
+      ],
       "columns": [
         "字段名",
         "类型",
         "来源",
+        "描述",
         "是否必填",
         "新建时显示",
         "列表显示",
         "可搜索",
+        "默认值",
         "操作"
       ]
     },
@@ -1208,6 +1218,24 @@
       "page": "P08",
       "state": "switch-error",
       "criterion": "切换失败保留原值并提示"
+    },
+    {
+      "id": "AC-78",
+      "page": "P08",
+      "state": "defaults",
+      "criterion": "展示成员、优先级、模块、数字和时间的默认值，可清空"
+    },
+    {
+      "id": "AC-79",
+      "page": "P08",
+      "state": "default-error",
+      "criterion": "保存失败恢复原值"
+    },
+    {
+      "id": "AC-80",
+      "page": "P08",
+      "state": "default-invalid",
+      "criterion": "无效数字提示，原值不变"
     }
   ],
   "pagination": {

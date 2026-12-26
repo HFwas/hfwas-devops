@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 public class TypeFieldLayoutConfig {
     private List<String> listFields = new ArrayList<>();
     private List<String> searchFields = new ArrayList<>();
+    private Map<String, Object> defaultValues = new LinkedHashMap<>();
     private Map<String, Boolean> requiredOverrides = new LinkedHashMap<>();
     private List<String> createFields = new ArrayList<>();
     /** 详情页 Tab id 有序列表；空则使用目录默认 */

@@ -1,7 +1,7 @@
 # 数据库总览与数据字典
 
-> 日期：2026-12-25
-> 版本：v0.7
+> 日期：2026-12-26
+> 版本：v0.8
 > 状态：已完成（表级；MySQL 类型与迁移基线已更新）
 > 数据来源：`backend/db-migration/src/main/resources/db/migration/*.sql`、Flyway、`application.yml`
 
@@ -16,6 +16,7 @@
 | v0.5 | 2026-10-21 | V3 PM 基础迁移：新增 2 张表（关注者、批量动作配置），PM 表数 15→17，总表数 56→58；更新迁移基线到 V3 |
 | v0.6 | 2026-12-15 | V7 本地会话及审计字段变更 |
 | v0.7 | 2026-12-25 | 清理下线产品相关引用 |
+| v0.8 | 2026-12-26 | PM pm_type_field_layout.layout_config 增加 defaultValues 映射，沿用现有 JSON，无 DDL 或新迁移 |
 
 ---
 

@@ -37,6 +37,8 @@ public class FieldDefinition {
     private Integer delFlag;
 
     @TableField(exist = false)
+    private Object defaultValue;
+    @TableField(exist = false)
     private Boolean showInList;
     @TableField(exist = false)
     private Boolean searchable;

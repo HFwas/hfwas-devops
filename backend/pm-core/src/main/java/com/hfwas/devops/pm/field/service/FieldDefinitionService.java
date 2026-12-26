@@ -78,6 +78,54 @@ public class FieldDefinitionService {
         fieldLayoutService.saveLayout(projectId, typeCode, layout);
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void saveDefault(Long projectId, String typeCode, String key, Object value) {
+        if (projectId == null || StringUtils.isBlank(typeCode)) throw new BizException(ResultCode.PROJECT_TYPE_CODE_REQUIRED);
+        projectService.assertProjectAccess(projectId);
+        if (StringUtils.isBlank(key) || Set.of("status", "type_code", "update_time").contains(key)) {
+            throw new IllegalArgumentException("字段不支持默认值");
+        }
+        workItemMapper.lockProject(projectId);
+        var fields = listRawByProjectAndType(projectId, typeCode);
+        var field = fields.stream().filter(f -> key.equals(f.getFieldKey())).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("当前类型不存在该字段"));
+        var layout = fieldLayoutService.resolveLayout(projectId, typeCode, fields);
+        if (value == null) layout.getDefaultValues().remove(key);
+        else layout.getDefaultValues().put(key, validateDefault(field, value));
+        fieldLayoutService.saveLayout(projectId, typeCode, layout);
+    }
+
+    private Object validateDefault(FieldDefinition field, Object raw) {
+        String type = field.getFieldType();
+        if ("MULTI_SELECT".equals(type)) {
+            if (!(raw instanceof List<?> values) || values.isEmpty()) throw new IllegalArgumentException("请选择默认选项");
+            var allowed = resolveOptions(field).stream().map(ResolvedFieldOption::getValue).toList();
+            if (!allowed.containsAll(values)) throw new IllegalArgumentException("无效默认选项");
+            return values.stream().distinct().toList();
+        }
+        if (!(raw instanceof String text) || text.isBlank() || text.length() > 255) {
+            throw new IllegalArgumentException("默认值长度须为 1 至 255");
+        }
+        String value = text.trim();
+        try {
+            boolean valid = switch (type) {
+                case "SELECT", "STATUS" -> resolveOptions(field).stream().anyMatch(o -> value.equals(o.getValue()));
+                case "PRIORITY" -> Set.of("low", "medium", "high", "critical").contains(value);
+                case "BOOLEAN" -> Set.of("true", "false").contains(value);
+                case "USER", "MODULE" -> Long.parseLong(value) > 0;
+                case "NUMBER" -> Set.of("parent_id", "sprint_id").contains(field.getFieldKey())
+                        ? Long.parseLong(value) > 0 : Double.isFinite(new java.math.BigDecimal(value).doubleValue());
+                case "DATE" -> java.time.LocalDate.parse(value) != null;
+                case "DATETIME" -> java.time.LocalDateTime.parse(value) != null;
+                default -> true;
+            };
+            if (valid) return value;
+        } catch (NumberFormatException | java.time.format.DateTimeParseException invalid) {
+            throw new IllegalArgumentException("默认值格式错误");
+        }
+        throw new IllegalArgumentException("无效默认值");
+    }
+
     public List<FieldDefinition> listByProjectAndType(Long projectId, String typeCode) {
         if (projectId == null) {
             // Tenant-wide work-item page: custom fields are project-scoped, so only system fields apply.

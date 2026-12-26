@@ -27,6 +27,15 @@ public class PmFieldLayoutController {
         return BaseResult.ok(null);
     }
 
+    public record DefaultValue(Long projectId, String typeCode, String fieldKey, Object value) {}
+
+    @OperLog(module = "pm", action = "save", bizType = "field_layout", summary = "设置字段默认值", bizId = "#dto.projectId")
+    @PostMapping("/default-value")
+    public BaseResult<Void> setDefault(@RequestBody DefaultValue dto) {
+        fieldDefinitionService.saveDefault(dto.projectId(), dto.typeCode(), dto.fieldKey(), dto.value());
+        return BaseResult.ok(null);
+    }
+
     @PostMapping("/get")
     public BaseResult<TypeFieldLayoutConfig> get(@RequestBody FieldDefinitionListDto dto) {
         var fields = fieldDefinitionService.listRawByProjectAndType(dto.getProjectId(), dto.getTypeCode());

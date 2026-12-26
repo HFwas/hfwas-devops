@@ -1,7 +1,7 @@
 # 项目管理（PM）数据字典
 
 > 日期：2026-12-26
-> 版本：v0.6
+> 版本：v0.7
 > 状态：已完成（表级）
 > 数据来源：`backend/db-migration/src/main/resources/db/migration/V1__initial_schema.sql`、`V2__seed_system_data.sql`、`V3__pm_backend_shared_foundation.sql`、V4–V6
 
@@ -15,6 +15,7 @@
 | v0.4 | 2026-12-25 | 说明流转暂停标记，无 DDL |
 | v0.5 | 2026-12-26 | 明确最后解绑后的项目字段适用范围 |
 | v0.6 | 2026-12-26 | 说明字段必填覆盖映射 |
+| v0.7 | 2026-12-26 | 记录布局 defaultValues 字段默认值映射 |
 
 ---
 
@@ -222,7 +223,7 @@
 | 字段 | 说明 |
 |------|------|
 | `id` / `project_id` / `type_code` | 主键、项目、类型 |
-| `layout_config` | 布局 JSON，requiredOverrides 为字段编码到布尔值的映射，缺省沿用定义。createFields 为新建显示编码数组，必填时强制显示。 |
+| `layout_config` | 布局 JSON，defaultValues 按字段编码存储字符串或多选字符串数组，清空或解绑删除对应键，按项目和类型隔离，不改 DDL。requiredOverrides 为字段编码到布尔值的映射，缺省沿用定义。createFields 为新建显示编码数组，必填时强制显示。 |
 | `create_time` / `update_time` | 时间 |
 
 ## pm_work_item_watcher

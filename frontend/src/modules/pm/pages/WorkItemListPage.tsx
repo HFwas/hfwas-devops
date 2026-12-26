@@ -44,6 +44,8 @@ import { effectiveConfig, pruneSelection } from '@/modules/pm/utils/listUrlState
 import { buildQuerySpec, estimateCountSpec } from '@/modules/pm/utils/querySpec'
 import { typeLayout, defaultViewConfig, builtInView, configToSavedColumns, isBuiltInView, isViewDirty, normalizeSavedView } from '@/modules/pm/utils/viewConfig'
 import { resolveRouteProjectId } from '@/modules/pm/utils/projectRoute'
+import { FieldInput, useFieldChoices } from '../components/FieldDefaultEditor'
+import { filled, prefill, type Values } from '../utils/fieldDefaults'
 import { useWorkItemPeople } from '@/modules/pm/hooks/useWorkItemPeople'
 import { useAuthStore } from '@/stores/auth'
 import { isApiError } from '@/shared/errors/apiError'
@@ -100,7 +102,6 @@ export function WorkItemListPage() {
   const [deleteTarget, setDeleteTarget] = useState<PmWorkItem | null>(null)
   const [previewConfig, setPreviewConfig] = useState<import('@/modules/pm/types').PmViewConfig | null>(null)
   const [createType, setCreateType] = useState(typeCode ?? '')
-  const [createTitle, setCreateTitle] = useState('')
   const lastTypeRef = useRef(typeParam)
 
   const projectQuery = useQuery({
@@ -396,33 +397,36 @@ export function WorkItemListPage() {
   })
 
   const newType = typeCode || createType || enabledTypes[0]?.code || 'task'
-  const [createFields, setCreateFields] = useState<Record<string, string>>({})
+  const [edits, setCreateFields] = useState<Values>({})
   const creation = useQuery({
     queryKey: ['pm-list-fields', projectId, newType],
     queryFn: () => pmFieldApi.list(projectId!, newType),
     enabled: createOpen && !!projectId,
   })
-  const visible = (creation.data ?? []).filter(f => f.showInCreate && !['title', 'type_code'].includes(f.fieldKey))
+  const definitions = createOpen ? creation.data ?? [] : []
+  const { choices, pending } = useFieldChoices(projectId!, definitions)
+  const createFields = prefill(definitions, choices, edits)
+  const createTitle = String(createFields.title ?? '')
+  const writable = definitions.filter(f => !['title', 'type_code', 'update_time'].includes(f.fieldKey))
+  const visible = writable.filter(f => f.showInCreate)
   const required = visible.filter(f => f.requiredFlag === 1 && f.fieldKey !== 'status')
-  const filled = visible.filter(f => createFields[f.fieldKey]?.trim())
+  const populated = writable.filter(f => filled(createFields[f.fieldKey]))
   const createItem = useMutation({
     mutationFn: () => pmWorkItemApi.save({
       projectId: projectId!,
       typeCode: newType,
-      ...Object.fromEntries(filled.filter(f => f.systemFlag).map(f => [
-        f.fieldKey === 'end_time' ? 'endTime' : systemFieldProp(f.fieldKey), createFields[f.fieldKey].trim(),
+      ...Object.fromEntries(populated.filter(f => f.systemFlag).map(f => [
+        f.fieldKey === 'end_time' ? 'endTime' : systemFieldProp(f.fieldKey), String(createFields[f.fieldKey]).trim(),
       ])),
-      customFields: Object.fromEntries(filled.filter(f => !f.systemFlag).map(f => {
-        const raw = createFields[f.fieldKey]?.trim()
-        return [f.fieldKey, f.fieldType === 'MULTI_SELECT' ? raw.split(',').map(v => v.trim())
-          : f.fieldType === 'BOOLEAN' ? raw === 'true' : raw]
+      customFields: Object.fromEntries(populated.filter(f => !f.systemFlag).map(f => {
+        const raw = createFields[f.fieldKey]
+        return [f.fieldKey, f.fieldType === 'BOOLEAN' ? raw === 'true' : typeof raw === 'string' ? raw.trim() : raw]
       })),
       title: createTitle.trim(),
     }),
     onSuccess: async () => {
       toast.success('事项已创建')
       setCreateOpen(false)
-      setCreateTitle('')
       setCreateFields({})
       await invalidateList()
     },
@@ -866,7 +870,7 @@ export function WorkItemListPage() {
               <Input
                 id="pm-create-title"
                 value={createTitle}
-                onChange={(event) => setCreateTitle(event.target.value)}
+                onChange={(event) => setCreateFields({ ...edits, title: event.target.value })}
                 placeholder="简要说明"
               />
             </div>
@@ -875,37 +879,20 @@ export function WorkItemListPage() {
               if (f.fieldKey === 'status') return <div key="status" className="text-sm">
                 状态 · {statusesQuery.data?.[newType]?.find(s => s.isInitial)?.statusName ?? '工作流初始状态'}
               </div>
-              const setValue = (value: string) => setCreateFields(prev => ({ ...prev, [f.fieldKey]: value }))
-              const options = f.fieldType === 'USER' ? users.map(u => ({ value: String(u.id), label: u.displayName || u.username }))
-                : f.fieldType === 'MODULE' ? (modulesQuery.data ?? []).map(m => ({ value: String(m.id), label: m.name }))
-                : f.fieldType === 'PRIORITY' ? PRIORITY_OPTIONS
-                : f.fieldType === 'BOOLEAN'
-                ? [{ value: 'true', label: '是' }, { value: 'false', label: '否' }]
-                : fieldOptionsQuery.data?.[f.fieldKey] ?? []
               return (
-                <div key={f.fieldKey} className="flex flex-col gap-1.5">
+                <div key={newType + ':' + f.fieldKey} className="flex flex-col gap-1.5">
                   <Label htmlFor={`pm-create-${f.fieldKey}`}>{f.fieldName}{f.requiredFlag === 1 && '（必填）'}</Label>
-                  {['SELECT', 'BOOLEAN', 'USER', 'MODULE', 'PRIORITY'].includes(f.fieldType) ? (
-                    <Select value={createFields[f.fieldKey] ?? ''} onValueChange={setValue}>
-                      <SelectTrigger id={`pm-create-${f.fieldKey}`}><SelectValue placeholder="请选择" /></SelectTrigger>
-                      <SelectContent>{options.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
-                    </Select>
-                  ) : (
-                    <Input id={`pm-create-${f.fieldKey}`} value={createFields[f.fieldKey] ?? ''}
-                      type={f.fieldType === 'NUMBER' ? 'number' : f.fieldType === 'DATE' ? 'date'
-                        : f.fieldType === 'DATETIME' ? 'datetime-local' : 'text'}
-                      placeholder={f.fieldType === 'MULTI_SELECT' ? '用英文逗号分隔选项值' : f.fieldName}
-                      onChange={event => setValue(event.target.value)} />
-                  )}
+                  <FieldInput field={f} options={choices[f.fieldKey]} value={createFields[f.fieldKey] ?? ''}
+                    onChange={value => setCreateFields(prev => ({ ...prev, [f.fieldKey]: value }))} />
                 </div>
               )
             })}
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>取消</Button>
+            <Button type="button" variant="outline" onClick={() => { setCreateOpen(false); setCreateFields({}) }}>取消</Button>
             <Button
               type="button"
-              disabled={!creation.isSuccess || creation.isFetching || createItem.isPending || !createTitle.trim() || required.some(f => !createFields[f.fieldKey]?.trim())}
+              disabled={!creation.isSuccess || creation.isFetching || definitions.some(f => f.defaultValue != null && pending.has(f.fieldKey)) || createItem.isPending || !createTitle.trim() || required.some(f => !filled(createFields[f.fieldKey]))}
               onClick={() => createItem.mutate()}
             >
               创建

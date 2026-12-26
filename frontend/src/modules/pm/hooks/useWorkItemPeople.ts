@@ -5,13 +5,13 @@ import { asId } from '@/modules/pm/utils/id'
 
 /** One directory per project, shared by list, detail and all board columns. */
 export function useWorkItemPeople(projectId?: string | null, enabled = true) {
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['pm-list-users', projectId],
     queryFn: () => userAuthApi.userOptions(),
     enabled: Boolean(projectId) && enabled,
   })
   return useMemo(() => {
     const users = data ?? []
-    return { users, usersById: new Map(users.map(user => [asId(user.id), user])) }
-  }, [data])
+    return { users, isLoading, usersById: new Map(users.map(user => [asId(user.id), user])) }
+  }, [data, isLoading])
 }

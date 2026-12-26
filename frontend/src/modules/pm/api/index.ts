@@ -165,6 +165,8 @@ export const pmFieldApi = {
 }
 
 export const pmFieldLayoutApi = {
+  saveDefault: (projectId: EntityId, typeCode: string, fieldKey: string, value: FieldDefinition['defaultValue']) =>
+    post<void>('/pm/fields/layout/default-value', { projectId, typeCode, fieldKey, value }),
   toggle: (projectId: EntityId, typeCode: string, fieldKey: string, property: 'required' | 'showInCreate' | 'showInList' | 'searchable', enabled: boolean) =>
     post<void>('/pm/fields/layout/toggle', { projectId, typeCode, fieldKey, property, enabled }),
   get: (projectId: EntityId, typeCode: string) =>

@@ -44,6 +44,7 @@ public class FieldLayoutService {
 
     private TypeFieldLayoutConfig copyConfig(TypeFieldLayoutConfig source) {
         TypeFieldLayoutConfig copy = new TypeFieldLayoutConfig();
+        if (source.getDefaultValues() != null) copy.getDefaultValues().putAll(source.getDefaultValues());
         if (source.getRequiredOverrides() != null) copy.getRequiredOverrides().putAll(source.getRequiredOverrides());
         copy.setListFields(source.getListFields() != null ? new ArrayList<>(source.getListFields()) : new ArrayList<>());
         copy.setSearchFields(source.getSearchFields() != null ? new ArrayList<>(source.getSearchFields()) : new ArrayList<>());
@@ -87,6 +88,7 @@ public class FieldLayoutService {
         for (int i = 0; i < fields.size(); i++) {
             FieldDefinition field = fields.get(i);
             String key = field.getFieldKey();
+            field.setDefaultValue(layout.getDefaultValues().get(key));
             field.setShowInList(layout.getListFields().contains(key));
             field.setSearchable(layout.getSearchFields().contains(key));
             boolean required = "title".equals(key) || Boolean.TRUE.equals(layout.getRequiredOverrides()
@@ -139,6 +141,7 @@ public class FieldLayoutService {
         TypeFieldLayoutConfig layout = copyConfig(resolveLayout(projectId, typeCode, fields));
         layout.getListFields().remove(fieldKey);
         layout.getSearchFields().remove(fieldKey);
+        layout.getDefaultValues().remove(fieldKey);
         layout.getRequiredOverrides().remove(fieldKey);
         layout.getCreateFields().remove(fieldKey);
         removeFeatureFieldKey(layout.getFeatures(), fieldKey);

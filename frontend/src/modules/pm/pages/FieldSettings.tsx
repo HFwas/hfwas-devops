@@ -10,6 +10,8 @@ import { Dialog, DialogContent, DialogTitle, DialogFooter } from '@/components/u
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectTrigger, SelectValue, SelectItem } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
+import { FieldDefaultEditor, useFieldChoices } from '../components/FieldDefaultEditor'
+import { fieldDescription } from '../utils/fieldDefaults'
 import { pmFieldApi, pmFieldLayoutApi } from '../api'
 import { FIELD_TYPE_LABELS, type FieldDefinition } from '../types'
 
@@ -46,11 +48,12 @@ export function FieldSettings({ projectId, typeCode, selector }: Props & { selec
   function control(field: FieldDefinition, property: Property) {
     const mandatory = property === 'required'
     const label = { required: '是否必填', showInCreate: flags[1], showInList: flags[2], searchable: flags[3] }
-    const reason = (mandatory || property === 'showInCreate') && ['title', 'type_code', 'update_time'].includes(field.fieldKey)
-      ? '系统固定字段'
-      : property === 'showInCreate' && required(field)
-        ? '必填字段不能隐藏'
-        : undefined
+    const reason =
+      (mandatory || property === 'showInCreate') && ['title', 'type_code', 'update_time'].includes(field.fieldKey)
+        ? '系统固定字段'
+        : property === 'showInCreate' && required(field)
+          ? '必填字段不能隐藏'
+          : undefined
     return (
       <span title={reason}>
         <Switch
@@ -63,6 +66,7 @@ export function FieldSettings({ projectId, typeCode, selector }: Props & { selec
     )
   }
   const fields = query.data ?? []
+  const { choices, pending } = useFieldChoices(projectId, fields)
   const keyword = search.trim().toLowerCase()
   const filtered = fields.filter(
     (f) =>
@@ -73,8 +77,8 @@ export function FieldSettings({ projectId, typeCode, selector }: Props & { selec
     {
       id: 'name',
       header: '字段名',
-      headClassName: 'w-[23%] pl-5',
-      className: 'pl-5',
+      headClassName: 'w-[15%] pl-4',
+      className: 'pl-4',
       cell: (f) => (
         <div className="max-w-56">
           <div className="flex font-medium">
@@ -89,9 +93,15 @@ export function FieldSettings({ projectId, typeCode, selector }: Props & { selec
         </div>
       ),
     },
-    { id: 'type', header: '类型', cell: (f) => FIELD_TYPE_LABELS[f.fieldType] ?? f.fieldType },
+    {
+      id: 'type',
+      headClassName: 'w-[9%]',
+      header: '类型',
+      cell: (f) => FIELD_TYPE_LABELS[f.fieldType] ?? f.fieldType,
+    },
     {
       id: 'source',
+      headClassName: 'w-[10%]',
       header: '来源',
       cell: (f) => {
         const system = f.systemFlag === 1
@@ -109,12 +119,43 @@ export function FieldSettings({ projectId, typeCode, selector }: Props & { selec
         )
       },
     },
+    {
+      id: 'description',
+      header: '描述',
+      headClassName: 'w-[15%]',
+      cell: (f) => (
+        <span
+          className="line-clamp-2 whitespace-normal break-all text-xs leading-5 text-muted-foreground"
+          title={fieldDescription(f)}
+        >
+          {fieldDescription(f)}
+        </span>
+      ),
+    },
     { ...center, id: 'required', header: '是否必填', cell: (f) => control(f, 'required') },
     { ...center, id: 'create', header: flags[1], cell: (f) => control(f, 'showInCreate') },
     { ...center, id: 'list', header: flags[2], cell: (f) => control(f, 'showInList') },
     { ...center, id: 'search', header: flags[3], cell: (f) => control(f, 'searchable') },
     {
+      id: 'defaultValue',
+      header: '默认值',
+      headClassName: 'w-[20%]',
+      cell: (f) =>
+        pending.has(f.fieldKey) ? (
+          <span className="text-xs text-muted-foreground">加载中…</span>
+        ) : (
+          <FieldDefaultEditor
+            key={typeCode + ':' + f.fieldKey}
+            projectId={projectId}
+            typeCode={typeCode}
+            field={f}
+            options={choices[f.fieldKey]}
+          />
+        ),
+    },
+    {
       ...center,
+      headClassName: 'w-[5%] text-center',
       id: 'action',
       header: '操作',
       cell: (f) =>
@@ -203,7 +244,7 @@ export function FieldSettings({ projectId, typeCode, selector }: Props & { selec
           density="standard"
           stickyHeader
           maxHeight="calc(100dvh - 190px)"
-          className="[&_table]:min-w-[875px] [&_td]:h-[60px] [&_td]:text-[13px] [&_th]:text-xs"
+          className="[&_table]:min-w-[1100px] [&_table]:table-fixed [&_th]:px-1 [&_td]:px-1.5 [&_td]:h-[60px] [&_td]:text-[13px] [&_th]:text-xs"
           empty={keyword.length > 80 ? '搜索词不能超过 80 个字符' : fields.length ? '未找到匹配结果' : '暂无配置'}
         />
       )}

@@ -1,6 +1,6 @@
 # PM 模块接口文档
 
-> 版本：1.11
+> 版本：1.12
 > 更新日期：2026-12-26
 > 适用范围：hfwas-devops 项目管理（PM）REST API
 
@@ -17,6 +17,7 @@
 | 1.9 | 2026-12-26 | 字段新增同步布局，解绑保留字段定义，补充绑定校验 |
 | 1.10 | 2026-12-26 | 按类型切换字段必填与新建显示，工作项新建校验必填项 |
 | 1.11 | 2026-12-26 | 扩展列表与搜索开关 |
+| 1.12 | 2026-12-26 | 增加字段默认值写入、字段列表 defaultValue 和布局 defaultValues |
 
 ---
 
@@ -1062,6 +1063,33 @@ POST /pm/fields/definitions/remove-from-type。无路径及查询参数。Author
 Base path: `/pm/fields/layout`
 
 ### 8.1 获取布局配置
+
+### 字段默认值
+
+
+**设置字段默认值**
+
+POST /pm/fields/layout/default-value。无路径和查询参数。Authorization: Bearer {{token}}，X-Tenant-Id: {{tenantId}}，Content-Type: application/json，X-Request-Id 可选。需要项目访问权。projectId 为必填雪花 ID，typeCode、fieldKey 为必填非空字符串。value 为 1–255 字符的字符串，多选传非空选项编码字符串数组，null 或省略表示清空。成员和模块传 ID 字符串，日期 YYYY-MM-DD，日期时间 YYYY-MM-DDTHH:mm，布尔 true/false 字符串。字段列表 defaultValue 返回该值，无配置为空。布局 get/save 中 defaultValues 为字段编码到默认值的对象。工作流状态、事项类型、更新时间不可设置，非法值返回 10002。新建表单预填，显式输入优先，不回写历史工作项。
+
+成功，请求 `{"projectId": "{{projectId}}", "typeCode": "task", "fieldKey": "priority", "value": "medium"}`，HTTP 200 响应 `{"code": 0, "msg": null, "data": null, "requestId": "pm-field-01"}`。
+
+参数缺失，请求 `{"projectId": "{{projectId}}", "typeCode": "", "fieldKey": "priority", "value": "medium"}`，HTTP 400 响应 `{"code": 20006, "msg": "projectId 与 typeCode 不能为空", "data": null, "requestId": "pm-field-01"}`。
+
+业务失败，请求 `{"projectId": "{{projectId}}", "typeCode": "task", "fieldKey": "status", "value": "medium"}`，HTTP 200 响应 `{"code": 10002, "msg": "字段不支持默认值", "data": null, "requestId": "pm-field-01"}`。
+
+无权限，请求 `{"projectId": "99999", "typeCode": "task", "fieldKey": "priority", "value": "medium"}`，HTTP 403 响应 `{"code": 20002, "msg": "项目不存在或无权访问", "data": null, "requestId": "pm-field-01"}`。
+
+**清空字段默认值**
+
+POST /pm/fields/layout/default-value。无路径和查询参数。Authorization: Bearer {{token}}，X-Tenant-Id: {{tenantId}}，Content-Type: application/json，X-Request-Id 可选。需要项目访问权。projectId 为必填雪花 ID，typeCode、fieldKey 为必填非空字符串。value 为 1–255 字符的字符串，多选传非空选项编码字符串数组，null 或省略表示清空。成员和模块传 ID 字符串，日期 YYYY-MM-DD，日期时间 YYYY-MM-DDTHH:mm，布尔 true/false 字符串。字段列表 defaultValue 返回该值，无配置为空。布局 get/save 中 defaultValues 为字段编码到默认值的对象。工作流状态、事项类型、更新时间不可设置，非法值返回 10002。新建表单预填，显式输入优先，不回写历史工作项。
+
+成功，请求 `{"projectId": "{{projectId}}", "typeCode": "task", "fieldKey": "priority", "value": null}`，HTTP 200 响应 `{"code": 0, "msg": null, "data": null, "requestId": "pm-field-01"}`。
+
+参数缺失，请求 `{"projectId": "{{projectId}}", "typeCode": "", "fieldKey": "priority", "value": null}`，HTTP 400 响应 `{"code": 20006, "msg": "projectId 与 typeCode 不能为空", "data": null, "requestId": "pm-field-01"}`。
+
+业务失败，请求 `{"projectId": "{{projectId}}", "typeCode": "task", "fieldKey": "status", "value": null}`，HTTP 200 响应 `{"code": 10002, "msg": "字段不支持默认值", "data": null, "requestId": "pm-field-01"}`。
+
+无权限，请求 `{"projectId": "99999", "typeCode": "task", "fieldKey": "priority", "value": null}`，HTTP 403 响应 `{"code": 20002, "msg": "项目不存在或无权访问", "data": null, "requestId": "pm-field-01"}`。
 
 ### 字段开关与必填校验
 

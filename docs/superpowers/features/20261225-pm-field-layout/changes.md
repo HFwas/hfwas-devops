@@ -1,7 +1,7 @@
 # 事项字段配置实施
 
 > 日期：2026-12-26
-> 版本：v0.7
+> 版本：v0.9
 
 ### 变更记录
 
@@ -14,11 +14,16 @@
 | v0.5 | 2026-12-26 | 记录 v1.18 校验及独立复核 |
 | v0.6 | 2026-12-26 | 四列开关实施 |
 | v0.7 | 2026-12-26 | 记录 v1.19 独立校验 |
+| v0.8 | 2026-12-26 | 描述与默认值实施 |
+| v0.9 | 2026-12-26 | 补录 v1.21 独立校验与成员、模块校验边界 |
 
 ---
 
 P08 → /pm/projects/:projectId/settings/fields/:typeCode → SettingsPage、FieldSettings，复用 DataTable、Select、Button、Input、Dialog、Checkbox。前端类型保留字符串 ID。服务端 FieldDefinitionService 和 FieldLayoutService 对应设计的数据边界。同时调整 PmFieldDefinitionController 新建字段参数校验和 FieldDefinitionService 的 addToType、removeFromType 项目、类型及字段 ID 校验，说明数据字典 applicable_types 空数组含义。同步 PM API Markdown 和 Postman、PmFieldBindingTest。
 ## 校验结果
+
+### v1.21
+独立复核通过。18 态画板差异符合登记，前端构建和 336 项测试通过，1 项既有跳过。PM 核心 69 项和 MySQL 8 集成测试 1 项通过。Chrome 受控响应验证默认值保存、清空、刷新、错误回退、隐藏字段预填与手动覆盖，真实项目只读核对 11 行 44 开关及 1024 宽横滚。成员与模块 ID 服务端验证正整数，新建表单对照当前选项过滤失效值。无失败用例。
 
 ### v1.19
 独立复核通过，原型哈希一致，15 态沿用 v1.18 共享组件差异。前端构建通过，335 项通过、1 项既有跳过，PM 核心 69 项与 MySQL 8 集成 1 项通过。Chrome 受控响应验证开关、刷新、失败、列表表头、检索请求和新建联动。真实项目只读验证 11 行 44 个开关，1024 宽表内滚动 60px。首次人员检索测试发现数字 ID 变为字符串，修正为安全整数沿用数字，超长 ID 使用字符串。编号保留详情链接以支持关闭标题。未修改用户项目数据。
@@ -37,3 +42,8 @@ P08 → /pm/projects/:projectId/settings/fields/:typeCode → SettingsPage、Fie
 P08 原路由复用 Switch。FieldSettings 调用 PmFieldLayoutController，FieldDefinitionService、FieldLayoutService、TypeFieldLayoutConfig 按项目类型更新 JSON，WorkItemListPage 与 WorkItemWriteService 同步校验。同步接口及字典。
 
 P08 原路由复用 Switch，FieldSettings、api/index 和 FieldDefinitionService 扩展 showInList/searchable；WorkItemListPage、columns、viewConfig、querySpec 读取布局，保留编号与个人视图。同步 PM API 两份文档与用例 7–9。
+
+P08 → /pm/projects/:projectId/settings/fields/:typeCode → FieldSettings、FieldDefaultEditor，复用 DataTable、Input、Select、Textarea、Popover、Checkbox。WorkItemListPage、fieldDefaults、api、types 负责预填和提交。PmFieldLayoutController、FieldDefinitionService、FieldLayoutService、TypeFieldLayoutConfig、FieldDefinition 保存并读取 defaultValues，沿用布局 JSON。同步 PM API、Postman、数据字典、用例 10–12。
+
+## v1.21 实施补充
+useWorkItemPeople 同步返回加载状态，防止成员目录尚未加载时漏提交默认值。编号型父事项与迭代沿用数字输入。系统描述使用字段用途文案，未提供说明的自定义字段显示横线。沿用共享表格与表单样式，失效提示或保存失败在字段所在行显示，原型错误提示在表格上方。全局字典记录 JSON 变更，无新表和迁移。

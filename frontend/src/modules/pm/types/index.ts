@@ -43,7 +43,10 @@ export interface QuerySpec {
   pageSize?: number
 }
 
+export type FieldDefault = string | string[]
+
 export interface FieldDefinition {
+  defaultValue?: FieldDefault | null
   id?: number | string
   projectId?: number | string
   scope?: string
@@ -66,6 +69,7 @@ export interface FieldDefinition {
 export interface TypeFieldLayoutConfig {
   listFields: string[]
   searchFields: string[]
+  defaultValues?: Record<string, FieldDefault>
   requiredOverrides?: Record<string, boolean>
   createFields: string[]
   /** 详情页 Tab id 有序列表 */
