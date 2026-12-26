@@ -253,7 +253,7 @@ export function AppShell() {
           {!workbench && <AppSidebar isAdmin={isAdmin} />}
           <SidebarInset className="min-h-0 min-w-0 overflow-auto">
             {workbench ? <Outlet context={{ productSearch, setProductSearch, identity }} /> : (
-              <div className="flex flex-1 flex-col gap-4 px-4 py-4 md:gap-6 lg:px-6">
+              <div className="flex flex-1 flex-col gap-4 px-4 py-4 md:gap-6 lg:px-6 has-[>.pm-list]:min-h-0 has-[>.pm-list]:py-2 has-[>.pm-list]:lg:px-5">
                 <Outlet />
               </div>
             )}

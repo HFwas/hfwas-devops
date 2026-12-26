@@ -72,6 +72,17 @@ describe('query spec builder', () => {
     )
   })
 
+  it('preservesMemberIds', () => {
+    const id = '2136394215945621505'
+    const tree = emptyFilterTree()
+    tree.conditions.push(createCondition('assignee_id', 'EQ', id), createCondition('assignee_id', 'IN', [id]))
+    const spec = buildQuerySpec(base({
+      filterTree: tree, searchFields: ['assignee_id'], q: '张', users: [{ ...users[0], id }],
+    }))
+    expect(groups(spec)[0].conditions[0].value).toEqual([id])
+    expect(groups(spec)[1].conditions.map(c => c.value)).toEqual([id, [id]])
+  })
+
   it('mapsNotContainsToNotLike', () => {
     const tree: FilterTree = emptyFilterTree()
     tree.conditions.push(createCondition('note', 'NOT_CONTAINS', '草稿'))

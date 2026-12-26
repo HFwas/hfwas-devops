@@ -1,7 +1,7 @@
 # PM 模块总原型规格（人读版）
 
 > 日期：2026-12-26
-> 版本：v1.24
+> 版本：v1.29
 > 机器可读版本：[prototype-spec.json](./prototype-spec.json)
 > 功能设计：[20261019-pm-list-config-bulk/design.md](../../../superpowers/features/20261019-pm-list-config-bulk/design.md)
 > 关联原型：[工作台改版](../../../superpowers/features/20261019-pm-workbench-redesign/prototype/index.html)、[事项类型](../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html)
@@ -35,8 +35,19 @@
 | v1.22 | 2026-12-26 | P08 增加按事项类型编辑默认值 |
 | v1.23 | 2026-12-26 | P08 在来源后增加字段描述 |
 | v1.24 | 2026-12-26 | 确认并冻结 v1.21 描述与默认值 |
+| v1.25 | 2026-12-26 | P01 列表布局 v1.22 待评审 |
+| v1.26 | 2026-12-26 | P01 v1.23 固定底部分页，仅全部匹配，移除条件组 |
+| v1.27 | 2026-12-26 | P01 v1.24 常驻字段搜索和表头过滤 |
+| v1.28 | 2026-12-26 | P01 v1.25 过滤条件整行展示与值选择面板 |
+| v1.29 | 2026-12-26 | 用户确认冻结工作项列表 v1.25 |
 
 ---
+
+## P01 v1.25 已冻结（本节优先于旧版基线）
+
+分页固定在列表底部右侧，工具栏固定在顶部，所有条件全部匹配，表头吸顶，仅数据区滚动。搜索框常驻，默认自动识别，在本视图可搜索字段中匹配关键词，也可指定单字段。点击搜索或按 Enter 提交。状态、优先级和风险等级列提供快捷过滤，选全部仅解除该列条件。保留表头排序，移除工具栏显示、排序和密度切换。过滤器独立展开，条件可增删，过滤后回第一页，取消保留原结果。保留预设页签，移除保存视图。
+
+画板见 shots/list-*.png，入口为 [长列表](index.html#/workbench?size=50)、[搜索](index.html#/workbench?menu=search)、[表头筛选](index.html#/workbench?menu=status)、[过滤器](index.html#/workbench?overlay=filter&fpreset=advanced)。
 
 ## 1. 范围
 
@@ -67,12 +78,12 @@
 全局 header：产品选择（品牌 + 下拉）| 产品名称 | 面包屑 | 全局搜索 | 帮助 / 通知 / 账号
 左侧：只展示菜单（原型总览 / 工作项类型（全部 + 7 个启用类型 + 数量）/ 协作 / 配置）
 右侧：当前菜单内容
-视图页签行：研发待办 | 我的事项 | 本周到期 | 阻塞风险 | + 保存视图     [导入] [导出] [新建]
-工具栏：搜索（N 个字段）| 筛选 | 显示 | 排序 | 密度            共 N 条
+视图页签行：研发待办 | 我的事项 | 本周到期 | 阻塞风险     [导入] [导出] [新建]
+工具栏：自动识别 / 指定字段 | 关键词 | 搜索 | 过滤器
 条件行：仅在已应用筛选时出现（条件 chip / 清空 / 筛后 N 条）
 批量栏：已选 N 项 | 批量编辑 | 状态流转 | 导出 | 删除 | 取消
 表格：选择 / 配置列（默认 8 列）/ 操作
-分页：总数 / 每页 10（可切换 20/50/100）/ 页码 / 跳页
+底部分页：总数 / 每页 10（可切换 20/50/100）/ 页码 / 跳页
 ```
 
 ### 2.2 类型导航
@@ -94,11 +105,11 @@
 
 | ID | 名称 | 触发 | 状态 |
 |----|------|------|------|
-| O01 | 视图配置 | 工具栏「显示」/ 搜索范围 chip | columns / search / filter |
+| O01 | 视图配置 | 视图与搜索设置 | columns / search / filter |
 | O02 | 批量编辑 | 批量栏「批量编辑」「状态流转」 | default / invalid |
 | O03 | 导入事项 | 视图页签行「导入」 | upload / mapping / result |
 | O04 | 导出事项 | 视图页签行「导出」/ 批量栏「导出」 | query / selected / all |
-| O05 | 保存视图 | 视图页签「保存视图」 | default |
+
 | O06 | 批量动作编辑 | P05「配置」 | default |
 | O07 | 筛选构建器 | 工具栏「筛选」 | default / invalid |
 | O08 | 批量删除确认 | 批量栏「删除」 | default |
@@ -120,21 +131,17 @@
 ## 4.1 筛选构建器
 
 - 字段来自视图配置的「筛选字段」。
-- 根级与条件组各自只能选择一种关系：AND 或 OR。
-- 最多 2 层：根 + 条件组；组内可添加/删除条件。
+- 仅全部匹配，支持逐条添加和移除。
 - 操作符按字段类型变化：文本（包含/不包含/等于/不等于/为空）、枚举（属于/不属于/是/不是/为空）、用户、日期（早于/晚于/区间/今天/本周）、数字（大于/小于/区间）。
-- 值编辑器：`属于` 使用多值 chip；`在区间` 使用两个输入；`为空/今天/本周` 无需值。
-- 实时显示预计匹配条数与表达式预览。
+- 值编辑器：`属于` 使用可搜索多选；日期区间在日历中选择起止日期，数字区间使用两个输入；`为空/今天/本周` 无需值。
+- 实时显示预计匹配条数。
 - 缺值条件阻止应用，顶部汇总提示。
-- 快速筛选：我的工作项、本周到期、阻塞风险、未分配。
 
 ```text
 根：AND
 ├─ 状态 属于 [进行中, 已阻塞]
 ├─ 优先级 属于 [最高, 高]
-└─ 组：OR
-   ├─ 负责人 是 陈思远
-   └─ 负责人 是 林小满
+└─ 负责人 属于 [陈思远, 林小满]
 ```
 
 ## 4.2 事项详情弹窗
@@ -175,6 +182,8 @@
 | `type` | 类型 code | 左侧类型筛选 |
 | `view` | `dev` / `mine` / `week` / `blocked` | 视图 |
 | `q` | 文本 | 搜索 |
+| `by` | 搜索字段 key | 缺省自动识别 |
+| `menu` | search / status / priority / risk | 展开字段或表头菜单 |
 | `cols` | 字段 key 列表 | 显示列 |
 | `search` | 字段 key 列表 | 搜索字段 |
 | `ff` | 字段 key 列表 | 筛选字段 |
@@ -186,7 +195,7 @@
 | `scope` | `selected` / `query` / `all` | 导出范围 |
 | `ef` | 字段 key 列表 | 导出字段集 |
 | `state` | `empty` / `loading` / `error` / `permission` / `dense` / `long` / `selected` | 页面状态 |
-| `overlay` | `view-config` / `bulk-edit` / `import` / `export` / `filter` / `delete` / `save-view` / `preview` / `action-edit` / `transition` / `discard` | 弹层 |
+| `overlay` | `view-config` / `bulk-edit` / `import` / `export` / `filter` / `delete` / `preview` / `action-edit` / `transition` / `discard` | 弹层 |
 | `detail` | 事项 id | 打开事项详情弹窗 |
 | `dstate` | `loading` / `error` / `permission` | 详情弹窗自身状态（不影响背后的列表） |
 | `tab` | `columns` / `search` / `filter` | 视图配置页签 |
@@ -199,7 +208,7 @@
 | `code` | 动作 code | 动作编辑弹层目标 |
 | `ty` / `rp` / `mod` / `parent` / `fix` / `labels` / `watch` / `env` | 文本 | 详情保存后的扩展字段覆盖 |
 | `invalid` | `1` | 批量编辑或详情校验失败 |
-| `f` | JSON | 筛选条件树（逻辑、条件、条件组） |
+| `f` | JSON | 平铺条件列表，固定 AND |
 | `fpreset` | `advanced` | 应用内置高级筛选，便于直达演示 |
 | `preset` | `incomplete` | 缺值条件演示 |
 | `filterInvalid` | `1` | 筛选缺值校验失败 |
@@ -239,7 +248,7 @@
 | 导入校验 | `#/workbench?overlay=import&step=result` |
 | 导出 | `#/workbench?overlay=export` |
 | 导出全部 | `#/workbench?overlay=export&scope=all` |
-| 保存视图 | `#/workbench?overlay=save-view` |
+
 | 快速预览 | `#/workbench?overlay=preview&id=1` |
 | 批量配置 | `#/settings/bulk-actions` |
 | 筛选构建器 | `#/workbench?overlay=filter` |
@@ -276,9 +285,9 @@
 | `ListPageShell` | `components/console/ListPageShell` | 视图页签行（含 `rowActions`）、工具栏、条件行、内容、分页 |
 | `DataTable` | 扩展既有组件 | 动态列、选择、排序、密度 |
 | `Pagination` | 扩展既有组件 | 总数、每页、跳页 |
-| `SearchInput` | `components/console/SearchInput` | 防抖与搜索范围 |
+| `SearchInput` | `components/console/SearchInput` | 字段选择、回车与按钮提交 |
 | `FilterBar` | `components/console/FilterBar` | 条件 chip |
-| `FilterBuilder` | `modules/pm/components/FilterBuilder` | 字段/操作符/值、AND/OR、条件组与表达式预览 |
+| `FilterBuilder` | `modules/pm/components/FilterBuilder` | 字段/操作符/值、全部匹配 |
 | `ViewConfigDrawer` | `modules/pm/components/ViewConfigDrawer` | 列/搜索/筛选配置 |
 | `BulkActionBar` | `components/console/BulkActionBar` | 底部批量操作 |
 | `BulkEditDialog` | `modules/pm/components/BulkEditDialog` | 字段白名单与预览 |
@@ -306,7 +315,7 @@
 | A2 | 新增批量流转接口 `POST /pm/work-items/batch-transition` | 后端 |
 | A3 | 新增批量操作配置接口或项目设置 JSON | 后端 |
 | A4 | 字段定义补 `batchEditable` / `batchOrder` | 后端 |
-| A5 | 保存视图扩展 listFields/searchFields/filterFields/density/sort | 后端 |
+
 | A6 | 类型列表补 `workItemCount` 或前端聚合 | 后端 |
 | A7 | 批量结果明细可下载 | 后端 |
 | A8 | 导入失败行明细可下载 | 后端 |
@@ -345,3 +354,7 @@ A2，1440×900 @2x，沿用 DataTable、Switch，对应 Input、Select、Textare
 沿用 v1.20 默认值与四列开关，在来源之后、是否必填之前增加只读描述。复用 DataTable，正文左对齐、最多两行，悬停查看全文，缺失显示“—”。系统字段展示用途，自定义字段展示已有说明。1440×900 @2x，窄屏表格横滚。沿用 18 态，long 验证长描述，dense 验证空描述。仅原型数据。
 
 用户确认 v1.21，835de1a 工作区，统一原型 SHA256 6d1600409aadec2549f68d8380486470d4655a397d9fdfc61bfd3a19b0bff7ab。POST /pm/fields/layout/default-value 保存字符串或多选字符串数组，null 清空。字段列表 defaultValue 供新建表单使用，描述取系统说明或 config.description。
+
+## P01 过滤条件 v1.25（已冻结）
+
+字段、操作符和值共用一行边框，点击整个值区域可选值。枚举与负责人支持关键词搜索、单选及多选确认。截止时间支持年月切换、今天、明天与闭区间，反向选取自动按日期排序。沿用模拟今天 2026-10-19。清空后须补值或移除条件。面板使用 Popover、Command 和 Calendar 语义。

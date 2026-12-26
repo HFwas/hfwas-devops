@@ -1,8 +1,8 @@
 # PM 模块总原型
 
 > 日期：2026-12-26
-> 版本：v1.32
-> 状态：v1.21 已冻结，v1.19 已冻结，v1.18 已冻结，v1.17 已冻结，v1.15 已冻结，历史基线**已冻结**（v1.13，2026-10-24 用户确认后进入实现；v1.11 为上一基线）
+> 版本：v1.37
+> 状态：P01 v1.25 已冻结，v1.21 已冻结，v1.19 已冻结，v1.18 已冻结，v1.17 已冻结，v1.15 已冻结，历史基线**已冻结**（v1.13，2026-10-24 用户确认后进入实现；v1.11 为上一基线）
 > 功能设计：[20261019-pm-list-config-bulk/design.md](../../../superpowers/features/20261019-pm-list-config-bulk/design.md)
 > 原型规格：[prototype-spec.md](./prototype-spec.md)
 
@@ -43,8 +43,19 @@
 | v1.30 | 2026-12-26 | P08 增加按事项类型编辑默认值 |
 | v1.31 | 2026-12-26 | P08 在来源后增加字段描述 |
 | v1.32 | 2026-12-26 | 确认并冻结 v1.21 描述与默认值 |
+| v1.33 | 2026-12-26 | P01 列表布局 v1.22 待评审 |
+| v1.34 | 2026-12-26 | P01 v1.23 固定底部分页，仅全部匹配，移除条件组 |
+| v1.35 | 2026-12-26 | P01 v1.24 常驻字段搜索和表头过滤 |
+| v1.36 | 2026-12-26 | P01 v1.25 过滤条件整行展示与值选择面板 |
+| v1.37 | 2026-12-26 | 用户确认冻结工作项列表 v1.25 |
 
 ---
+
+## P01 v1.25 已冻结（本节优先于旧版基线）
+
+分页固定在列表底部右侧，工具栏固定在顶部，所有条件全部匹配，表头吸顶，仅数据区滚动。搜索框常驻，默认自动识别，在本视图可搜索字段中匹配关键词，也可指定单字段。点击搜索或按 Enter 提交。状态、优先级和风险等级列提供快捷过滤，选全部仅解除该列条件。保留表头排序，移除工具栏显示、排序和密度切换。过滤器独立展开，条件可增删，过滤后回第一页，取消保留原结果。保留预设页签，移除保存视图。
+
+画板见 shots/list-*.png，入口为 [长列表](index.html#/workbench?size=50)、[搜索](index.html#/workbench?menu=search)、[表头筛选](index.html#/workbench?menu=status)、[过滤器](index.html#/workbench?overlay=filter&fpreset=advanced)。
 
 ## 1. 怎么打开
 
@@ -87,7 +98,7 @@ docs/product/06-prototype/pm/index.html
 | `scope` | `selected` / `query` / `all`（导出范围） |
 | `ef` | 导出字段 key，逗号分隔 |
 | `state` | `empty` / `loading` / `error` / `permission` / `dense` / `long` / `selected` |
-| `overlay` | `view-config` / `bulk-edit` / `import` / `export` / `filter` / `delete` / `save-view` / `preview` / `action-edit` / `transition` / `discard` |
+| `overlay` | `view-config` / `bulk-edit` / `import` / `export` / `filter` / `delete` / `preview` / `action-edit` / `transition` / `discard` |
 | `tab` | 视图配置：`columns` / `search` / `filter` |
 | `detail` | 事项 id（打开详情弹窗） |
 | `dstate` | 详情弹窗状态：`loading` / `error` / `permission` |
@@ -170,7 +181,7 @@ docs/product/06-prototype/pm/index.html
 | 46 | `shots/46-description-edit.png` | `?capture=1#/workbench?detail=1&descEdit=1` |
 | 47 | `shots/47-activity-updated.png` | `?capture=1#/workbench?detail=1&dtab=activity&recent=status` |
 | 48 | `shots/48-activity-page2.png` | `?capture=1#/workbench?detail=1&dtab=activity&actPage=2` |
-| 49 | `shots/49-overlay-save-view.png` | `?capture=1#/workbench?overlay=save-view` |
+
 | 50 | `shots/50-overlay-preview.png` | `?capture=1#/workbench?overlay=preview&id=2` |
 | 51 | `shots/51-detail-delete.png` | `?capture=1#/workbench?detail=1&overlay=delete&enabledActions=delete` |
 | 52 | `shots/52-workbench-1280.png` | `?capture=1#/workbench`（1280×800 @2x） |
@@ -192,13 +203,12 @@ BASE="file://$PWD/index.html"
 
 - 左侧项目类型导航，7 个启用类型与数量，点击即筛选；
 - 类型数量合计与「全部工作项」一致；
-- 视图页签、脏标记与保存视图；
-- 显示列勾选、顺序、恢复默认、密度、默认排序；
+- 视图页签、脏标记；
+- 显示列勾选、顺序、恢复默认、默认排序；
 - 搜索字段配置，搜索提示与匹配范围同步；
 - 筛选字段配置与条件 chip；
-- 高级筛选构建器：字段、操作符、值、AND/OR、嵌套条件组、表达式预览、预计匹配数；
+- 高级筛选构建器：字段、操作符、值、全部匹配、预计匹配数；
 - 缺值条件阻止应用并汇总提示；
-- 快速筛选：我的工作项、本周到期、阻塞风险、未分配；
 - 行选择、全选当前页、底部批量栏；翻页、切类型、切视图会清空选择；
 - 分页每页 10/20/50/100（默认 10），页码、跳页与每页条数写入 URL；视图页签行、工具栏与分页使用同一总数；
 - 事项详情以弹窗叠加在列表上，关闭后列表的视图/搜索/筛选/分页状态保持不变；
@@ -208,7 +218,7 @@ BASE="file://$PWD/index.html"
 - 导出范围（选中/查询/全部）与字段勾选可交互，条数与摘要随范围变化，至少保留 1 个字段；
 - 批量操作配置：动作启停、角色、上限、二次确认、字段白名单；关闭的动作不出现在批量栏与行操作，直接构造弹层 URL 会提示动作已关闭；
 - 默认关闭的删除可在批量配置中显式启用；
-- 保存配置与保存视图在当前会话内生效，脏标记随之清除；
+- 保存配置在当前会话内生效，脏标记随之清除；
 - 无权限状态隐藏全部写操作；直接构造 `edit=1`、`inline=*`、写操作弹层也强制只读；
 - 事项详情双栏，顶部页签「详情 / 操作记录 / 评论」，右栏属性常驻；
 - 标题/描述/属性内联编辑、完整编辑态、状态流转、评论与活动、校验与未保存确认；
@@ -260,12 +270,12 @@ BASE="file://$PWD/index.html"
 
 - 批量更新、批量流转、批量操作配置接口尚未落地，原型为交互规格；
 - 导入导出的列与错误明细为固定样例；
-- 视图配置、保存视图与批量动作配置仅会话/URL 生效，刷新后回到默认；
+- 视图配置与批量动作配置仅会话/URL 生效，刷新后回到默认；
 - 批量动作的角色、字段白名单、单次上限与二次确认在当前会话/URL 内生效，刷新后重置；
 - 详情校验错误汇总固定为「标题 + 故事点」两个字段，用于演示字段级错误；
 - 类型数量与 128 条事项为样例数据，需后端聚合；
 - 看板、燃尽、工时、自动化未在本版原型范围。
-- 首版只提供可视化筛选构建器，不提供原始 JQL/表达式编辑；条件组最多 2 层。
+- 首版只提供可视化筛选构建器，不提供原始 JQL/表达式编辑。
 - 详情描述使用内置 Markdown 渲染器，支持常用语法；生产接入统一 Markdown 渲染器并做安全审计。
 - 评论与活动首版分页签；Markdown 暂不支持图片上传、@ 提及与内联评论。
 
@@ -306,3 +316,11 @@ A2，1440×900 @2x，沿用 DataTable、Switch，对应 Input、Select、Textare
 沿用 v1.20 默认值与四列开关，在来源之后、是否必填之前增加只读描述。复用 DataTable，正文左对齐、最多两行，悬停查看全文，缺失显示“—”。系统字段展示用途，自定义字段展示已有说明。1440×900 @2x，窄屏表格横滚。沿用 18 态，long 验证长描述，dense 验证空描述。仅原型数据。
 
 用户确认 v1.21，835de1a 工作区，统一原型 SHA256 6d1600409aadec2549f68d8380486470d4655a397d9fdfc61bfd3a19b0bff7ab。POST /pm/fields/layout/default-value 保存字符串或多选字符串数组，null 清空。字段列表 defaultValue 供新建表单使用，描述取系统说明或 config.description。
+
+## P01 过滤条件 v1.25（已冻结）
+
+字段、操作符和值共用一行边框，点击整个值区域可选值。枚举与负责人支持关键词搜索、单选及多选确认。截止时间支持年月切换、今天、明天与闭区间，反向选取自动按日期排序。沿用模拟今天 2026-10-19。清空后须补值或移除条件。面板使用 Popover、Command 和 Calendar 语义。
+
+[选项面板](index.html#/workbench?overlay=filter&preset=picker&menu=values) · [日历](index.html#/workbench?overlay=filter&preset=picker&menu=calendar) · 画板 list-values.png、list-calendar.png。
+
+2026-12-26 用户确认 P01 v1.25，基于 0709607 工作区，未提交。index.html SHA256 为 08e2d19c7acba3e7f118c92e3387b1447261262eed12f236cb8261a8d111b83b。评审依据为前端组件核对、Chrome 原型验证及用户确认。

@@ -291,7 +291,7 @@ describe('WorkItemListPage', () => {
     const input = view.container.querySelector('input[aria-label^="搜索"]') as HTMLInputElement
     setInputValue(input, '登录')
     act(() => {
-      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+      input.form?.requestSubmit()
     })
     await waitFor(() => expect(view.container.querySelector('[data-testid="location"]')?.textContent).toContain('q=%E7%99%BB%E5%BD%95'))
     await waitFor(() => {
@@ -310,8 +310,8 @@ describe('WorkItemListPage', () => {
     const view = mountPage(`/pm/projects/10/items/all?overlay=filter&f=${encodeURIComponent(JSON.stringify(tree))}`)
     root = view.root
     container = view.container
-    await waitFor(() => expect(document.body.textContent).toContain('应用筛选'))
-    click(buttonByText(document.body, '应用筛选'))
+    await waitFor(() => expect(document.body.textContent).toContain('过滤'))
+    click(buttonByText(document.body, '过滤'))
     await waitFor(() => expect(view.container.querySelector('[data-testid="location"]')?.textContent).not.toContain('overlay=filter'))
     await waitFor(() => expect(view.container.textContent).toContain('筛后 1 条'))
     const filterBar = view.container.querySelector('[data-slot="filter-bar"]')
@@ -490,28 +490,22 @@ describe('WorkItemListPage', () => {
     expect(second.container.textContent).not.toContain('每页')
   })
 
-  it('应用筛选后写入 URL 并重新查询', async () => {
+  it('validatesDraft', async () => {
     const view = mountPage('/pm/projects/10/items/task')
     root = view.root
     container = view.container
     await waitFor(() => expect(view.container.textContent).toContain('登录页超时'))
-
-    click(buttonByText(document.body, '筛选'))
-    await waitFor(() => expect(document.body.textContent).toContain('筛选工作项'))
-    click(buttonByText(document.body, '我的工作项'))
-    click(buttonByText(document.body, '应用筛选'))
-
-    await waitFor(() => {
-      const search = decodeURIComponent(view.container.querySelector('[data-testid="location"]')?.textContent ?? '')
-      expect(search).toContain('f=')
-      expect(search).toContain('assignee_id')
-    })
-    await waitFor(() => {
-      const calls = vi.mocked(pmWorkItemApi.page).mock.calls
-      const last = calls.at(-1)?.[0]
-      expect(JSON.stringify(last)).toContain('assignee_id')
-    })
-    expect(document.body.textContent).not.toContain('筛选工作项')
+    click(buttonByText(view.container, '过滤器'))
+    await waitFor(() => expect(view.container.textContent).toContain('全部匹配'))
+    expect(view.container.textContent).not.toContain('条件组')
+    click(buttonByText(view.container, '添加条件'))
+    click(buttonByText(view.container, '过滤'))
+    expect(view.container.textContent).toContain('请补全条件值')
+    click(view.container.querySelector('[aria-label="移除条件"]'))
+    expect(view.container.querySelector('[aria-label="条件字段"]')).toBeNull()
+    click(buttonByText(view.container, '取消'))
+    await waitFor(() => expect(view.container.querySelector('[data-testid="location"]')?.textContent).not.toContain('overlay=filter'))
+    expect(view.container.querySelector('[data-testid="location"]')?.textContent).not.toContain('f=')
   })
 
   it('空态显示新建按钮', async () => {
@@ -541,25 +535,16 @@ describe('WorkItemListPage', () => {
     await waitFor(() => expect(view.container.textContent).toContain('req_demo_1'))
   })
 
-  it('保存视图后切换到新视图', async () => {
-    vi.mocked(pmViewApi.list)
-      .mockResolvedValueOnce([] as never)
-      .mockResolvedValue([{ id: 77, projectId: 10, name: '研发待办 · 我的配置', typeCode: 'task', querySpec: {} }] as never)
-    const view = mountPage('/pm/projects/10/items/task')
+  it('removesListActions', async () => {
+    const view = mountPage('/pm/projects/10/items/task?overlay=save-view')
     root = view.root
     container = view.container
     await waitFor(() => expect(view.container.textContent).toContain('登录页超时'))
-
-    click(buttonByText(view.container, '保存视图'))
-    await waitFor(() => expect(document.body.textContent).toContain('视图名称'))
-    const dialog = document.querySelector('[data-slot="dialog-content"]') as HTMLElement
-    click(buttonByText(dialog, '保存视图'))
-
-    await waitFor(() => expect(vi.mocked(pmViewApi.save)).toHaveBeenCalled())
-    await waitFor(() => {
-      const search = view.container.querySelector('[data-testid="location"]')?.textContent ?? ''
-      expect(search).toContain('view=77')
-    })
+    for (const name of ['保存视图', '显示', '排序', '标准', '紧凑']) {
+      expect(buttonByText(document.body, name)).toBeUndefined()
+    }
+    expect(document.body.textContent).not.toContain('视图名称')
+    expect(pmViewApi.save).not.toHaveBeenCalled()
   })
 
   it('选中后内联批量栏', async () => {

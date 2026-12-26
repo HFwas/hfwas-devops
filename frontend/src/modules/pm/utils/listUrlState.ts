@@ -3,12 +3,13 @@ import type { ColumnCatalog } from '@/modules/pm/utils/columns'
 import { DEFAULT_COLUMNS, normalizeColumnKeys, sameSort, sameStringArray } from '@/modules/pm/utils/viewConfig'
 import { emptyFilterTree, isEmptyFilterTree, sanitizeFilterTree } from '@/modules/pm/utils/filterTree'
 
-export type PmListOverlay = 'view-config' | 'filter' | 'save-view' | 'bulk-edit' | 'transition' | 'delete'
+export type PmListOverlay = 'view-config' | 'filter' | 'bulk-edit' | 'transition' | 'delete'
 export type PmConfigTab = 'columns' | 'search' | 'filter'
 
 export interface PmListUrlState {
   view: string
   q: string
+  by?: string
   cols?: string[]
   search?: string[]
   ff?: string[]
@@ -93,7 +94,7 @@ export function parsePmListUrl(params: URLSearchParams, ctx: ListUrlContext): Pm
     ctx.catalog.byKey.get(key)?.filterable || (ctx.catalog.candidates.length <= 10 && validKey(key)))
   const density = params.get('density')
   const overlay = params.get('overlay')
-  const allowedOverlays: PmListOverlay[] = ['view-config', 'filter', 'save-view', 'bulk-edit', 'transition', 'delete']
+  const allowedOverlays: PmListOverlay[] = ['view-config', 'filter', 'bulk-edit', 'transition', 'delete']
   const tab = params.get('tab')
   let filterTree = emptyFilterTree()
   const rawFilter = params.get('f')
@@ -110,13 +111,14 @@ export function parsePmListUrl(params: URLSearchParams, ctx: ListUrlContext): Pm
   }
   return {
     view: params.get('view') || 'dev',
+    ...(params.get('by') ? { by: params.get('by')! } : {}),
     q: params.get('q')?.trim() ?? '',
     ...(cols?.length ? { cols } : {}),
     ...(search?.length ? { search } : {}),
     ...(ff?.length ? { ff } : {}),
     ...(density === 'compact' || density === 'standard' ? { density } : {}),
     ...(sortParam(params, ctx) ? { sort: sortParam(params, ctx) } : {}),
-    filterTree,
+    filterTree: { ...emptyFilterTree(), conditions: filterTree.conditions },
     page: pageParam(params),
     size: sizeParam(params),
     selectedIds: listParam(params, 'sel') ?? [],
@@ -153,6 +155,7 @@ export function serializePmListUrl(
 ): URLSearchParams {
   const params = new URLSearchParams()
   if (state.view && state.view !== 'dev') params.set('view', state.view)
+  if (state.by) params.set('by', state.by)
   if (state.q) params.set('q', state.q)
   if (state.cols && !sameStringArray(state.cols, ctx.fallbackConfig.listFields)) {
     params.set('cols', state.cols.join(','))

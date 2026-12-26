@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM 模块总原型 · v1.21</title>
+<title>PM 模块总原型 · v1.25</title>
 <style>
 :root{
   --background:oklch(1 0 0);--foreground:oklch(.141 .005 285.823);
@@ -143,15 +143,20 @@ svg{display:block;flex:none;width:14px;height:14px}
 .view-add{display:flex;align-items:center;gap:4px;height:30px;padding:0 8px;color:var(--muted-foreground);font-size:12px}
 .view-add:hover{color:var(--foreground)}
 .toolbar{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
-.search{position:relative;display:flex;align-items:center;width:300px;height:32px;flex:0 0 auto}
-.search>svg{position:absolute;left:9px;color:var(--muted-foreground);width:14px;height:14px}
-.search input{width:100%;height:100%;padding:0 110px 0 29px;border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);background:var(--card);font-size:12.5px;outline:none}
-.search input:focus{border-color:var(--ring);box-shadow:0 0 0 2px color-mix(in oklch,var(--ring) 18%,transparent)}
-.search input::placeholder{color:var(--muted-foreground)}
-.search .scope{position:absolute;right:6px;height:20px;display:flex;align-items:center;gap:3px;padding:0 6px;border:1px solid var(--border);border-radius:99px;background:var(--muted);font-size:9.5px;color:var(--muted-foreground);white-space:nowrap}
-.search .scope:hover{border-color:var(--primary);color:var(--foreground)}
-.search .clear{position:absolute;right:82px;width:18px;height:18px;border-radius:4px;display:grid;place-items:center;color:var(--muted-foreground)}
-.search .clear:hover{background:var(--accent);color:var(--foreground)}
+.item-query{display:flex;align-items:center;flex:0 1 540px;min-width:0;height:34px;border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);background:var(--card);font-size:13px}
+.item-query:focus-within{border-color:var(--ring);box-shadow:0 0 0 2px color-mix(in oklch,var(--ring) 15%,transparent)}
+.item-query input{flex:1;min-width:0;border:none;border-left:1px solid var(--border);background:transparent;color:inherit;padding:0 12px;outline:none;font:inherit}
+.item-query button,.col-filter{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.item-query svg,.col-filter svg{width:14px;height:14px}
+.item-query button{padding:0 10px;height:100%}
+.item-query .query-submit{border-left:1px solid var(--border);padding:0 17px;background:var(--muted);font-weight:600;border-radius:0 5px 5px 0}
+.item-query button:hover,.col-filter:hover,.col-filter.active,.item-query button[aria-expanded=true]{color:var(--primary);background:var(--accent)}
+.item-query button[hidden]{display:none}
+.col-filter{margin-left:auto;color:var(--muted-foreground);width:22px;height:24px;border-radius:4px}
+.query-menu{position:fixed;inset:auto;margin:0;padding:4px;min-width:148px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--popover);color:var(--foreground);box-shadow:0 5px 16px color-mix(in oklch,var(--foreground) 14%,transparent)}
+.query-menu button{display:block;width:100%;padding:8px 12px;text-align:left;font-size:13px;line-height:18px;border-radius:4px}
+.query-menu button:hover,.query-menu button:focus-visible,.query-menu button[aria-pressed=true]{background:var(--accent);color:var(--primary)}
+
 .tool-btn{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);background:var(--card);font-size:12.5px;color:var(--foreground)}
 .tool-btn:hover{background:var(--accent)}
 .tool-btn svg{width:14px;height:14px;color:var(--muted-foreground)}
@@ -248,26 +253,13 @@ tbody tr:hover .row-actions{opacity:1}
 /* ---------- filter builder ---------- */
 .dialog.lg{width:720px}
 .filter-builder-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;font-size:11.5px;color:var(--muted-foreground)}
-.filter-builder-head .seg button{height:24px;font-size:10.5px;padding:0 8px}
 .filter-builder-head .preview{margin-left:auto;font-size:10.5px;color:var(--muted-foreground)}
 .filter-canvas{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--background);max-height:330px;overflow:auto}
 .filter-cond{display:grid;grid-template-columns:1fr .82fr 1.18fr 26px;gap:6px;align-items:center}
 .filter-cond .select,.filter-cond .input{height:30px;font-size:11.5px}
 .filter-cond .icon-btn{width:26px;height:26px}
 .filter-cond .icon-btn svg{width:12px;height:12px}
-.logic-sep{display:flex;align-items:center;gap:8px;font-size:9.5px;color:var(--muted-foreground);margin:1px 0}
-.logic-sep::before,.logic-sep::after{content:"";height:1px;background:var(--border);flex:1}
-.filter-group{border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:7px;padding:8px;background:var(--card)}
-.group-head{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:10.5px;color:var(--muted-foreground)}
-.group-head .seg button{height:23px;font-size:10px;padding:0 7px}
-.group-head .icon-btn{margin-left:auto;width:22px;height:22px}
 .group-body{display:flex;flex-direction:column;gap:6px}
-.value-chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:30px;padding:3px 5px;border:1px solid var(--input);border-radius:6px;background:var(--background)}
-.vchip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 4px 0 7px;border-radius:5px;background:var(--muted);font-size:10.5px;white-space:nowrap}
-.vchip button{width:15px;height:15px;border-radius:3px;display:grid;place-items:center;color:var(--muted-foreground)}
-.vchip button:hover{background:var(--border);color:var(--foreground)}
-.vadd{height:22px;padding:0 6px;border:1px dashed var(--border);border-radius:5px;font-size:10px;color:var(--muted-foreground);background:transparent}
-.vadd:hover{border-color:var(--primary);color:var(--foreground)}
 .no-value{font-size:10.5px;color:var(--muted-foreground);padding:0 3px}
 .filter-tools{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .filter-tools .link{font-size:11px;color:var(--primary);display:inline-flex;align-items:center;gap:4px}
@@ -705,13 +697,67 @@ body .fd-switch{display:inline-flex;align-items:center;justify-content:center;wi
 body .fd-switch:disabled{opacity:.52;cursor:not-allowed}
 .fd-switch:focus-visible{outline:2px solid var(--ring)}
 #fdIssue:not(:empty){font-size:13px;margin-bottom:12px;color:var(--destructive)}
+/* P01 */
+.content.item-list{min-height:0;gap:10px;padding:10px 20px 14px}
+.item-list>div{flex-shrink:0}
+.item-list .table-card{flex:1;min-height:0}
+.item-list .table-scroll{height:100%;max-height:none;overscroll-behavior:contain}
+.item-list thead th{position:sticky;top:0;z-index:3;box-shadow:0 1px var(--border)}
+.item-list .pagination{justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.item-list .pg-right,.item-list .pg-left{gap:5px;flex-wrap:wrap}
+.item-list .tool-btn{border-color:transparent;padding:0 7px}
+.item-list .tool-btn.active{color:var(--primary);background:var(--accent)}
+.item-list .active svg{color:inherit}
+.item-list .filter-row{max-height:10vh;overflow:auto}
+.list-filter{background:var(--muted);padding:12px;border-radius:var(--radius);max-height:35vh;overflow:auto}
+.list-filter .filter-canvas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:10px 20px;background:transparent;border:none;padding:0;max-height:none;overflow:visible}
+.list-filter .filter-cond{grid-template-columns:24% 20% minmax(0,1fr) 30px;gap:0}
+.list-filter .filter-cond>*{min-width:0}
+.list-filter .filter-cond>.select,.condition-value{height:34px;border-radius:0;border:1px solid var(--input);background-color:var(--background);font-size:13px}
+.list-filter .filter-cond>.select:first-child{border-radius:5px 0 0 5px}
+.list-filter .filter-cond>.select:nth-child(2),.condition-value{border-left:0}
+.condition-value{border-radius:0 5px 5px 0;display:flex;align-items:center}
+.condition-value .input{min-width:0;border:none;box-shadow:none;font-size:13px}
+.condition-value .no-value{padding-left:12px;font-size:12px}
+.value-trigger{display:flex;align-items:center;gap:6px;width:100%;height:100%;padding:0 10px;text-align:left;font-size:13px}
+.value-trigger span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+.value-trigger svg{width:15px;height:15px;flex:none;color:var(--muted-foreground)}
+.value-trigger.empty{color:var(--muted-foreground)}
+.condition-value:has([aria-expanded=true]),.condition-value:focus-within{outline:1px solid var(--ring);outline-offset:-1px}
+.list-filter .filter-cond .icon-btn{margin-left:4px}
+.list-filter .filter-cond .icon-btn:hover{color:var(--destructive);background:var(--background)}
+.value-panel{position:fixed;inset:auto;margin:0;padding:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--popover);color:var(--foreground);box-shadow:0 6px 22px color-mix(in oklch,var(--foreground) 14%,transparent);font-size:13px;overflow:auto}
+.value-panel .input{height:32px;width:100%;font-size:13px}
+.value-options{margin-top:8px;max-height:184px;overflow:auto}
+.value-options button{width:100%;display:flex;align-items:center;gap:9px;height:34px;padding:0 9px;border-radius:4px}
+.value-options button[aria-pressed=true]{background:var(--accent);color:var(--primary)}
+.value-options button:hover,.month-nav button:hover,.month-days button:hover{background:var(--muted);color:var(--primary)}
+.value-check{width:15px;height:15px;border:1px solid var(--input);border-radius:3px;display:grid;place-items:center;font-size:11px}
+[aria-pressed=true] .value-check,.month-days button[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+.value-foot,.month-nav{display:flex;align-items:center;gap:6px}
+.value-foot{border-top:1px solid var(--border);margin-top:8px;padding-top:10px}
+.value-foot button:not(.btn-primary){color:var(--primary);padding:4px 6px}
+.value-foot>:first-child{margin-right:auto}
+.month-nav strong{text-align:center;flex:1;font-size:14px}
+.month-nav button{width:26px;height:28px;border-radius:4px;font-size:18px}
+.month-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;margin-top:8px}
+.month-days span,.month-days button{line-height:30px;font-size:12px;border-radius:4px}
+.month-days span,.value-empty,.range-hint{color:var(--muted-foreground)}
+.month-days button[aria-current=date]{color:var(--primary);font-weight:700}
+.month-days button[aria-pressed=true]{color:var(--primary-foreground)}
+.range-hint,.value-empty{text-align:center;padding:8px 0 2px;font-size:12px}
+.list-filter .filter-tools{justify-content:flex-end}
+.list-filter .filter-tools .link{font-size:13px;margin-right:8px}
+@media(max-width:1100px){.item-list .pg-jump{display:none}}
+body:has(.item-list) .proto-nav{left:12px;right:auto;bottom:44px}
+body:has(.item-list) .proto-nav:not(:hover):not(:focus-within) .body{display:none}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="overlayRoot"></div>
 <div id="toast"></div>
-<div class="proto-badge">PM 模块总原型 v1.21 · 非生产环境</div>
+<div class="proto-badge">PM 模块总原型 v1.25 · 非生产环境</div>
 <script>
 /* ================= 数据 ================= */
 const TYPES=[
@@ -772,7 +818,7 @@ const ITEMS=[
   {id:2,key:'DEVOPS-2416',type:'requirement',title:'支持 Helm values 多环境差异化覆盖与预览 diff',status:'todo',priority:'high',assignee:'林小满',av:2,end_time:'10-24',iteration:'2026-10 迭代',sp:8,risk:'中',updated:'今天 09:58',desc:'按环境维护 values 覆盖层，运行前展示合并后的 diff。'},
   {id:3,key:'DEVOPS-2415',type:'task',title:'收敛本地编排文件到 deploy/ 并更新安装文档',status:'review',priority:'medium',assignee:'周贺',av:3,end_time:'10-21',iteration:'2026-10 迭代',sp:3,risk:'低',updated:'昨天 18:40',desc:'把 compose 与 k3s 文件统一收口并更新 README。'},
   {id:4,key:'DEVOPS-2414',type:'bug',title:'租户切换到「测试环境」后项目列表仍显示上一租户数据',status:'blocked',priority:'highest',assignee:'王悦',av:4,end_time:'今天',endTimeTone:'today',iteration:'待规划',sp:5,risk:'高',updated:'昨天 17:12',desc:'切换租户后缓存未失效，列表仍返回旧租户数据。'},
-  {id:5,key:'DEVOPS-2413',type:'requirement',title:'工作项列表支持保存视图与自定义列',status:'in_progress',priority:'high',assignee:'陈思远',av:1,end_time:'10-25',iteration:'2026-10 迭代',sp:8,risk:'中',updated:'昨天 16:30',desc:'支持按角色保存列、搜索字段、筛选与排序。'},
+  {id:5,key:'DEVOPS-2413',type:'requirement',title:'工作项列表支持组合过滤与自定义列',status:'in_progress',priority:'high',assignee:'陈思远',av:1,end_time:'10-25',iteration:'2026-10 迭代',sp:8,risk:'中',updated:'昨天 16:30',desc:'支持按角色保存列、搜索字段、筛选与排序。'},
   {id:6,key:'DEVOPS-2412',type:'test_case',title:'容器平台镜像同步失败时的回滚路径验证',status:'todo',priority:'medium',assignee:'李涛',av:5,end_time:'10-22',iteration:'2026-10 迭代',sp:3,risk:'中',updated:'昨天 15:05',desc:'覆盖镜像同步失败、重试与回滚三个阶段。'},
   {id:7,key:'DEVOPS-2411',type:'task',title:'为流水线凭据增加使用范围审计日志',status:'done',priority:'low',assignee:'赵一鸣',av:6,end_time:'10-17',iteration:'2026-09 迭代',sp:2,risk:'低',updated:'昨天 11:22',desc:'记录凭据在哪些流水线与环境中被引用。'},
   {id:8,key:'DEVOPS-2410',type:'bug',title:'流水线模板导入后任务顺序错乱，导致构建失败',status:'in_progress',priority:'high',assignee:'孙晓',av:7,end_time:'10-23',iteration:'2026-10 迭代',sp:5,risk:'高',updated:'10-17 20:14',desc:'导入后断言顺序与集合定义不一致。'},
@@ -943,6 +989,7 @@ const IMPORT_ERRORS=[
 
 /* ================= 图标 ================= */
 const ICON={
+  calendar:'<rect x="2" y="3.5" width="12" height="11" rx="2"/><path d="M5 1.5v4M11 1.5v4M2 7h12"/>',
   list:'<path d="M5.2 4h8M5.2 8h8M5.2 12h8"/><circle cx="2.8" cy="4" r=".8" fill="currentColor"/><circle cx="2.8" cy="8" r=".8" fill="currentColor"/><circle cx="2.8" cy="12" r=".8" fill="currentColor"/>',
   bookmark:'<path d="M4 2.6h8v10.8L8 11.2l-4 2.2z"/>',
   check:'<rect x="2.8" y="2.8" width="10.4" height="10.4" rx="2"/><path d="m5.4 8 1.8 1.8 3.4-3.6"/>',
@@ -995,11 +1042,11 @@ function riskPill(r){const cls=r==='高'?'risk-high':r==='中'?'risk-mid':'risk-
 /* ================= URL ================= */
 function currentPath(){const h=location.hash||'#/overview';const q=h.indexOf('?');return q>=0?h.slice(0,q):h;}
 function currentParams(){const p=new URLSearchParams(location.search);const h=location.hash||'';const q=h.indexOf('?');if(q>=0)new URLSearchParams(h.slice(q+1)).forEach((v,k)=>p.set(k,v));return p;}
-function go(updates,path){const p=currentParams();Object.entries(updates).forEach(([k,v])=>{if(v===null||v===undefined||v==='')p.delete(k);else p.set(k,v);});const qs=p.toString();location.hash=(path||currentPath())+(qs?'?'+qs:'');}
+function go(updates,path){const p=currentParams();p.delete('menu');if('overlay' in updates&&updates.overlay!=='filter'){p.delete('draft');p.delete('filterInvalid');}Object.entries(updates).forEach(([k,v])=>{if(v===null||v===undefined||v==='')p.delete(k);else p.set(k,v);});const qs=p.toString();location.hash=(path||currentPath())+(qs?'?'+qs:'');}
 function closeDetail(){go({detail:null,edit:null,invalid:null,dtab:null,dstate:null,inline:null,descEdit:null,recent:null,actPage:null,actSize:null,overlay:null});}
 function withParam(params,updates){const p=new URLSearchParams(params.toString());Object.entries(updates).forEach(([k,v])=>{if(v===null||v===undefined||v==='')p.delete(k);else p.set(k,v);});return p.toString();}
 function captureMode(){return currentParams().get('capture')==='1';}
-let focusAfterRender=false,toastTimer=null;
+let toastTimer=null;
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200);}
 
@@ -1088,10 +1135,7 @@ function demoFilter(){
   return {logic:'AND',items:[
     {type:'cond',id:'c1',field:'status',op:'IN',value:['in_progress','blocked']},
     {type:'cond',id:'c2',field:'priority',op:'IN',value:['highest','high']},
-    {type:'group',id:'g1',logic:'OR',items:[
-      {type:'cond',id:'c3',field:'assignee',op:'EQ',value:'陈思远'},
-      {type:'cond',id:'c4',field:'assignee',op:'EQ',value:'林小满'}
-    ]}
+    {type:'cond',id:'c3',field:'assignee',op:'IN',value:['陈思远','林小满']}
   ]};
 }
 function incompleteFilter(){
@@ -1104,39 +1148,31 @@ function parseFilter(params){
   if(params.get('fpreset')==='advanced')return demoFilter();
   const raw=params.get('f');
   if(!raw)return null;
-  try{const m=JSON.parse(raw);return m&&Array.isArray(m.items)?m:null;}catch(e){return null;}
+  try{const m=JSON.parse(raw);return m&&Array.isArray(m.items)?sanitizeFilter(m,params):null;}catch(e){return null;}
 }
 function sanitizeFilter(model,params){
   const allowed=selectedFilter(params);
   const allowedSet=new Set(allowed);
-  const clean=n=>{
-    if(!n)return null;
-    if(n.type==='cond')return allowedSet.has(n.field)?n:null;
-    const items=(n.items||[]).map(clean).filter(Boolean);
-    if(!items.length)return null;
-    return Object.assign({},n,{items});
-  };
-  const items=((model&&model.items)||[]).map(clean).filter(Boolean);
-  if(items.length)return Object.assign({},model,{items});
-  const field=allowed[0]||'status';const op=opsForField(field)[0][0];
-  return {logic:'AND',items:[{type:'cond',id:uid('c'),field,op,value:(op==='IN'||op==='NOT_IN')?[]:''}]};
+  return {logic:'AND',items:model.items.filter(n=>n?.type==='cond'&&allowedSet.has(n.field))};
 }
 function currentFilterModel(params){
-  return sanitizeFilter(parseFilter(params)||(params.get('preset')==='incomplete'?incompleteFilter():demoFilter()),params);
+  const draft=new URLSearchParams(params);draft.delete('fpreset');
+  draft.set('f',params.get('draft')||'');
+  if(params.get('preset')==='picker'&&!params.has('draft'))return {logic:'AND',items:[
+    {type:'cond',id:'p1',field:'status',op:'IN',value:['in_progress']},
+    {type:'cond',id:'p2',field:'assignee',op:'EQ',value:''},
+    {type:'cond',id:'p3',field:'end_time',op:'AFTER',value:''}
+  ]};
+  return sanitizeFilter(parseFilter(draft)||parseFilter(params)||(params.get('preset')==='incomplete'?incompleteFilter():{logic:'AND',items:[]}),params);
 }
-function countConditions(node){
-  if(!node)return 0;
-  if(node.type==='cond')return 1;
-  return (node.items||[]).reduce((n,x)=>n+countConditions(x),0);
+function filterCount(params){return filterChips(params).length;}
+const DEMO_TODAY='2026-10-19';
+function dateRank(v){
+  const date=v==='今天'?DEMO_TODAY:/^\d{2}-\d{2}$/.test(v)?'2026-'+v:v;
+  return Date.parse(date);
 }
-function filterCount(params){
-  const model=parseFilter(params);
-  if(model)return countConditions(sanitizeFilter(model,params));
-  return (params.get('c_status')||'').split(',').filter(Boolean).length+(params.get('c_priority')||'').split(',').filter(Boolean).length+(params.get('c_risk')||'').split(',').filter(Boolean).length;
-}
-function dateRank(v){if(v==='今天')return 9999;const n=parseInt(String(v).replace('-',''),10);return isNaN(n)?0:n;}
 function evalCond(item,c){
-  const v=item[c.field];
+  const v=item[{itemKey:'key',storyPoints:'sp'}[c.field]||c.field];
   const op=c.op;
   if(op==='EMPTY')return v==null||v==='';
   if(op==='NOT_EMPTY')return !(v==null||v==='');
@@ -1144,7 +1180,8 @@ function evalCond(item,c){
   if(op==='THIS_WEEK')return ['今天','10-20','10-21','10-22','10-23','10-24'].includes(v);
   if(op==='CONTAINS')return String(v||'').toLowerCase().includes(String(c.value||'').toLowerCase());
   if(op==='NOT_CONTAINS')return !String(v||'').toLowerCase().includes(String(c.value||'').toLowerCase());
-  if(op==='EQ'||op==='ON')return String(v)===''+String(c.value);
+  if(op==='ON')return dateRank(v)===dateRank(c.value);
+  if(op==='EQ')return String(v)===''+String(c.value);
   if(op==='NE')return String(v)!==String(c.value);
   if(op==='IN'||op==='NOT_IN'){
     const arr=Array.isArray(c.value)?c.value.map(String):String(c.value||'').split(',');
@@ -1167,11 +1204,8 @@ function evalCond(item,c){
   }
   return true;
 }
-function evalFilter(node,item){
-  if(!node)return true;
-  if(node.type==='cond')return evalCond(item,node);
-  const vals=(node.items||[]).map(x=>evalFilter(x,item));
-  return node.logic==='OR'?vals.some(Boolean):vals.every(Boolean);
+function evalFilter(model,item){
+  return model.items.every(condition=>evalCond(item,condition));
 }
 function condText(c){
   if(!c)return '';
@@ -1188,26 +1222,12 @@ function condText(c){
   }
   return name+' '+op+' '+(c.value===''||c.value==null?'…':valueLabel(c.field,c.value));
 }
-function nodeText(node){
-  if(node.type==='group')return '('+(node.items||[]).map(nodeText).join(' '+(node.logic==='OR'?'或':'且')+' ')+')';
-  return condText(node);
-}
-function expressionOf(model){
-  if(!model)return '';
-  return (model.items||[]).map(nodeText).join(' '+(model.logic==='OR'?'OR':'AND')+' ');
-}
 function filterChips(params){
-  const parsed=parseFilter(params);
-  const model=parsed?sanitizeFilter(parsed,params):null;
-  if(model){
-    return (model.items||[]).map(item=>({
-      id:item.id,
-      kind:'model',
-      label:item.type==='group'?'条件组':(F[item.field]?.name||item.field),
-      text:item.type==='group'?nodeText(item):condText(item).replace((F[item.field]?.name||'')+' ','')
-    }));
-  }
-  const out=[];
+  const model=parseFilter(params);
+  const out=(model?.items||[]).map(item=>({
+    id:item.id,kind:'model',label:F[item.field].name,
+    text:condText(item).replace(F[item.field].name+' ','')
+  }));
   const st=(params.get('c_status')||'').split(',').filter(Boolean);
   const pr=(params.get('c_priority')||'').split(',').filter(Boolean);
   const rk=(params.get('c_risk')||'').split(',').filter(Boolean);
@@ -1221,6 +1241,7 @@ function hasIncomplete(model){
   const walk=n=>{
     if(n.type==='cond'){
       if(['EMPTY','NOT_EMPTY','TODAY','THIS_WEEK'].includes(n.op))return false;
+      if(n.op==='BETWEEN')return !Array.isArray(n.value)||!n.value[0]||!n.value[1];
       if(Array.isArray(n.value))return n.value.length===0||n.value.some(v=>v==='');
       return n.value===''||n.value==null;
     }
@@ -1229,40 +1250,15 @@ function hasIncomplete(model){
   return (model.items||[]).some(walk);
 }
 function updateCond(model,id,fn){
-  const walk=n=>{
-    if(n.type==='cond'&&n.id===id)return fn(n);
-    if(n.type==='group')n.items=(n.items||[]).map(walk);
-    return n;
-  };
-  model.items=(model.items||[]).map(walk);
+  model.items=model.items.map(n=>n.id===id?fn(n):n);
   return model;
 }
 function removeItem(model,id){
-  const walk=n=>{
-    if(n.type==='group')n.items=(n.items||[]).filter(x=>x.id!==id).map(walk);
-    return n;
-  };
-  model.items=(model.items||[]).filter(x=>x.id!==id).map(walk);
+  model.items=model.items.filter(n=>n.id!==id);
   return model;
-}
-function addItem(model,groupId,item){
-  if(groupId==='root'||!groupId){model.items.push(item);return model;}
-  const walk=n=>{
-    if(n.type==='group'){
-      if(n.id===groupId)n.items.push(item);
-      else n.items=(n.items||[]).map(walk);
-    }
-    return n;
-  };
-  model.items=(model.items||[]).map(walk);
-  return model;
-}
-function setLogic(model,id,logic){
-  if(id==='root'){model.logic=logic;return model;}
-  return updateCond(model,id,n=>{if(n.type==='group')n.logic=logic;return n;});
 }
 function persistFilter(model){
-  go({f:JSON.stringify(model),overlay:'filter',filterInvalid:hasIncomplete(model)?'1':null,preset:null});
+  go({draft:JSON.stringify(model),overlay:'filter',filterInvalid:null,preset:null});
 }
 function filteredItems(params){
   const type=params.get('type')||'all';
@@ -1283,8 +1279,12 @@ function filteredItems(params){
   if(fm)rows=rows.filter(i=>evalFilter(fm,i));
   const q=(params.get('q')||'').trim().toLowerCase();
   if(q){
-    const sf=selectedSearch(params);
-    rows=rows.filter(i=>sf.some(k=>String(i[k]||'').toLowerCase().includes(q)));
+    const by=queryField(params);
+    const fields=by?[by]:selectedSearch(params);
+    rows=rows.filter(row=>fields.some(k=>{
+      const value=row[{itemKey:'key',description:'desc'}[k]||k];
+      return value!=null&&valueLabel(k,value).toLowerCase().includes(q);
+    }));
   }
   return sortRows(rows,params);
 }
@@ -1709,11 +1709,11 @@ function renderOverview(){
   const lane=(label,sub,nodes)=>'<div class="ov-lane"><div class="ov-lane-label"><b>'+label+'</b>'+sub+'</div>'+nodes+'</div>';
   const content='<div class="content"><div class="ov-board">'+
     '<div class="ov-head"><div><h1 class="ov-title">项目管理原型总览</h1><div class="ov-sub">PM 模块唯一原型入口：项目类型、配置驱动的列表与搜索、批量编辑、导入导出与治理配置都在这里收敛。功能目录只引用，不复制页面。</div></div>'+
-    '<div class="ov-meta"><span class="ov-pill">原型 <b>v1.21</b></span><span class="ov-pill"><b>10</b> 个页面</span><span class="ov-pill"><b>13</b> 个弹层/抽屉</span><span class="ov-pill">A2 · 1440×900</span></div></div>'+
+    '<div class="ov-meta"><span class="ov-pill">原型 <b>v1.25</b></span><span class="ov-pill"><b>10</b> 个页面</span><span class="ov-pill"><b>12</b> 个弹层/抽屉</span><span class="ov-pill">A2 · 1440×900</span></div></div>'+
     '<div class="ov-stages">'+stage('01','项目与类型','项目启用类型、左侧导航与数量')+stage('02','视图与详情','全字段内联更新、操作记录分页、Markdown 详情')+stage('03','批量处理','批量编辑、导入、导出、删除')+stage('04','治理与扩展','权限、上限、确认与审计')+'</div>'+
     '<div class="ov-grid"><section class="ov-panel"><h2>核心流程<span class="hint">点击节点进入页面</span></h2><div class="ov-lanes">'+
       lane('项目与类型','列表 → 详情 → 类型',ovNode('P01','工作项列表','#/workbench','左侧类型导航','#/workbench')+arrow+ovNode('P06','事项详情','#/workbench?detail=1','字段编辑 / 评论','#/workbench?detail=1')+arrow+ovNode('P02','类型筛选','#/workbench?type=bug','缺陷 / 任务 / 自定义','#/workbench?type=bug')+arrow+ovNode('P03','事项类型','事项类型原型','项目启用方案','#/settings/issue-types'))+
-      lane('视图与搜索','列 → 搜索 → 保存',ovNode('O01','视图配置','#/workbench?overlay=view-config','显示列 / 搜索字段 / 筛选','#/workbench?overlay=view-config')+arrow+ovNode('O05','保存视图','#/workbench?overlay=save-view','共享或个人','#/workbench?overlay=save-view')+arrow+ovNode('P04','视图与搜索','#/settings/views','视图清单与默认','#/settings/views'))+
+      lane('视图与搜索','列 → 搜索 → 预设',ovNode('O01','视图配置','#/workbench?overlay=view-config','显示列 / 搜索字段 / 筛选','#/workbench?overlay=view-config')+arrow+ovNode('P04','视图与搜索','#/settings/views','视图清单与默认','#/settings/views'))+
       lane('批量处理','选中 → 配置 → 执行',ovNode('O02','批量编辑','#/workbench?state=selected&overlay=bulk-edit','字段白名单与预览','#/workbench?state=selected&overlay=bulk-edit')+arrow+ovNode('O03','导入事项','#/workbench?overlay=import','上传 / 映射 / 校验','#/workbench?overlay=import')+arrow+ovNode('O04','导出事项','#/workbench?overlay=export','范围与字段集','#/workbench?overlay=export'))+
       lane('项目配置','类型 → 字段 → 流转',projectSettings.map(([key,label],i)=>ovNode('P'+String(i+7).padStart(2,'0'),label,'#/settings/'+key,['项目启用类型','按类型查看','启用或暂停流转','租户成员与角色'][i],'#/settings/'+key+'?type=task')).join(arrow))+
       lane('治理','动作 → 权限 → 审计',ovNode('P05','批量操作配置','#/settings/bulk-actions','启停 / 角色 / 上限','#/settings/bulk-actions')+arrow+ovNode('O06','动作编辑','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit','字段与确认','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit'))+
@@ -1722,7 +1722,7 @@ function renderOverview(){
     '<aside class="ov-side"><section class="ov-panel"><h2>覆盖情况</h2>'+stat('模块页面','10 / 10',100,'green')+stat('交互弹层','13 / 13',100,'green')+stat('设计待建','4 项',55,'amber')+'<div class="ov-note">待建：看板列映射、迭代燃尽、工时、自动化规则。已有工作台与事项类型两个专题原型，可从原型资产进入。</div></section>'+
     '<section class="ov-panel"><h2>原型资产</h2><div class="ov-assets">'+asset('模块原型规格','prototype-spec.json')+asset('模块说明与画板','README.md')+asset('工作台改版原型','../../../superpowers/features/20261019-pm-workbench-redesign/prototype/index.html')+asset('事项类型原型','../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html')+asset('列表配置与批量设计','../../../superpowers/features/20261019-pm-list-config-bulk/design.md')+asset('PM 设计文档','../../../pm/pm-design.md')+asset('PM 接口文档','../../../pm/pm-api.md')+'</div></section></aside></div>'+
     '<div class="ov-lists"><section class="ov-panel"><h2>页面<span class="hint">10 个</span></h2><div class="ov-chips">'+chip('P00','原型总览','#/overview')+chip('P01','工作项列表','#/workbench')+chip('P02','类型筛选','#/workbench?type=bug')+chip('P03','事项类型','#/settings/issue-types')+chip('P04','视图与搜索','#/settings/views')+chip('P05','批量操作配置','#/settings/bulk-actions')+projectSettings.map(([key,name],i)=>chip('P'+String(i+7).padStart(2,'0'),name,'#/settings/'+key)).join('')+'</div></section>'+
-    '<section class="ov-panel"><h2>弹层 / 抽屉<span class="hint">13 个</span></h2><div class="ov-chips">'+chip('P06','事项详情弹窗','#/workbench?detail=1')+''+chip('O01','视图配置','#/workbench?overlay=view-config')+chip('O02','批量编辑','#/workbench?state=selected&overlay=bulk-edit')+chip('O03','导入','#/workbench?overlay=import&step=upload')+chip('O04','导出','#/workbench?overlay=export')+chip('O05','保存视图','#/workbench?overlay=save-view')+chip('O06','动作编辑','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit')+chip('O07','筛选','#/workbench?overlay=filter')+chip('O08','删除','#/workbench?state=selected&overlay=delete&enabledActions=delete')+chip('O09','事项预览','#/workbench?overlay=preview&id=1')+chip('O10','状态流转','#/workbench?detail=1&overlay=transition')+chip('O11','放弃修改','#/workbench?detail=1&edit=1&overlay=discard')+chip('O12','删除事项','#/workbench?detail=1&overlay=delete&enabledActions=delete')+'</div></section>'+
+    '<section class="ov-panel"><h2>弹层 / 抽屉<span class="hint">12 个</span></h2><div class="ov-chips">'+chip('P06','事项详情弹窗','#/workbench?detail=1')+''+chip('O01','视图配置','#/workbench?overlay=view-config')+chip('O02','批量编辑','#/workbench?state=selected&overlay=bulk-edit')+chip('O03','导入','#/workbench?overlay=import&step=upload')+chip('O04','导出','#/workbench?overlay=export')+chip('O06','动作编辑','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit')+chip('O07','筛选','#/workbench?overlay=filter')+chip('O08','删除','#/workbench?state=selected&overlay=delete&enabledActions=delete')+chip('O09','事项预览','#/workbench?overlay=preview&id=1')+chip('O10','状态流转','#/workbench?detail=1&overlay=transition')+chip('O11','放弃修改','#/workbench?detail=1&edit=1&overlay=discard')+chip('O12','删除事项','#/workbench?detail=1&overlay=delete&enabledActions=delete')+'</div></section>'+
     '<section class="ov-panel"><h2>设计已定 · 原型待建<span class="hint">4 项</span></h2><div class="ov-chips">'+chip('X01','看板列映射','../../../pm/pm-evolution-roadmap.md','todo')+chip('X02','迭代燃尽','../../../pm/pm-evolution-roadmap.md','todo')+chip('X03','工时与容量','../../../pm/pm-evolution-roadmap.md','todo')+chip('X04','自动化规则','../../../pm/pm-evolution-roadmap.md','todo')+'</div></section></div>'+
   '</div></div>';
   return shell(content,['项目管理','原型总览']);
@@ -1736,27 +1736,66 @@ function viewsBar(params,permission){
     ?'<button class="btn btn-outline btn-sm" data-action="open-export-query">'+icon('download')+'导出</button>'
     :'<button class="btn btn-outline btn-sm" data-action="open-import">'+icon('upload')+'导入</button><button class="btn btn-outline btn-sm" data-action="open-export-query">'+icon('download')+'导出</button><button class="btn btn-primary btn-sm" data-action="toast" data-msg="新建工作项（原型演示）">'+icon('plus')+'新建</button>';
   return '<div class="views-row"><div class="views">'+VIEWS.map(v=>'<a class="view-tab '+(v.id===active?'active':'')+'" href="#/workbench?'+withParam(params,{view:v.id,overlay:null,state:null,sel:null,page:1})+'">'+v.name+(v.id===active&&dirty?'<span class="dirty" title="视图已修改"></span>':'')+'</a>').join('')+
-  (permission?'':'<a class="view-add" href="#/workbench?'+withParam(params,{overlay:'save-view'})+'">'+icon('plus')+'保存视图</a>')+'</div>'+
+  '</div>'+
   '<div class="views-actions">'+actions+'</div></div>';
 }
-function toolbar(params,permission,total){
-  const q=params.get('q')||'';
-  const search=selectedSearch(params);
-  const filterN=filterCount(params);
-  const density=params.get('density')||'standard';
-  const names=search.map(k=>F[k]?.name).filter(Boolean).slice(0,3).join('、');
-  return '<div class="toolbar">'+
-    '<div class="search">'+icon('search')+'<input id="itemSearch" type="text" value="'+esc(q)+'" placeholder="搜索 '+names+(search.length>3?' 等':'')+'" aria-label="搜索工作项">'+
-      (q?'<button class="clear" data-action="clear-search" aria-label="清空搜索">'+icon('x')+'</button>':'')+
-      '<a class="scope" href="#/workbench?'+withParam(params,{overlay:'view-config',tab:'search'})+'">'+search.length+' 个字段</a></div>'+
-    '<button class="tool-btn" data-action="open-filter" '+(permission?'disabled':'')+'>'+icon('filter')+'筛选'+(filterN?'<span class="badge">'+filterN+'</span>':'')+'</button>'+
-    '<button class="tool-btn" data-action="open-view-config" '+(permission?'disabled':'')+'>'+icon('sliders')+'显示'+icon('chevronDown','caret')+'</button>'+
-    '<button class="tool-btn" data-action="cycle-sort">'+icon('sort')+'排序</button>'+
-    '<span style="width:1px;height:20px;background:var(--border)"></span>'+
-    '<div class="seg" role="group" aria-label="密度"><button class="'+(density==='standard'?'on':'')+'" data-action="density" data-value="standard">标准</button><button class="'+(density==='compact'?'on':'')+'" data-action="density" data-value="compact">紧凑</button></div>'+
-    '<div class="toolbar-spacer"></div><span class="filter-result">共 '+total+' 条</span>'+
-  '</div>';
+function queryField(params){
+  return selectedSearch(params).includes(params.get('by'))?params.get('by'):'';
 }
+function toolbar(params,permission){
+  const q=params.get('q')||'';
+  const by=queryField(params);
+  const filterN=filterCount(params);
+  const open=params.get('overlay')==='filter';
+  return '<div class="toolbar"><form class="item-query" role="search">'+
+    '<button type="button" data-action="query-menu" data-field="search" data-value="'+by+'" aria-expanded="false" aria-label="选择搜索字段">'+icon('search')+'<span>'+(F[by]?.name||'自动识别')+'</span>'+icon('chevronDown')+'</button>'+
+    '<input id="itemSearch" aria-label="搜索工作项" autocomplete="off" value="'+esc(q)+'" placeholder="'+(by?'请输入'+F[by].name:'选择工作项属性或输入关键词搜索')+'">'+
+    '<button type="button" aria-label="清空搜索" data-action="clear-search" '+(q?'':'hidden')+'>'+icon('x')+'</button>'+
+    '<button class="query-submit" type="submit">搜索</button></form>'+
+    '<button class="tool-btn '+(open||filterN?'active':'')+'" aria-expanded="'+open+'" data-action="open-filter" '+(permission?'disabled':'')+'>'+icon('filter')+'过滤器'+(filterN?'<span class="badge">'+filterN+'</span>':'')+'</button>'+
+    '<div popover="auto" class="query-menu"></div></div>';
+}
+function columnFilter(k,params){
+  if(!['status','priority','risk'].includes(k))return '';
+  return '<button class="col-filter '+(params.get('c_'+k)?'active':'')+'" aria-label="筛选'+F[k].name+'" aria-expanded="false" data-action="query-menu" data-field="'+k+'">'+icon('filter')+'</button>';
+}
+function openQueryMenu(trigger){
+  const menu=document.querySelector('.query-menu');
+  const field=trigger.dataset.field;
+  const params=currentParams();
+  const search=field==='search';
+  const value=search?trigger.dataset.value:params.get('c_'+field)||'';
+  const entries=search?selectedSearch(params).map(k=>({v:k,l:F[k].name})):OPTIONS[field];
+  menu.replaceChildren();
+  for(const {v,l} of [{v:'',l:search?'自动识别':'全部'},...entries]){
+    const button=document.createElement('button');
+    button.textContent=l;
+    button.setAttribute('aria-pressed',String(v===value));
+    button.onclick=()=>{
+      menu.hidePopover();
+      if(!search){go({['c_'+field]:v||null,page:1,sel:null,menu:null});return;}
+      trigger.dataset.value=v;
+      trigger.querySelector('span').textContent=l;
+      const input=document.getElementById('itemSearch');
+      input.placeholder=v?'请输入'+l:'选择工作项属性或输入关键词搜索';
+      input.focus();
+    };
+    menu.append(button);
+  }
+  const r=trigger.getBoundingClientRect();
+  menu.style.left=Math.max(4,Math.min(innerWidth-156,search?r.left:r.right-148))+'px';
+  menu.style.top=r.bottom+5+'px';
+  menu.style.maxHeight=Math.max(80,innerHeight-r.bottom-16)+'px';
+  menu.onbeforetoggle=e=>trigger.setAttribute('aria-expanded',String(e.newState==='open'));
+  menu.showPopover();
+  menu.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+}
+document.addEventListener('submit',e=>{
+  if(!e.target.matches('.item-query'))return;
+  e.preventDefault();
+  const by=e.target.querySelector('[data-field=search]').dataset.value;
+  go({q:document.getElementById('itemSearch').value.trim(),by,page:1,sel:null,menu:null});
+});
 function filterRow(params,permission){
   const filters=filterChips(params);
   if(!filters.length)return '';
@@ -1782,7 +1821,7 @@ function headRow(params,cols,permission){
   const pageRows=visibleRows(params,filteredItems(params));
   const all=pageRows.length>0&&pageRows.every(r=>sel.includes(String(r.id)));
   return '<thead><tr><th style="width:36px">'+(permission?'':'<input class="check" type="checkbox" data-action="select-all" '+(all?'checked':'')+' aria-label="全选当前页">')+'</th>'+
-    cols.map(k=>{const f=F[k];const hit=specs.find(s=>s.split(':')[0]===k);const on=!!hit;const dir=hit?hit.split(':')[1]:'';return '<th style="width:'+f.width+'" class="'+(f.sort?'sortable':'')+'" '+(f.sort?'data-action="sort" data-field="'+k+'"':'')+'><span class="th-inner">'+f.name+(f.sort?'<span class="sort-ic '+(on?'on':'')+'">'+(on?(dir==='ASC'?icon('up'):icon('down')):icon('sort'))+'</span>':'')+'</span></th>';}).join('')+
+    cols.map(k=>{const f=F[k];const hit=specs.find(s=>s.split(':')[0]===k);const on=!!hit;const dir=hit?hit.split(':')[1]:'';return '<th style="width:'+f.width+'" class="'+(f.sort?'sortable':'')+'" '+(f.sort?'data-action="sort" data-field="'+k+'"':'')+'><span class="th-inner">'+f.name+(f.sort?'<span class="sort-ic '+(on?'on':'')+'">'+(on?(dir==='ASC'?icon('up'):icon('down')):icon('sort'))+'</span>':'')+columnFilter(k,params)+'</span></th>';}).join('')+
     '<th style="width:44px"></th></tr></thead>';
 }
 function cell(item,k,params){
@@ -1844,10 +1883,10 @@ function workbench(params){
   else if(state==='permission')body='<table>'+headRow(params,cols,permission)+'<tbody>'+statePanel('permission',params,permission,colCount)+'</tbody></table>';
   else if(state==='empty'||!visible.length)body='<table>'+headRow(params,cols,permission)+'<tbody><tr><td colspan="'+colCount+'">'+statePanel('empty',params,permission,colCount)+'</td></tr></tbody></table>';
   else body='<table>'+headRow(params,cols,permission)+'<tbody>'+visible.map(i=>rowHtml(i,params,cols,permission)).join('')+'</tbody></table>';
-  return '<div class="content">'+
-    viewsBar(params,permission)+toolbar(params,permission,total)+filterRow(params,permission)+(permission?'':bulkBar(params))+
+  return '<div class="content item-list">'+
+    viewsBar(params,permission)+toolbar(params,permission)+(!permission&&params.get('overlay')==='filter'?filterDialog(params):filterRow(params,permission))+(permission?'':bulkBar(params))+
     '<div class="table-card '+(density==='compact'?'compact':'')+(state==='dense'?' dense':'')+'"><div class="table-scroll">'+body+'</div></div>'+
-    (permission||total===0||state==='error'||state==='loading'?'':pagination(params,total))+
+    (permission||state==='error'||state==='loading'?'':pagination(params,total))+
   '</div>';
 }
 
@@ -2143,19 +2182,18 @@ function overlayHtml(){
   const params=currentParams(),overlay=params.get('overlay');
   if(!overlay)return '';
   if(params.get('detail')&&!detailItem(params))return '';
-  if((params.get('detail')?params.get('dstate')==='permission':params.get('state')==='permission')&&['view-config','save-view','bulk-edit','transition','import','delete','action-edit'].includes(overlay))return readOnlyOverlay();
+  if((params.get('detail')?params.get('dstate')==='permission':params.get('state')==='permission')&&['view-config','bulk-edit','transition','import','delete','action-edit'].includes(overlay))return readOnlyOverlay();
   const gate={delete:'delete','bulk-edit':'bulk-edit',transition:'transition',import:'import'};
   if(gate[overlay]&&!actionOn(params,gate[overlay]))return blockedActionOverlay();
   if(overlay==='view-config')return viewConfigDrawer(params);
   if(overlay==='bulk-edit')return bulkEditDialog(params);
   if(overlay==='import')return importDialog(params);
   if(overlay==='export')return exportDialog(params);
-  if(overlay==='filter')return filterDialog(params);
+  if(overlay==='filter')return '';
   if(overlay==='transition')return transitionDialog(params);
   if(overlay==='discard')return discardDialog(params);
   if(overlay==='delete'&&params.get('detail'))return detailDeleteDialog(params);
   if(overlay==='delete')return deleteDialog(params);
-  if(overlay==='save-view')return saveViewDialog(params);
   if(overlay==='preview')return previewDrawer(params);
   if(overlay==='action-edit')return actionEditDialog(params);
   return '';
@@ -2267,16 +2305,116 @@ function filterOpOptions(c){
   return opsForField(c.field).map(([v,l])=>'<option value="'+v+'" '+(v===c.op?'selected':'')+'>'+l+'</option>').join('');
 }
 function needsValue(op){return !['EMPTY','NOT_EMPTY','TODAY','THIS_WEEK'].includes(op);}
+function openValuePanel(trigger){
+  const model=currentFilterModel(currentParams());
+  const c=model.items.find(item=>item.id===trigger.dataset.id);
+  if(!c)return;
+  const panel=document.querySelector('.value-panel');
+  const date=fieldType(c.field)==='date';
+  const commit=value=>{
+    panel.hidePopover();
+    c.value=value;
+    persistFilter(model);
+  };
+  panel.replaceChildren();
+  panel.onbeforetoggle=e=>trigger.setAttribute('aria-expanded',String(e.newState==='open'));
+  if(date)calendarPanel(panel,c,commit);
+  else optionPanel(panel,c,commit);
+  const rect=trigger.getBoundingClientRect();
+  const width=Math.min(innerWidth-20,date?304:Math.max(248,Math.min(rect.width,360)));
+  panel.style.width=width+'px';
+  panel.style.left=Math.max(10,Math.min(rect.left,innerWidth-width-10))+'px';
+  const below=innerHeight-rect.bottom-16,above=rect.top-16;
+  const flip=below<350&&above>below;
+  panel.style.maxHeight=Math.max(100,flip?above:below)+'px';
+  panel.style.top=flip?'auto':rect.bottom+5+'px';
+  panel.style.bottom=flip?innerHeight-rect.top+5+'px':'auto';
+  panel.showPopover();
+  panel.querySelector('input, [aria-current=date], .month-days button')?.focus({preventScroll:true});
+}
+function optionPanel(panel,c,commit){
+  const multi=['IN','NOT_IN'].includes(c.op);
+  const selected=new Set(multi?c.value:c.value?[c.value]:[]);
+  panel.innerHTML='<input class="input" placeholder="请输入关键字" aria-label="搜索选项"><div class="value-options"></div><div class="value-foot"><button>清空</button>'+(multi?'<button class="btn btn-primary btn-sm">确定</button>':'')+'</div>';
+  const input=panel.querySelector('input'),list=panel.querySelector('.value-options');
+  const options=OPTIONS[c.field]||[];
+  function draw(){
+    list.replaceChildren();
+    const keyword=input.value.toLowerCase().trim();
+    for(const {v,l} of options){
+      if(!l.toLowerCase().includes(keyword))continue;
+      const btn=document.createElement('button');
+      const mark=()=>{
+        btn.setAttribute('aria-pressed',String(selected.has(v)));
+        btn.innerHTML=(multi?'<span aria-hidden="true" class="value-check">'+(selected.has(v)?'✓':'')+'</span>':'')+esc(l);
+      };
+      mark();
+      btn.onclick=()=>{
+        if(!multi)return commit(v);
+        if(selected.has(v))selected.delete(v);else selected.add(v);
+        mark();
+      };
+      list.append(btn);
+    }
+    if(!list.childElementCount)list.innerHTML='<div class="value-empty">没有匹配的选项</div>';
+  }
+  input.oninput=draw;
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)list.querySelector('button')?.click();};
+  panel.querySelector('.value-foot button').onclick=()=>commit(multi?[]:'');
+  if(multi)panel.querySelector('.btn-primary').onclick=()=>commit([...selected]);
+  draw();
+}
+function calendarPanel(panel,c,commit){
+  const range=c.op==='BETWEEN';
+  const initial=range?c.value[0]:c.value;
+  const month=new Date(dateRank(initial||DEMO_TODAY));
+  month.setUTCDate(1);
+  let start='';
+  const choose=day=>{
+    if(!range)return commit(day);
+    if(start)return commit([start,day].sort());
+    start=day;
+    draw();
+  };
+  function draw(){
+    const year=month.getUTCFullYear(),m=month.getUTCMonth();
+    panel.innerHTML='<div class="month-nav"><button aria-label="上一年">«</button><button aria-label="上个月">‹</button><strong>'+year+'年 '+(m+1)+'月</strong><button aria-label="下个月">›</button><button aria-label="下一年">»</button></div>'+
+      '<div class="month-days">'+Array.from('一二三四五六日',d=>'<span>'+d+'</span>').join('')+'</div>'+
+      (range?'<div class="range-hint">'+(start?start+' 起 · 请选择结束日期':'请选择开始日期')+'</div>':'')+
+      '<div class="value-foot"><button>清空</button><button>今天</button><button>明天</button></div>';
+    panel.querySelectorAll('.month-nav button').forEach((btn,i)=>btn.onclick=()=>{
+      month.setUTCMonth(m+[-12,-1,1,12][i]);draw();
+    });
+    const grid=panel.querySelector('.month-days');
+    for(let d=1;d<=new Date(Date.UTC(year,m+1,0)).getUTCDate();d++){
+      const iso=new Date(Date.UTC(year,m,d)).toISOString().slice(0,10);
+      const btn=document.createElement('button');
+      btn.textContent=d;
+      if(d===1)btn.style.gridColumn=1+(month.getUTCDay()+6)%7;
+      btn.setAttribute('aria-label',iso);
+      if(iso===DEMO_TODAY)btn.setAttribute('aria-current','date');
+      const active=start?start===iso:range?iso>=c.value[0]&&iso<=c.value[1]:iso===c.value;
+      btn.setAttribute('aria-pressed',String(active));
+      btn.onclick=()=>choose(iso);
+      grid.append(btn);
+    }
+    const [clear,today,tomorrow]=panel.querySelectorAll('.value-foot button');
+    clear.onclick=()=>commit(range?[]:'');
+    today.onclick=()=>choose(DEMO_TODAY);
+    tomorrow.onclick=()=>choose(new Date(dateRank(DEMO_TODAY)+86400000).toISOString().slice(0,10));
+  }
+  draw();
+}
+
 function valueEditor(c){
   if(!needsValue(c.op))return '<span class="no-value">无需填写</span>';
   const ft=fieldType(c.field);
-  if(ft==='enum'||ft==='user'){
-    const opts=OPTIONS[c.field]||[];
-    if(c.op==='IN'||c.op==='NOT_IN'){
-      const vals=Array.isArray(c.value)?c.value:[];
-      return '<div class="value-chips">'+vals.map(v=>'<span class="vchip">'+esc(valueLabel(c.field,v))+'<button data-action="filter-value-remove" data-id="'+c.id+'" data-value="'+esc(v)+'">×</button></span>').join('')+'<button class="vadd" data-action="filter-value-add" data-id="'+c.id+'">+ 选择值</button></div>';
-    }
-    return '<select class="select" data-action="filter-value" data-id="'+c.id+'"><option value="">选择值</option>'+opts.map(o=>'<option value="'+esc(o.v)+'" '+(String(c.value)===String(o.v)?'selected':'')+'>'+esc(o.l)+'</option>').join('')+'</select>';
+  if(['enum','user','date'].includes(ft)){
+    const date=ft==='date';
+    const values=Array.isArray(c.value)?c.value:[c.value];
+    const label=values.filter(Boolean).map(v=>valueLabel(c.field,v)).join(date?' 至 ':'、');
+    const hint=date?(c.op==='BETWEEN'?'请选择日期范围':'请选择日期'):'请选择';
+    return '<button class="value-trigger '+(label?'':'empty')+'" data-action="pick-value" data-id="'+esc(c.id)+'" aria-label="选择'+F[c.field].name+'" aria-expanded="false"><span>'+esc(label||hint)+'</span>'+icon(date?'calendar':'chevronDown')+'</button>';
   }
   if(c.op==='BETWEEN'){
     const arr=Array.isArray(c.value)?c.value:[];
@@ -2289,28 +2427,21 @@ function valueEditor(c){
 function filterCondHtml(c,params){
   return '<div class="filter-cond"><select class="select" data-action="filter-field" data-id="'+c.id+'">'+filterFieldOptions(c,params)+'</select>'+
     '<select class="select" data-action="filter-op" data-id="'+c.id+'">'+filterOpOptions(c)+'</select>'+
-    '<div>'+valueEditor(c)+'</div>'+
-    '<button class="icon-btn" data-action="filter-remove" data-id="'+c.id+'" aria-label="删除条件">'+icon('trash')+'</button></div>';
-}
-function filterGroupHtml(g,params){
-  return '<div class="filter-group"><div class="group-head"><span>条件组</span><div class="seg">'+['AND','OR'].map(l=>'<button class="'+(g.logic===l?'on':'')+'" data-action="filter-logic" data-id="'+g.id+'" data-value="'+l+'">'+l+'</button>').join('')+'</div><button class="icon-btn" data-action="filter-remove" data-id="'+g.id+'" aria-label="删除条件组">'+icon('trash')+'</button></div><div class="group-body">'+
-    (g.items||[]).map((item,i)=>(i?'<div class="logic-sep">'+g.logic+'</div>':'')+(item.type==='group'?filterGroupHtml(item,params):filterCondHtml(item,params))).join('')+
-    '<button class="vadd" style="align-self:flex-start" data-action="filter-add-cond" data-group="'+g.id+'">+ 添加条件</button></div></div>';
+    '<div class="condition-value">'+valueEditor(c)+'</div>'+
+    '<button class="icon-btn" data-action="filter-remove" data-id="'+c.id+'" title="删除此条件" aria-label="删除条件">'+icon('trash')+'</button></div>';
 }
 function filterDialog(params){
   const model=currentFilterModel(params);
   const invalid=params.get('filterInvalid')==='1'&&hasIncomplete(model);
-  const baseParams=new URLSearchParams(params.toString());baseParams.delete('f');baseParams.delete('fpreset');
+  const baseParams=new URLSearchParams(params.toString());baseParams.delete('f');baseParams.delete('fpreset');baseParams.delete('draft');
   const count=filteredItems(baseParams).filter(i=>evalFilter(model,i)).length;
-  const items=(model.items||[]).map((item,i)=>(i?'<div class="logic-sep">'+model.logic+'</div>':'')+(item.type==='group'?filterGroupHtml(item,params):filterCondHtml(item,params))).join('');
-  return '<div class="backdrop" data-action="close-overlay"><div class="dialog lg" data-stop="1" role="dialog" aria-label="筛选工作项"><div class="dialog-head"><div class="info-icon">'+icon('filter')+'</div><div><h2 class="dialog-title">筛选工作项</h2><div class="dialog-sub">选择字段与操作符，用 AND / OR 组合条件；支持嵌套条件组</div></div><button class="close-x" data-action="close-overlay">'+icon('x')+'</button></div><div class="dialog-body">'+
-    (invalid?'<div class="error-box">'+icon('alert')+'<span>有 2 个条件缺少值。请补全值，或把操作符改为「为空」「今天」等无需填写值的条件。</span></div>':'')+
-    '<div class="filter-builder-head"><span>根条件关系</span><div class="seg">'+['AND','OR'].map(l=>'<button class="'+(model.logic===l?'on':'')+'" data-action="filter-logic" data-id="root" data-value="'+l+'">'+l+'</button>').join('')+'</div><span class="preview">预计匹配 <b>'+count+'</b> 条</span></div>'+
-    '<div class="filter-canvas">'+(items||'<div class="no-value" style="padding:14px;text-align:center">还没有条件，点击下方「添加条件」开始</div>')+'</div>'+
-    '<div class="filter-tools"><button class="link" data-action="filter-add-cond" data-group="root">'+icon('plus')+'添加条件</button><button class="link" data-action="filter-add-group">'+icon('plus')+'添加条件组</button><span style="margin-left:auto;font-size:10px;color:var(--muted-foreground)">每个条件组只能使用一种关系</span></div>'+
-    '<div class="quick-filters"><button data-action="filter-quick" data-preset="mine">我的工作项</button><button data-action="filter-quick" data-preset="week">本周到期</button><button data-action="filter-quick" data-preset="blocked">阻塞风险</button><button data-action="filter-quick" data-preset="unassigned">未分配</button></div>'+
-    '<div class="expression"><div class="lbl">表达式预览</div><code>'+esc(expressionOf(model))+'</code></div>'+
-    '</div><div class="dialog-foot"><button class="btn btn-ghost" data-action="clear-filters">清空全部</button><div class="spacer"></div><button class="btn btn-outline" data-action="close-overlay">取消</button><button class="btn btn-primary" data-action="apply-filter">应用筛选</button></div></div></div>';
+  const items=model.items.map(item=>filterCondHtml(item,params)).join('');
+  return '<section class="list-filter" aria-label="过滤器"><div popover="auto" class="value-panel"></div>'+
+    '<div class="filter-builder-head">全部匹配<span class="preview">'+(hasIncomplete(model)?'请补全条件':'预计匹配 '+count+' 条')+'</span></div>'+
+    (invalid?'<div class="error-box" role="alert">请补全条件值，或移除未填写的条件。</div>':'')+
+    '<div class="filter-canvas">'+items+'</div>'+
+    '<div class="filter-tools"><button class="link" data-action="filter-add-cond">'+icon('plus')+'添加条件</button>'+
+    '<button class="btn btn-ghost btn-sm" data-action="clear-filters">清空全部</button><button class="btn btn-outline btn-sm" data-action="open-filter">取消</button><button class="btn btn-primary btn-sm" data-action="apply-filter">过滤</button></div></section>';
 }
 function transitionDialog(params){
   const item=detailItem(params);const v=detailValues(params,item);
@@ -2331,9 +2462,7 @@ function deleteDialog(params){
   const n=selectionIds(params).length||1;
   return '<div class="backdrop" data-action="close-overlay"><div class="dialog sm" data-stop="1" role="alertdialog"><div class="dialog-head"><div class="warn-icon">'+icon('trash')+'</div><div><h2 class="dialog-title">删除 '+n+' 个工作项？</h2><div class="dialog-sub">此操作不可撤销</div></div><button class="close-x" data-action="close-overlay">'+icon('x')+'</button></div><div class="dialog-body"><p style="margin:4px 0;font-size:12.5px;color:var(--muted-foreground);line-height:1.7">删除后，这些工作项的评论、附件、关联记录和活动日志将一并移除。批量删除默认关闭，需在「批量操作」中启用；当前操作会记录审计日志。</p></div><div class="dialog-foot"><div class="spacer"></div><button class="btn btn-outline" data-action="close-overlay">取消</button><button class="btn btn-danger" data-action="confirm-delete">删除 '+n+' 个工作项</button></div></div></div>';
 }
-function saveViewDialog(params){
-  return '<div class="backdrop" data-action="close-overlay"><div class="dialog sm" data-stop="1" role="dialog"><div class="dialog-head"><div><h2 class="dialog-title">保存视图</h2><div class="dialog-sub">保存当前显示列、搜索字段、筛选与排序</div></div><button class="close-x" data-action="close-overlay">'+icon('x')+'</button></div><div class="dialog-body"><div class="field"><label class="field-label" for="viewName">视图名称<span class="req">*</span></label><input id="viewName" class="input" value="研发待办 · 我的配置"></div><div class="field"><label class="field-label" for="viewShared">共享范围</label><select id="viewShared" class="select"><option>仅自己可见</option><option>项目成员可见</option></select></div><div class="error-box" style="border-color:var(--border);background:var(--muted);color:var(--muted-foreground);margin:0">'+icon('info')+'<span>当前配置：'+selectedCols(params).length+' 个显示列、'+selectedSearch(params).length+' 个搜索字段、'+selectedFilter(params).length+' 个筛选字段。</span></div></div><div class="dialog-foot"><div class="spacer"></div><button class="btn btn-outline" data-action="close-overlay">取消</button><button class="btn btn-primary" data-action="save-view">保存视图</button></div></div></div>';
-}
+
 function previewDrawer(params){
   const id=parseInt(params.get('id')||'1',10);const item=ITEMS.find(i=>i.id===id);
   if(!item)return '<div class="backdrop right" data-action="close-overlay"><aside class="drawer" data-stop="1" role="dialog" aria-label="工作项预览"><div class="drawer-head"><span>工作项预览</span><button class="close-x" data-action="close-overlay">'+icon('x')+'</button></div><div class="drawer-body"><div class="detail-empty"><div class="state-icon">'+icon('alert')+'</div><h3 class="state-title">事项不存在或无权访问</h3><p class="state-desc">该事项可能已被删除，或不在当前项目与租户范围内。</p></div></div><div class="drawer-foot"><button class="btn btn-outline" data-action="close-overlay">关闭</button></div></aside></div>';
@@ -2376,13 +2505,21 @@ function render(){
   document.getElementById('overlayRoot').innerHTML=(path==='#/workbench'?detailModal(params):'')+overlayHtml();
   renderProtoNav();
   if(entry){document.querySelector('.proto-nav')?.remove();bindConfig(params);}
-  if(focusAfterRender){const i=document.getElementById('itemSearch');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}focusAfterRender=false;}
+  const menu=params.get('menu');
+  if(menu==='values'||menu==='calendar'){
+    const trigger=document.querySelector('.value-trigger[data-id="'+(menu==='values'?'p1':'p3')+'"]');
+    if(trigger)openValuePanel(trigger);
+  }
+  if(['search','status','priority','risk'].includes(menu)){
+    const trigger=document.querySelector('[data-action="query-menu"][data-field="'+menu+'"]');
+    if(trigger)openQueryMenu(trigger);
+  }
 }
 function renderProtoNav(){
   document.querySelectorAll('.proto-nav').forEach(el=>el.remove());
   if(captureMode())return;
   const items=[
-    ['总览','#/overview'],['列表','#/workbench'],['分页·第2页','#/workbench?page=2'],['类型·缺陷','#/workbench?type=bug'],['视图配置','#/workbench?overlay=view-config'],['保存视图','#/workbench?overlay=save-view'],['预览','#/workbench?overlay=preview&id=1'],
+    ['总览','#/overview'],['列表','#/workbench'],['分页·第2页','#/workbench?page=2'],['类型·缺陷','#/workbench?type=bug'],['视图配置','#/workbench?overlay=view-config'],['预览','#/workbench?overlay=preview&id=1'],
     ['批量编辑','#/workbench?state=selected&overlay=bulk-edit'],['批量编辑·错误','#/workbench?state=selected&overlay=bulk-edit&invalid=1'],
     ['导入·上传','#/workbench?overlay=import&step=upload'],['导入·映射','#/workbench?overlay=import&step=mapping'],['导入·校验','#/workbench?overlay=import&step=result'],
     ['导出','#/workbench?overlay=export'],['筛选·高级','#/workbench?overlay=filter'],['筛选·错误','#/workbench?overlay=filter&preset=incomplete&filterInvalid=1'],['已应用筛选','#/workbench?fpreset=advanced'],['删除','#/workbench?state=selected&overlay=delete&enabledActions=delete'],
@@ -2390,14 +2527,14 @@ function renderProtoNav(){
     ['详情','#/workbench?detail=1'],['详情·编辑','#/workbench?detail=1&edit=1'],['状态直改','#/workbench?detail=1&inline=status'],['优先级直改','#/workbench?detail=1&inline=priority'],['截止时间直改','#/workbench?detail=1&inline=end_time'],['类型直改','#/workbench?detail=1&inline=type'],['关注者','#/workbench?detail=1&inline=watchers'],['标题直改','#/workbench?detail=1&inline=title'],['描述编辑','#/workbench?detail=1&descEdit=1'],['操作记录·更新','#/workbench?detail=1&dtab=activity&recent=status'],['操作记录·第2页','#/workbench?detail=1&dtab=activity&actPage=2'],['详情·校验','#/workbench?detail=1&edit=1&invalid=1'],['详情·评论','#/workbench?detail=1&dtab=comments'],['详情·只读','#/workbench?detail=1&dstate=permission'],['状态流转','#/workbench?detail=1&overlay=transition'],['放弃修改','#/workbench?detail=1&edit=1&overlay=discard'],['删除事项','#/workbench?detail=1&overlay=delete&enabledActions=delete'],['视图设置','#/settings/views'],['批量配置','#/settings/bulk-actions'],['动作编辑','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit'],['暗色','#/workbench?theme=dark']
   ];
   const cur=location.hash;
-  document.body.insertAdjacentHTML('beforeend','<div class="proto-nav"><header>原型导航<span class="tag">v1.21</span></header><div class="body">'+items.map(([label,href])=>'<a href="'+href+'" class="'+(cur===href?'on':'')+'">'+label+'</a>').join('')+'</div></div>');
+  document.body.insertAdjacentHTML('beforeend','<div class="proto-nav" tabindex="0"><header>原型导航<span class="tag">v1.25</span></header><div class="body">'+items.map(([label,href])=>'<a href="'+href+'" class="'+(cur===href?'on':'')+'">'+label+'</a>').join('')+'</div></div>');
 }
 
 /* ================= 事件 ================= */
-let searchTimer=null;
+
 document.addEventListener('input',(e)=>{
   if(e.target.id==='dDesc'){updateMdCount(e.target.value);const pv=document.getElementById('mdPreview');if(pv&&pv.style.display!=='none')pv.innerHTML=renderMarkdown(e.target.value);return;}
-  if(e.target.id==='itemSearch'){const v=e.target.value;clearTimeout(searchTimer);searchTimer=setTimeout(()=>{focusAfterRender=true;go({q:v.trim()||null,page:1});},350);}
+  if(e.target.id==='itemSearch')e.target.form.querySelector('[data-action="clear-search"]').hidden=!e.target.value;
 });
 document.addEventListener('change',(e)=>{
   const el=e.target.closest('[data-action]');if(!el)return;
@@ -2479,7 +2616,8 @@ document.addEventListener('click',(e)=>{
   e.preventDefault();e.stopPropagation();
   switch(action){
     case 'open-view-config':go({overlay:'view-config',tab:'columns'});break;
-    case 'open-filter':go({overlay:'filter'});break;
+    case 'query-menu':openQueryMenu(el);break;
+    case 'open-filter':go({overlay:currentParams().get('overlay')==='filter'?null:'filter',draft:null,preset:null,filterInvalid:null});break;
     case 'open-bulk-edit':go({overlay:'bulk-edit',field:'status'});break;
     case 'open-bulk-transition':go({overlay:'bulk-edit',field:'status'});break;
     case 'open-export-selected':go({overlay:'export',scope:'selected'});break;
@@ -2495,62 +2633,33 @@ document.addEventListener('click',(e)=>{
       toast(code==='pm'?'当前已在项目管理':'原型只覆盖项目管理；其他产品的菜单将在实现中接入');
       break;
     }
-    case 'clear-search':go({q:null,page:1});break;
-    case 'clear-filters':go({f:null,fpreset:null,preset:null,filterInvalid:null,c_status:null,c_priority:null,c_risk:null,overlay:null,page:1});break;
+    case 'clear-search':{
+      const input=document.getElementById('itemSearch');
+      input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));
+      go({q:null,page:1,sel:null,menu:null});break;
+    }
+    case 'clear-filters':go({f:null,draft:null,sel:null,fpreset:null,preset:null,filterInvalid:null,c_status:null,c_priority:null,c_risk:null,overlay:null,page:1});break;
     case 'remove-filter':{
       const p=currentParams();
       if(el.dataset.kind==='model'){
         const model=currentFilterModel(p);removeItem(model,el.dataset.id);
-        go({f:JSON.stringify(model),page:1});
+        go({f:model.items.length?JSON.stringify(model):null,fpreset:null,page:1,sel:null});
       }else{
         const vals=(p.get(el.dataset.key)||'').split(',').filter(v=>v!==el.dataset.value);
-        go({[el.dataset.key]:vals.join(',')||null});
+        go({[el.dataset.key]:vals.join(',')||null,page:1,sel:null});
       }
       break;
-    }
-    case 'filter-logic':{
-      const model=currentFilterModel(currentParams());setLogic(model,el.dataset.id,el.dataset.value);persistFilter(model);break;
     }
     case 'filter-remove':{
       const model=currentFilterModel(currentParams());removeItem(model,el.dataset.id);persistFilter(model);break;
     }
     case 'filter-add-cond':{
-      const model=currentFilterModel(currentParams());const groupId=el.dataset.group||'root';
-      const field=selectedFilter(currentParams())[0]||'status';const op=opsForField(field)[0][0];
-      addItem(model,groupId,{type:'cond',id:uid(),field:field,op:op,value:(op==='IN'||op==='NOT_IN')?[]:''});
-      persistFilter(model);break;
-    }
-    case 'filter-add-group':{
       const model=currentFilterModel(currentParams());
-      addItem(model,'root',{type:'group',id:uid('g'),logic:'OR',items:[{type:'cond',id:uid(),field:'assignee',op:'EQ',value:'陈思远'}]});
+      const field=selectedFilter(currentParams())[0]||'status';const op=opsForField(field)[0][0];
+      model.items.push({type:'cond',id:uid(),field:field,op:op,value:(op==='IN'||op==='NOT_IN')?[]:''});
       persistFilter(model);break;
     }
-    case 'filter-value-add':{
-      const model=currentFilterModel(currentParams());const id=el.dataset.id;
-      updateCond(model,id,n=>{
-        const opts=OPTIONS[n.field]||[];const arr=Array.isArray(n.value)?n.value.slice():[];
-        const next=opts.find(o=>!arr.includes(o.v));
-        if(next)arr.push(next.v);
-        n.value=arr;return n;
-      });
-      persistFilter(model);break;
-    }
-    case 'filter-value-remove':{
-      const model=currentFilterModel(currentParams());const id=el.dataset.id;const val=el.dataset.value;
-      updateCond(model,id,n=>{n.value=(Array.isArray(n.value)?n.value:[]).filter(v=>String(v)!==String(val));return n;});
-      persistFilter(model);break;
-    }
-    case 'filter-quick':{
-      const model=currentFilterModel(currentParams());const preset=el.dataset.preset;
-      if(preset==='mine')addItem(model,'root',{type:'cond',id:uid(),field:'assignee',op:'EQ',value:'陈思远'});
-      if(preset==='week')addItem(model,'root',{type:'cond',id:uid(),field:'end_time',op:'THIS_WEEK',value:''});
-      if(preset==='unassigned')addItem(model,'root',{type:'cond',id:uid(),field:'assignee',op:'EMPTY',value:''});
-      if(preset==='blocked')addItem(model,'root',{type:'group',id:uid('g'),logic:'OR',items:[
-        {type:'cond',id:uid(),field:'status',op:'EQ',value:'blocked'},
-        {type:'cond',id:uid(),field:'risk',op:'EQ',value:'高'}
-      ]});
-      persistFilter(model);break;
-    }
+    case 'pick-value':openValuePanel(el);break;
     case 'move-col':{
       const key=el.dataset.key,dir=parseInt(el.dataset.dir||'0',10);
       let cols=selectedCols(currentParams());
@@ -2560,7 +2669,6 @@ document.addEventListener('click',(e)=>{
       go({cols:cols.join(',')});
       break;
     }
-    case 'density':go({density:el.dataset.value});break;
     case 'sort':{
       const f=el.dataset.field;
       let specs=currentSort(currentParams()).split(',').filter(Boolean).map(s=>s.split(':'));
@@ -2573,12 +2681,6 @@ document.addEventListener('click',(e)=>{
         specs=idx>=0&&specs[idx][1]==='ASC'?[[f,'DESC']]:[[f,'ASC']];
       }
       go({sort:specs.map(s=>s.join(':')).join(','),page:1,sel:null});
-      break;
-    }
-    case 'cycle-sort':{
-      const cur=currentSort(currentParams()).split(',')[0];
-      const next=cur==='updated:DESC'?'priority:ASC':cur==='priority:ASC'?'end_time:ASC':'updated:DESC';
-      go({sort:next,page:1,sel:null});
       break;
     }
     case 'page':go({page:el.dataset.value,sel:null});break;
@@ -2781,7 +2883,7 @@ document.addEventListener('click',(e)=>{
     case 'apply-filter':{
       const model=currentFilterModel(currentParams());
       if(hasIncomplete(model)){go({filterInvalid:'1'});break;}
-      go({f:JSON.stringify(model),fpreset:null,preset:null,filterInvalid:null,overlay:null,page:1});
+      go({f:model.items.length?JSON.stringify(model):null,draft:null,sel:null,fpreset:null,preset:null,filterInvalid:null,overlay:null,page:1});
       break;
     }
     case 'toggle-action':{
@@ -2821,14 +2923,6 @@ document.addEventListener('click',(e)=>{
       go({cols:null,search:null,ff:null,sort:null,density:null,overlay:null});toast('视图配置已保存');break;
     }
     case 'reset-config':go({cols:null,search:null,ff:null,density:null,sort:null,page:1});toast('已恢复视图默认配置');break;
-    case 'save-view':{
-      const p=currentParams();const name=(document.getElementById('viewName')?.value||'').trim();
-      if(!name){toast('请填写视图名称');break;}
-      const shared=(document.getElementById('viewShared')?.value||'')==='项目成员可见';
-      const id='v'+Date.now();
-      VIEWS.push({id,name,shared,cols:selectedCols(p),search:selectedSearch(p),filter:selectedFilter(p),sort:currentSort(p)});
-      go({view:id,cols:null,search:null,ff:null,sort:null,density:null,overlay:null,page:1});toast('视图已保存');break;
-    }
     case 'toggle-confirm':{
       const sw=document.getElementById('actionConfirm');
       if(sw)sw.classList.toggle('on');
@@ -2862,9 +2956,10 @@ document.addEventListener('keydown',(e)=>{
     return;
   }
   if(e.key==='Escape'){
+    if(document.querySelector(':popover-open'))return;
     if(currentParams().get('inline')){go({inline:null});return;}
     if(currentParams().get('overlay')){go({overlay:null});return;}
-    const i=document.getElementById('itemSearch');if(document.activeElement===i&&i.value){i.value='';go({q:null});}
+    const i=document.getElementById('itemSearch');if(i&&document.activeElement===i&&i.value)i.form.querySelector('[data-action=clear-search]').click();
   }
   if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){e.preventDefault();const i=document.getElementById('itemSearch');if(i)i.focus();}
 });

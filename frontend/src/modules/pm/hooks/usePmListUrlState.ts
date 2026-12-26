@@ -90,6 +90,7 @@ export function usePmListUrlState(input: {
       commit({
         ...state,
         view,
+        by: undefined,
         cols: undefined,
         search: undefined,
         ff: undefined,

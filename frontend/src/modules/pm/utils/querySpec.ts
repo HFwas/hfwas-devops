@@ -55,16 +55,16 @@ function nextMonday(value: dayjs.Dayjs) {
 
 function numeric(value: unknown): number | string {
   const parsed = Number(value)
-  return Number.isFinite(parsed) ? parsed : String(value ?? '')
+  return Number.isFinite(parsed) && (!Number.isInteger(parsed) || Number.isSafeInteger(parsed)) ? parsed : String(value ?? '')
 }
 
 function stringValue(value: unknown): string {
   return value == null ? '' : String(value)
 }
 
-function userValues(value: unknown): number[] {
+function userValues(value: unknown): (number | string)[] {
   const list = Array.isArray(value) ? value : [value]
-  return list.map((item) => Number(item)).filter((item) => Number.isFinite(item))
+  return list.filter((item) => /^\d+$/.test(String(item))).map(numeric)
 }
 
 export function toQueryField(meta: PmColumnMeta): string {
@@ -87,8 +87,8 @@ export function buildSearchGroup(ctx: QueryBuildContext): QueryConditionGroup | 
     if (meta.filterType === 'user') {
       const matched = ctx.users
         .filter((user) =>
-          user.displayName?.toLowerCase() === q.toLowerCase() ||
-          user.username?.toLowerCase() === q.toLowerCase())
+          user.displayName?.toLowerCase().includes(q.toLowerCase()) ||
+          user.username?.toLowerCase().includes(q.toLowerCase()))
         .map(user => Number.isSafeInteger(Number(user.id)) ? Number(user.id) : String(user.id))
       if (matched.length) conditions.push({ field: meta.queryField, operator: 'IN', value: matched })
       continue

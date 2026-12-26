@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 export interface DataTableColumn<T> {
   id: string
   header: ReactNode
+  headerAction?: ReactNode
   cell: (row: T) => ReactNode
   className?: string
   headClassName?: string
@@ -48,6 +49,8 @@ export function DataTable<T>({
   onSortChange,
   density = 'compact',
   stickyHeader = false,
+  fillHeight = false,
+  tableClassName,
   maxHeight,
   skeletonRows = 4,
 }: {
@@ -70,6 +73,8 @@ export function DataTable<T>({
   onSortChange?: (sorts: DataTableSort[]) => void
   density?: DataTableDensity
   stickyHeader?: boolean
+  fillHeight?: boolean
+  tableClassName?: string
   maxHeight?: number | string
   /** 首屏骨架行数，默认 4；工作台按原型要求传 8。 */
   skeletonRows?: number
@@ -151,14 +156,14 @@ export function DataTable<T>({
       {toolbar ? <div className="flex flex-wrap items-center gap-2">{toolbar}</div> : null}
       {error && data.length > 0 ? <p className="text-sm text-destructive">{error}</p> : null}
       <div
-        className={cn(loading && data.length > 0 && 'opacity-75', (stickyHeader || maxHeight) && 'overflow-auto')}
+        className={cn(loading && data.length > 0 && 'opacity-75', fillHeight ? 'min-h-0 flex-1' : (stickyHeader || maxHeight) && 'overflow-auto')}
         style={maxHeight ? { maxHeight } : undefined}
       >
-        <Table aria-busy={loading || undefined} className={fixed ? 'table-fixed' : undefined}>
+        <Table containerClassName={fillHeight ? 'h-full overscroll-contain' : undefined} aria-busy={loading || undefined} className={cn(fixed && 'table-fixed', tableClassName)}>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               {selectable ? (
-                <TableHead className={cn('bg-muted', densityClass.head, 'w-10')}>
+                <TableHead className={cn('bg-muted', densityClass.head, 'w-10', stickyHeader && 'sticky top-0 z-10')}>
                   <Checkbox
                     aria-label="全选当前页"
                     checked={allSelected ? true : someSelected ? 'indeterminate' : false}
@@ -176,6 +181,7 @@ export function DataTable<T>({
                     className={cn('bg-muted', densityClass.head, stickyHeader && 'sticky top-0 z-10',
                       column.headClassName)}
                   >
+                    {column.headerAction}
                     {column.sortable ? (
                       <button
                         type="button"
@@ -201,9 +207,15 @@ export function DataTable<T>({
             {showSkeleton &&
               Array.from({ length: skeletonRows }, (_, index) => (
                 <TableRow key={`loading-${index}`} className="hover:bg-transparent">
-                  <TableCell colSpan={colSpan} className="p-2">
-                    <div className="h-4 animate-pulse rounded bg-muted" />
-                  </TableCell>
+                  {fillHeight ? Array.from({ length: colSpan }, (_, col) => (
+                    <TableCell key={col} className={densityClass.cell}>
+                      <div className="h-4 animate-pulse rounded bg-muted" />
+                    </TableCell>
+                  )) : (
+                    <TableCell colSpan={colSpan} className="p-2">
+                      <div className="h-4 animate-pulse rounded bg-muted" />
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             {showError && (

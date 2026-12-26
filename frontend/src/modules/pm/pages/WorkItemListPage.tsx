@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDownUp, Columns3, Filter, Plus, Trash2 } from 'lucide-react'
+import { Filter, List, Plus, Trash2 } from 'lucide-react'
 import { useLocation, useParams, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { BulkActionBar } from '@/components/console/BulkActionBar'
+import { ErrorState } from '@/components/console/ErrorState'
 import { FilterBar } from '@/components/console/FilterBar'
 import { ConfirmDialog } from '@/components/console/ConfirmDialog'
 import { ListPageShell } from '@/components/console/ListPageShell'
 import { Pagination } from '@/components/console/Pagination'
-import { SearchInput } from '@/components/console/SearchInput'
+import { ListSearch, ColumnFilter } from '../components/ListSearch'
 import { DataTable } from '@/components/console/DataTable'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -20,7 +21,6 @@ import { ALL_ITEMS_CODE, projectItemsPath } from '@/modules/pm/nav'
 import { BulkDeleteDialog } from '@/modules/pm/components/BulkDeleteDialog'
 import { BulkEditDialog } from '@/modules/pm/components/BulkEditDialog'
 import { FilterBuilder } from '@/modules/pm/components/FilterBuilder'
-import { SaveViewDialog } from '@/modules/pm/components/SaveViewDialog'
 import { TransitionDialog } from '@/modules/pm/components/TransitionDialog'
 import { ViewConfigDrawer } from '@/modules/pm/components/ViewConfigDrawer'
 import { WorkItemDetailDialog, type WorkItemDetailTab } from '@/modules/pm/components/WorkItemDetailDialog'
@@ -191,11 +191,6 @@ export function WorkItemListPage() {
     () => normalizedSaved?.config ?? typeLayout(builtIn?.config ?? defaultViewConfig(), layoutFields),
     [normalizedSaved, builtIn, layoutFields],
   )
-  const baselineTree = useMemo(
-    () => normalizedSaved?.filterTree ?? emptyFilterTree(),
-    [normalizedSaved],
-  )
-
   const url = usePmListUrlState({ fallbackConfig, catalog, fieldTypes, fieldsReady: fieldsQuery.isFetched })
   const { state } = url
   const activeView = state.view
@@ -237,6 +232,10 @@ export function WorkItemListPage() {
 
   const optionLabels = useMemo(() => {
     const map = new Map<string, Map<string, string>>()
+    const people = new Map(users.map(user => [String(user.id), user.displayName || user.username]))
+    for (const column of catalog.candidates) {
+      if (column.filterType === 'user') map.set(column.key, people)
+    }
     map.set('status', new Map(allStatuses.map((status) => [status.statusCode, status.statusName])))
     map.set('priority', new Map(PRIORITY_OPTIONS.map((option) => [option.value, option.label])))
     map.set('type_code', new Map(enabledTypes.map((type) => [type.code, type.name])))
@@ -245,20 +244,22 @@ export function WorkItemListPage() {
       map.set(fieldKey, new Map(options.map((option) => [option.value, option.label])))
     }
     return map
-  }, [allStatuses, enabledTypes, modulesQuery.data, fieldOptionsQuery.data])
+  }, [allStatuses, enabledTypes, modulesQuery.data, fieldOptionsQuery.data, users, catalog])
 
   const riskLabels = optionLabels.get('risk')
   const riskHighValue = riskLabels
     ? [...riskLabels.entries()].find(([, label]) => label === '高' || label === '高风险')?.[0]
     : undefined
 
+  const by = state.by && activeConfig.searchFields.includes(state.by) ? state.by : ''
+  const searchFields = useMemo(() => by ? [by] : activeConfig.searchFields, [by, activeConfig.searchFields])
   const spec = useMemo(() => buildQuerySpec({
     projectId: projectId!,
     typeCode,
     viewId: activeView,
     filterTree: state.filterTree,
     q: state.q,
-    searchFields: activeConfig.searchFields, optionLabels,
+    searchFields, optionLabels,
     sort: displayConfig.sort,
     page: state.page,
     size: state.size,
@@ -267,7 +268,7 @@ export function WorkItemListPage() {
     catalog,
     riskHighValue,
     enabledTypeCodes: enabledTypes.map((type) => type.code),
-  }), [projectId, typeCode, activeView, state.filterTree, state.q, activeConfig.searchFields, displayConfig.sort,
+  }), [projectId, typeCode, activeView, state.filterTree, state.q, searchFields, displayConfig.sort,
     state.page, state.size, currentUser?.id, users, catalog, optionLabels, riskHighValue, enabledTypes])
 
   const itemsQuery = useQuery({
@@ -370,32 +371,6 @@ export function WorkItemListPage() {
     onError: (error: Error) => toast.error(error.message || '保存视图失败'),
   })
 
-  const saveNewView = useMutation({
-    mutationFn: async (name: string) => pmViewApi.save({
-      projectId: projectId!,
-      name,
-      typeCode,
-      querySpec: spec,
-      columns: configToSavedColumns(activeConfig, state.filterTree),
-    }),
-    onSuccess: async (id) => {
-      await queryClient.invalidateQueries({ queryKey: ['pm-saved-views', projectId] })
-      url.patch({
-        view: String(id),
-        cols: undefined,
-        search: undefined,
-        ff: undefined,
-        density: undefined,
-        sort: undefined,
-        page: 1,
-        selectedIds: [],
-        overlay: undefined,
-      })
-      toast.success('视图已保存')
-    },
-    onError: (error: Error) => toast.error(error.message || '保存视图失败'),
-  })
-
   const newType = typeCode || createType || enabledTypes[0]?.code || 'task'
   const [edits, setCreateFields] = useState<Values>({})
   const creation = useQuery({
@@ -449,34 +424,8 @@ export function WorkItemListPage() {
     [catalog],
   )
   const chips = filterTreeToChips(state.filterTree, { fieldLabels: labels, fieldTypes, optionLabels })
-  const searchHint = activeConfig.searchFields
-    .slice(0, 3)
-    .map((key) => catalog.missing(key).label)
-    .join('、')
-
   function removeChip(id: string) {
-    url.patch({
-      filterTree: {
-        ...state.filterTree,
-        conditions: state.filterTree.conditions.filter((condition) => condition.id !== id),
-        groups: state.filterTree.groups
-          .map((group) => ({ ...group, conditions: group.conditions.filter((condition) => condition.id !== id) }))
-          .filter((group) => group.conditions.length > 0),
-      },
-      page: 1,
-      selectedIds: [],
-    })
-  }
-
-  function cycleSort() {
-    const current = activeConfig.sort[0]
-    const presets = [
-      { field: 'update_time', order: 'DESC' as const },
-      { field: 'priority', order: 'ASC' as const },
-      { field: 'end_time', order: 'ASC' as const },
-    ]
-    const index = presets.findIndex((preset) => preset.field === current?.field && preset.order === current?.order)
-    url.patch({ sort: [presets[(index + 1) % presets.length]], page: 1, selectedIds: [] })
+    applyFilters({ ...emptyFilterTree(), conditions: state.filterTree.conditions.filter(c => c.id !== id) })
   }
 
   const estimate = useCallback(async (tree: FilterTree) => {
@@ -486,7 +435,7 @@ export function WorkItemListPage() {
       viewId: activeView,
       filterTree: tree,
       q: state.q,
-      searchFields: activeConfig.searchFields, optionLabels,
+      searchFields, optionLabels,
       sort: displayConfig.sort,
       page: 1,
       size: 1,
@@ -497,7 +446,7 @@ export function WorkItemListPage() {
       enabledTypeCodes: enabledTypes.map((type) => type.code),
     })))
     return Number(result.total)
-  }, [projectId, typeCode, activeView, state.q, activeConfig.searchFields, displayConfig.sort,
+  }, [projectId, typeCode, activeView, state.q, searchFields, displayConfig.sort,
     currentUser?.id, users, catalog, optionLabels, riskHighValue, enabledTypes])
 
   if (!projectId) {
@@ -518,15 +467,30 @@ export function WorkItemListPage() {
     usersById,
     optionLabels,
   }
+  function applyFilters(filterTree: FilterTree) {
+    url.patch({ filterTree, page: 1, selectedIds: [], overlay: undefined })
+  }
   const tableColumns = [
     ...displayConfig.listFields.map((key) => {
       const meta = catalog.missing(key)
+      const options = optionLabels.get(key)
+      const quickId = 'column-' + key
+      const quick = state.filterTree.conditions.find(c => c.id === quickId)
+      const width = key === 'priority' || key === 'risk' ? 'w-28' : key === 'title' ? 'w-auto' : meta.widthClass
       return {
         id: key,
+        headerAction: ['status', 'priority', 'risk'].includes(key) && options?.size && activeConfig.filterFields.includes(key) ? (
+          <ColumnFilter label={meta.label} options={options} value={String(quick?.value ?? '')}
+            onChange={value => {
+              const conditions = state.filterTree.conditions.filter(c => c.id !== quickId)
+              if (value) conditions.push({ id: quickId, field: key, operator: 'EQ', value })
+              url.patch({ filterTree: { ...emptyFilterTree(), conditions }, page: 1, selectedIds: [] })
+            }} />
+        ) : null,
         header: meta.label,
         sortable: meta.sortable,
-        headClassName: meta.widthClass,
-        className: meta.widthClass,
+        headClassName: width,
+        className: width,
         cell: (row: PmWorkItem) => renderPmCell(row, meta, cellContext),
       }
     }),
@@ -540,6 +504,7 @@ export function WorkItemListPage() {
           type="button"
           size="icon"
           variant="ghost"
+          className="size-6 opacity-0 focus-visible:opacity-100 [tr:hover_&]:opacity-100 [@media(hover:none)]:opacity-100"
           aria-label={`删除 ${row.title}`}
           disabled={!deleteEnabled}
           onClick={() => setDeleteTarget(row)}
@@ -575,6 +540,7 @@ export function WorkItemListPage() {
   return (
     <>
       <ListPageShell
+        className="pm-list min-h-0 flex-1 gap-2.5 md:gap-2.5"
         title={typeCode ? typeLabel(typeCode, enabledTypes) : '工作项'}
         showHeader={false}
         tabs={!forbidden ? (
@@ -583,7 +549,6 @@ export function WorkItemListPage() {
             savedViews={savedViews}
             dirty={dirty}
             onSelect={(view) => url.switchView(view)}
-            onSaveView={() => url.setOverlay('save-view')}
           />
         ) : undefined}
         rowActions={forbidden ? undefined : (
@@ -598,49 +563,28 @@ export function WorkItemListPage() {
         )}
         toolbar={forbidden ? undefined : (
           <div className="flex w-full flex-wrap items-center gap-2">
-            <SearchInput
-              value={state.q}
-              onChange={(q) => url.patch({ q, page: 1, selectedIds: [] })}
-              placeholder={`搜索 ${searchHint}${activeConfig.searchFields.length > 3 ? ' 等' : ''}`}
-              debounceMs={350}
-            />
-            <Button type="button" variant="outline" size="sm" onClick={() => url.setOverlay('view-config', 'search')}>
-              {activeConfig.searchFields.length} 个字段
+            <ListSearch key={[projectId, typeParam, activeView, by, state.q].join(':')}
+              fields={activeConfig.searchFields} labels={labels} by={by} query={state.q}
+              onSearch={(q, field) => url.patch({ q, by: field || undefined, page: 1, selectedIds: [] })} />
+            <Button type="button" variant="ghost" size="sm" aria-expanded={state.overlay === 'filter'}
+              className={state.overlay === 'filter' || chips.length ? 'bg-accent text-primary' : ''}
+              onClick={() => url.setOverlay(state.overlay === 'filter' ? undefined : 'filter')}>
+              <Filter />过滤器
+              {chips.length > 0 && <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">{chips.length}</span>}
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={() => url.setOverlay('filter')}>
-              <Filter className="size-4" />
-              筛选{chips.length ? ` (${chips.length})` : ''}
-            </Button>
-            <Button type="button" variant="outline" size="sm" onClick={() => url.setOverlay('view-config', 'columns')}>
-              <Columns3 className="size-4" />
-              显示
-            </Button>
-            <Button type="button" variant="outline" size="sm" onClick={cycleSort}>
-              <ArrowDownUp className="size-4" />
-              排序
-            </Button>
-            <div className="flex overflow-hidden rounded-md border">
-              {(['standard', 'compact'] as const).map((density) => (
-                <button
-                  key={density}
-                  type="button"
-                  className={`px-2.5 py-1 text-xs ${activeConfig.density === density ? 'bg-primary text-primary-foreground' : 'bg-background hover:bg-muted'}`}
-                  onClick={() => url.patchConfig({ density })}
-                >
-                  {density === 'standard' ? '标准' : '紧凑'}
-                </button>
-              ))}
-            </div>
-            {showTotals && <span className="ml-auto text-sm text-muted-foreground">共 {total} 条</span>}
           </div>
         )}
-        filters={forbidden || chips.length === 0 ? undefined : (
+        filters={forbidden ? undefined : state.overlay === 'filter' ? (
+          <FilterBuilder key={typeParam} tree={state.filterTree} catalog={catalog}
+            filterFields={activeConfig.filterFields} optionLabels={optionLabels} users={users}
+            onCancel={() => url.setOverlay(undefined)} onApply={applyFilters} onEstimate={estimate} />
+        ) : chips.length === 0 ? undefined : (
           <FilterBar
             activeFilters={chips.map((chip) => ({ key: chip.key, label: chip.label, onRemove: () => removeChip(chip.key) }))}
             onReset={() => url.patch({ filterTree: emptyFilterTree(), page: 1, selectedIds: [] })}
             resetLabel="清空全部"
             showLabel={false}
-            className="rounded-none border-0 bg-transparent px-0 py-0"
+            className="max-h-[10vh] shrink-0 overflow-auto rounded-none border-0 bg-transparent px-0 py-0"
             extra={showTotals ? <span className="text-xs text-muted-foreground">筛后 {total} 条</span> : undefined}
           />
         )}
@@ -654,14 +598,16 @@ export function WorkItemListPage() {
           />
         ) : undefined}
         loading={!forbidden && itemsQuery.isPending && !metaError}
-        error={!forbidden ? metaError ?? (itemsQuery.isError ? (itemsQuery.error as Error).message || '工作项加载失败' : undefined) : undefined}
-        errorRequestId={isApiError(itemsQuery.error) ? itemsQuery.error.requestId : undefined}
-        onRetry={() => { void typesQuery.refetch(); void itemsQuery.refetch() }}
+        error={forbidden ? undefined : metaError}
+        onRetry={() => { void typesQuery.refetch() }}
         forbidden={forbidden ? '当前账号没有该项目的访问权限。' : undefined}
         empty={false}
         emptyTitle="没有匹配的工作项"
-        footer={showTotals && total > 0 ? (
+        footer={showTotals ? (
           <Pagination
+            alwaysShowControls
+            showJump
+            className="shrink-0 justify-end gap-2 text-xs"
             page={Math.min(state.page, pageCount)}
             pageCount={pageCount}
             total={total}
@@ -673,8 +619,17 @@ export function WorkItemListPage() {
       >
         {!forbidden ? (
           <DataTable<PmWorkItem>
+            key={JSON.stringify([state.page, state.size, state.q, by, state.filterTree, state.view, state.sort, typeParam])}
+            fillHeight
+            className="min-h-0 flex-1"
             columns={tableColumns}
-            data={rows}
+            data={itemsQuery.isError ? [] : rows}
+            error={itemsQuery.isError ? (
+              <ErrorState title="工作项加载失败" message={(itemsQuery.error as Error).message}
+                requestId={isApiError(itemsQuery.error) ? itemsQuery.error.requestId : undefined}
+                onRetry={() => { void itemsQuery.refetch() }}
+                className="border-none bg-transparent text-foreground" />
+            ) : undefined}
             getRowId={(row) => asId(row.id)}
             loading={itemsQuery.isFetching}
             selectable={!forbidden}
@@ -685,22 +640,24 @@ export function WorkItemListPage() {
             density={displayConfig.density === 'compact' ? 'compact' : 'standard'}
             stickyHeader
             fixed
+            tableClassName="min-w-[1024px] text-[13px]"
             skeletonRows={8}
             empty={(
-              <div className="flex flex-col items-center gap-2 py-10">
+              <div className="flex flex-col items-center gap-2 py-16">
+                <List aria-hidden className="mb-1 size-9 rounded-lg bg-muted p-2" />
                 <p className="text-base font-medium text-foreground">没有匹配的工作项</p>
                 <p className="text-sm text-muted-foreground">
                   当前类型与筛选条件下没有结果。可以清空搜索或筛选后重试，左侧类型导航仍在。
                 </p>
                 <div className="mt-2 flex flex-wrap justify-center gap-2">
-                  <Button type="button" size="sm" variant="outline" onClick={() => url.patch({ q: '', page: 1 })}>
+                  <Button type="button" size="sm" variant="outline" onClick={() => url.patch({ q: '', page: 1, selectedIds: [] })}>
                     清空搜索
                   </Button>
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
-                    onClick={() => url.patch({ filterTree: emptyFilterTree(), page: 1 })}
+                    onClick={() => applyFilters(emptyFilterTree())}
                   >
                     清空筛选
                   </Button>
@@ -734,15 +691,6 @@ export function WorkItemListPage() {
         />
       ) : null}
 
-      <SaveViewDialog
-        open={state.overlay === 'save-view'}
-        onOpenChange={(open) => url.setOverlay(open ? 'save-view' : undefined)}
-        defaultName={`${activeSavedView?.name ?? activeBuiltIn?.label ?? '工作项'} · 我的配置`}
-        config={activeConfig}
-        saving={saveNewView.isPending}
-        onSave={(name) => saveNewView.mutate(name)}
-      />
-
       <ViewConfigDrawer
         open={state.overlay === 'view-config'}
         onOpenChange={(open) => {
@@ -757,20 +705,6 @@ export function WorkItemListPage() {
         onSave={(draft) => saveView.mutate(draft)}
         onReset={() => { setPreviewConfig(null); url.resetConfig() }}
         onPreview={(draft) => setPreviewConfig(draft)}
-      />
-
-      <FilterBuilder
-        open={state.overlay === 'filter'}
-        onOpenChange={(open) => url.setOverlay(open ? 'filter' : undefined)}
-        tree={state.filterTree}
-        catalog={catalog}
-        filterFields={activeConfig.filterFields}
-        optionLabels={optionLabels}
-        users={users}
-        currentUserId={currentUser?.id != null ? String(currentUser.id) : undefined}
-        riskHighValue={riskHighValue}
-        onApply={(tree) => url.patch({ filterTree: tree, page: 1, selectedIds: [], overlay: undefined })}
-        onEstimate={estimate}
       />
 
       <BulkEditDialog

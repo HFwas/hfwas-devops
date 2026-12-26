@@ -45,6 +45,7 @@ export function Pagination({
   showPageSize,
   showJump,
   disabled = false,
+  alwaysShowControls = false,
 }: {
   page: number
   pageCount: number
@@ -60,6 +61,7 @@ export function Pagination({
   showPageSize?: boolean
   showJump?: boolean
   disabled?: boolean
+  alwaysShowControls?: boolean
 }) {
   const derivedPageCount =
     total !== undefined && pageSize && pageSize > 0 ? Math.ceil(total / pageSize) : pageCount
@@ -115,7 +117,7 @@ export function Pagination({
           </Select>
         ) : null}
       </div>
-      {totalPages > 1 ? (
+      {alwaysShowControls || totalPages > 1 ? (
         <div className="flex items-center gap-1">
           <Button
             type="button"
