@@ -18,6 +18,8 @@ function inline(text: string) {
     return `\u0000CODE${codes.length - 1}\u0000`
   })
   html = html
+    .replace(/~~([^~]+)~~/g, '<del>$1</del>')
+    .replace(/\+\+([^+]+)\+\+/g, '<u>$1</u>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     // 斜体要求星号两侧不是空白，避免把 "2 * 3 * 4" 误判为斜体。
     .replace(/(^|[^*\s])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')

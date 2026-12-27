@@ -1,7 +1,7 @@
 # PM 模块总原型规格（人读版）
 
-> 日期：2026-12-26
-> 版本：v1.29
+> 日期：2026-12-27
+> 版本：v1.36
 > 机器可读版本：[prototype-spec.json](./prototype-spec.json)
 > 功能设计：[20261019-pm-list-config-bulk/design.md](../../../superpowers/features/20261019-pm-list-config-bulk/design.md)
 > 关联原型：[工作台改版](../../../superpowers/features/20261019-pm-workbench-redesign/prototype/index.html)、[事项类型](../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html)
@@ -40,6 +40,10 @@
 | v1.27 | 2026-12-26 | P01 v1.24 常驻字段搜索和表头过滤 |
 | v1.28 | 2026-12-26 | P01 v1.25 过滤条件整行展示与值选择面板 |
 | v1.29 | 2026-12-26 | 用户确认冻结工作项列表 v1.25 |
+| v1.32 | 2026-12-27 | P01 新建工作项双栏弹窗待评审 |
+| v1.33 | 2026-12-27 | 记录 v1.27 冻结 |
+| v1.35 | 2026-12-27 | P06 v1.29 父事项跳转、迭代名称与直接子工作项列表，待评审 |
+| v1.36 | 2026-12-27 | 用户确认冻结 P06 v1.29，进入开发 |
 
 ---
 
@@ -358,3 +362,15 @@ A2，1440×900 @2x，沿用 DataTable、Switch，对应 Input、Select、Textare
 ## P01 过滤条件 v1.25（已冻结）
 
 字段、操作符和值共用一行边框，点击整个值区域可选值。枚举与负责人支持关键词搜索、单选及多选确认。截止时间支持年月切换、今天、明天与闭区间，反向选取自动按日期排序。沿用模拟今天 2026-10-19。清空后须补值或移除条件。面板使用 Popover、Command 和 Calendar 语义。
+
+## P01 新建工作项 · v1.27 已冻结
+
+[打开需求弹窗](index.html#/workbench?type=requirement&overlay=create)；去掉 type 可选类型。左侧标题与格式编辑，右侧基础字段，顶部父项，底部连续新建、取消、新建。画板 shots/P01-create-{state}.png 对应 state 参数 default、empty、loading、error、permission、invalid、long、dense、discard、dark，深色使用 theme=dark，截图追加 capture=1。用户已确认冻结，基线见 README。
+
+## P06 关联信息 · v1.29 已冻结
+
+[父需求](index.html#/workbench?detail=5) → 点击子项编号或标题进入 [子任务](index.html#/workbench?detail=13) → 点击父事项返回需求。原列表的筛选和页码保留。顶部和右侧计划显示迭代名称。
+
+父事项编号与完整标题共用链接，独立铅笔保留行内编辑。需求详情的描述下展示直接子项数量、类型、编号、标题、状态、优先级和负责人，每页六项。子项加载失败局部重试，无权隐藏内容；关联失效不展示内部 ID。只读允许浏览，编辑过程隐藏列表链接。使用 rel 指定局部状态，childPage 指定分页。
+
+2026-12-27 用户确认冻结 P06 v1.29，基于未提交的统一原型，index.html SHA-256 为 2bbb26cd3356969a1eca5a6d3e041bbf73ef4259a59ac1ff9638b621a861db6e。

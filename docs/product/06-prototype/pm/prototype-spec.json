@@ -1,8 +1,9 @@
 {
+  "createDialog": {"route": "#/workbench?overlay=create", "states": ["default", "empty", "loading", "error", "permission", "invalid", "long", "dense", "discard", "dark"], "layout": ["title-editor", "fields"], "actions": ["parent", "continue", "cancel", "create"]},
   "meta": {
     "name": "pm-module-prototype",
-    "version": "1.25",
-    "date": "2026-12-26",
+    "version": "1.29",
+    "date": "2026-12-27",
     "viewport": {
       "width": 1440,
       "height": 900,
@@ -156,6 +157,35 @@
     },
     {
       "id": "P06",
+      "relations": {
+        "parent": "itemKey + title",
+        "iteration": "title",
+        "children": [
+          "itemKey",
+          "type",
+          "title",
+          "status",
+          "priority",
+          "assignee"
+        ],
+        "pageSize": 6,
+        "boards": {
+          "parent": "#/workbench?detail=5",
+          "child": "#/workbench?detail=13",
+          "empty": "#/workbench?detail=2",
+          "loading": "#/workbench?detail=5&rel=loading",
+          "error": "#/workbench?detail=5&rel=error",
+          "permission": "#/workbench?detail=5&rel=permission",
+          "readonly": "#/workbench?detail=13&dstate=permission",
+          "missing": "#/workbench?detail=13&rel=missing",
+          "dense": "#/workbench?detail=5&rel=dense",
+          "long": "#/workbench?detail=13&rel=long",
+          "dark": "#/workbench?detail=5&theme=dark",
+          "edit": "#/workbench?detail=13&edit=1",
+          "invalid": "#/workbench?detail=13&edit=1&invalid=1",
+          "delete": "#/workbench?detail=13&overlay=delete&enabledActions=delete"
+        }
+      },
       "name": "事项详情弹窗",
       "route": "/pm/projects/:projectId/items/:typeCode?detail=:itemId",
       "hash": "#/workbench?detail=1",

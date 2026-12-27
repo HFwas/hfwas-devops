@@ -12,10 +12,6 @@ import { Pagination } from '@/components/console/Pagination'
 import { ListSearch, ColumnFilter } from '../components/ListSearch'
 import { DataTable } from '@/components/console/DataTable'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { pmBatchActionConfigApi, pmFieldApi, pmModuleApi, pmProjectApi, pmProjectIssueTypeApi, pmStatusApi, pmViewApi, pmWorkItemApi } from '@/modules/pm/api'
 import { ALL_ITEMS_CODE, projectItemsPath } from '@/modules/pm/nav'
 import { BulkDeleteDialog } from '@/modules/pm/components/BulkDeleteDialog'
@@ -44,7 +40,8 @@ import { effectiveConfig, pruneSelection } from '@/modules/pm/utils/listUrlState
 import { buildQuerySpec, estimateCountSpec } from '@/modules/pm/utils/querySpec'
 import { typeLayout, defaultViewConfig, builtInView, configToSavedColumns, isBuiltInView, isViewDirty, normalizeSavedView } from '@/modules/pm/utils/viewConfig'
 import { resolveRouteProjectId } from '@/modules/pm/utils/projectRoute'
-import { FieldInput, useFieldChoices } from '../components/FieldDefaultEditor'
+import { WorkItemCreateDialog } from '../components/WorkItemCreateDialog'
+import { useFieldChoices } from '../components/FieldDefaultEditor'
 import { filled, prefill, type Values } from '../utils/fieldDefaults'
 import { useWorkItemPeople } from '@/modules/pm/hooks/useWorkItemPeople'
 import { useAuthStore } from '@/stores/auth'
@@ -89,6 +86,7 @@ export function WorkItemListPage() {
   const closeDetail = useCallback(() => {
     const next = new URLSearchParams(searchParams)
     next.delete('detail')
+    next.delete('childPage')
     next.delete('dtab')
     setSearchParams(next, { replace: true })
   }, [searchParams, setSearchParams])
@@ -384,10 +382,10 @@ export function WorkItemListPage() {
   const createTitle = String(createFields.title ?? '')
   const writable = definitions.filter(f => !['title', 'type_code', 'update_time'].includes(f.fieldKey))
   const visible = writable.filter(f => f.showInCreate)
-  const required = visible.filter(f => f.requiredFlag === 1 && f.fieldKey !== 'status')
+  const [sequence, setSequence] = useState(0)
   const populated = writable.filter(f => filled(createFields[f.fieldKey]))
   const createItem = useMutation({
-    mutationFn: () => pmWorkItemApi.save({
+    mutationFn: (_again: boolean) => pmWorkItemApi.save({
       projectId: projectId!,
       typeCode: newType,
       ...Object.fromEntries(populated.filter(f => f.systemFlag).map(f => [
@@ -399,10 +397,16 @@ export function WorkItemListPage() {
       })),
       title: createTitle.trim(),
     }),
-    onSuccess: async () => {
+    onSuccess: async (_, again) => {
       toast.success('事项已创建')
-      setCreateOpen(false)
-      setCreateFields({})
+      if (again) {
+        setCreateFields(prev => ({ ...prev, title: '', description: '' }))
+        setSequence(n => n + 1)
+      } else {
+        setCreateOpen(false)
+        setSequence(0)
+        setCreateFields({})
+      }
       await invalidateList()
     },
     onError: (error: Error) => toast.error(error.message || '创建失败'),
@@ -780,60 +784,24 @@ export function WorkItemListPage() {
         }}
       />
 
-      <Dialog open={createOpen} onOpenChange={open => { setCreateOpen(open); if (!open) setCreateFields({}) }}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>新建工作项</DialogTitle>
-          </DialogHeader>
-          <div className="flex flex-col gap-3">
-            {!typeCode ? (
-              <div className="flex flex-col gap-1.5">
-                <Label>类型</Label>
-                <Select value={newType} onValueChange={v => { setCreateType(v); setCreateFields({}) }}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {enabledTypes.map((type) => (
-                      <SelectItem key={type.code} value={type.code}>{type.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            ) : null}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="pm-create-title">标题</Label>
-              <Input
-                id="pm-create-title"
-                value={createTitle}
-                onChange={(event) => setCreateFields({ ...edits, title: event.target.value })}
-                placeholder="简要说明"
-              />
-            </div>
-            {creation.isError && <p role="alert">字段加载失败，请重新打开</p>}
-            {visible.map(f => {
-              if (f.fieldKey === 'status') return <div key="status" className="text-sm">
-                状态 · {statusesQuery.data?.[newType]?.find(s => s.isInitial)?.statusName ?? '工作流初始状态'}
-              </div>
-              return (
-                <div key={newType + ':' + f.fieldKey} className="flex flex-col gap-1.5">
-                  <Label htmlFor={`pm-create-${f.fieldKey}`}>{f.fieldName}{f.requiredFlag === 1 && '（必填）'}</Label>
-                  <FieldInput field={f} options={choices[f.fieldKey]} value={createFields[f.fieldKey] ?? ''}
-                    onChange={value => setCreateFields(prev => ({ ...prev, [f.fieldKey]: value }))} />
-                </div>
-              )
-            })}
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => { setCreateOpen(false); setCreateFields({}) }}>取消</Button>
-            <Button
-              type="button"
-              disabled={!creation.isSuccess || creation.isFetching || definitions.some(f => f.defaultValue != null && pending.has(f.fieldKey)) || createItem.isPending || !createTitle.trim() || required.some(f => !filled(createFields[f.fieldKey]))}
-              onClick={() => createItem.mutate()}
-            >
-              创建
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {createOpen && <WorkItemCreateDialog
+        projectId={projectId!} projectName={projectQuery.data?.name ?? ''}
+        types={enabledTypes} type={newType} fixed={!!typeCode}
+        onType={code => {
+          setCreateType(code)
+          setCreateFields(({ title, description }) => ({ title: title ?? '', description: description ?? '' }))
+        }}
+        status={statusesQuery.data?.[newType]?.find(s => s.isInitial)?.statusName ?? '工作流初始状态'}
+        fields={visible} choices={choices} values={createFields}
+        onChange={(key, value) => setCreateFields(prev => ({ ...prev, [key]: value }))}
+        loading={creation.isPending} error={creation.isError}
+        forbidden={forbidden || (isApiError(creation.error) && FORBIDDEN_CODES.has(creation.error.code))}
+        retry={() => void creation.refetch()}
+        busy={createItem.isPending} sequence={sequence}
+        disabled={!creation.isSuccess || creation.isFetching || definitions.some(f => f.defaultValue != null && pending.has(f.fieldKey))}
+        onSave={again => createItem.mutate(again)}
+        onClose={() => { setCreateOpen(false); setCreateFields({}); setSequence(0) }}
+      />}
     </>
   )
 }

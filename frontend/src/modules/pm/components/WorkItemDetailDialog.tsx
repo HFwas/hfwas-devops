@@ -1,3 +1,4 @@
+import { ChildItems, ParentRow, useRelatedItem } from './WorkItemRelations'
 import { WorkItemDueDate, WorkItemKey, WorkItemPerson, WorkItemPriority, WorkItemStatus, WorkItemType } from '@/modules/pm/components/work-item'
 import { useWorkItemPeople } from '@/modules/pm/hooks/useWorkItemPeople'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
@@ -31,6 +32,7 @@ const DETAIL_TABS: Array<{ value: WorkItemDetailTab; label: string }> = [
 ]
 
 interface Draft {
+  parentId?: string
   title: string
   description: string
   priority?: string
@@ -48,6 +50,7 @@ function toDateInput(value?: string) {
 
 function draftOf(item: PmWorkItem): Draft {
   return {
+    parentId: asId(item.parentId),
     title: item.title ?? '',
     description: item.description ?? '',
     priority: item.priority,
@@ -100,6 +103,9 @@ export function WorkItemDetailDialog({
     enabled,
   })
   const item = itemQuery.data
+  const sprint = useRelatedItem(projectId, asId(item?.sprintId))
+  const sprintName = !item?.sprintId ? '未分配迭代' : sprint.loading ? '加载中…'
+    : sprint.item?.typeCode === 'iteration' ? sprint.item.title : '迭代不可用'
   const itemTypeCode = item?.typeCode || typeCode
 
   const statusQuery = useQuery({
@@ -167,7 +173,7 @@ export function WorkItemDetailDialog({
 
   const invalidate = async () => {
     await queryClient.invalidateQueries({ queryKey: ['pm-work-item', itemId] })
-    await queryClient.invalidateQueries({ queryKey: ['pm-work-items', projectId, typeCode] })
+    await queryClient.invalidateQueries({ queryKey: ['pm-work-items', projectId] })
     await queryClient.invalidateQueries({ queryKey: ['pm-work-item-activities', itemId] })
   }
 
@@ -211,7 +217,7 @@ export function WorkItemDetailDialog({
     onSuccess: async () => {
       toast.success('事项已删除')
       onOpenChange(false)
-      await queryClient.invalidateQueries({ queryKey: ['pm-work-items', projectId, typeCode] })
+      await queryClient.invalidateQueries({ queryKey: ['pm-work-items', projectId] })
     },
     onError: (error: Error) => toast.error(error.message || '删除失败'),
   })
@@ -239,6 +245,7 @@ export function WorkItemDetailDialog({
     if ((draft.assigneeId ?? null) !== (item.assigneeId ?? null)) pairs.push(['assignee_id', draft.assigneeId ?? null])
     if ((draft.endTime || '') !== toDateInput(item.endTime)) pairs.push(['end_time', draft.endTime || null])
     if ((draft.moduleId ?? null) !== (item.moduleId ?? null)) pairs.push(['module_id', draft.moduleId ?? null])
+    if (draft.parentId !== asId(item.parentId)) pairs.push(['parent_id', draft.parentId || null])
     if (pendingStatus && pendingStatus !== item.status) pairs.push(['status', pendingStatus])
     if (!pairs.length) {
       setEditing(false)
@@ -318,6 +325,7 @@ export function WorkItemDetailDialog({
     || (draft.assigneeId ?? null) !== (item.assigneeId ?? null)
     || (draft.endTime ?? '') !== toDateInput(item.endTime)
     || (draft.moduleId ?? null) !== (item.moduleId ?? null)
+    || draft.parentId !== asId(item.parentId)
     || (pendingStatus !== '' && pendingStatus !== (item.status ?? ''))
   ) : false
   const invalidMessages = invalid ? ['标题不能为空，且不超过 120 个字符'] : []
@@ -594,7 +602,7 @@ export function WorkItemDetailDialog({
         {item.sprintId != null ? (
           <>
             <span>·</span>
-            <span>迭代 #{item.sprintId}</span>
+            <span className="wrap-anywhere">{sprintName}</span>
           </>
         ) : null}
         <span>·</span>
@@ -638,25 +646,30 @@ export function WorkItemDetailDialog({
         </div>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <section className="self-start rounded-lg border">
-          <header className="flex items-center justify-between border-b px-3 py-2 text-xs text-muted-foreground">
-            <span className="uppercase tracking-wide">
-              {tab === 'detail' ? '描述' : tab === 'activity' ? '操作记录' : '评论'}
-            </span>
-            {tab === 'detail' && !readOnly && !editing && !descEditing ? (
-              <Button size="sm" variant="ghost" className="h-7" onClick={() => { setDraft(draftOf(item)); setDescEditing(true); setDescTab('write') }}>
-                编辑描述
-              </Button>
-            ) : null}
-            {tab === 'activity' && activityCount > 0 ? (
-              <span>共 {activityCount} 条 · 最新在前</span>
-            ) : null}
-          </header>
-          <div className="p-3">
-            {tab === 'detail' ? descriptionBody : tab === 'activity' ? activityPane : commentsPane}
-          </div>
-        </section>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <section className="rounded-lg border">
+            <header className="flex items-center justify-between border-b px-3 py-2 text-xs text-muted-foreground">
+              <span className="uppercase tracking-wide">
+                {tab === 'detail' ? '描述' : tab === 'activity' ? '操作记录' : '评论'}
+              </span>
+              {tab === 'detail' && !readOnly && !editing && !descEditing ? (
+                <Button size="sm" variant="ghost" className="h-7" onClick={() => { setDraft(draftOf(item)); setDescEditing(true); setDescTab('write') }}>
+                  编辑描述
+                </Button>
+              ) : null}
+              {tab === 'activity' && activityCount > 0 ? (
+                <span>共 {activityCount} 条 · 最新在前</span>
+              ) : null}
+            </header>
+            <div className="p-3">
+              {tab === 'detail' ? descriptionBody : tab === 'activity' ? activityPane : commentsPane}
+            </div>
+          </section>
+          {tab === 'detail' && !editing && !descEditing && item.typeCode === 'requirement' && (
+            <ChildItems projectId={projectId} parentId={asId(item.id)} people={usersById} types={types} />
+          )}
+        </div>
 
         <aside className="flex flex-col gap-3">
           <section className="rounded-lg border">
@@ -665,6 +678,12 @@ export function WorkItemDetailDialog({
               <span>{readOnly ? '只读' : '悬停可编辑字段显示入口'}</span>
             </header>
             <div className="group/row px-3 py-1">
+              <ParentRow projectId={projectId} item={item} value={editing ? draft.parentId ?? '' : asId(item.parentId)}
+                readOnly={readOnly || descEditing} editing={editing || descEditing} busy={patchMutation.isPending}
+                onPick={id => {
+                  if (editing) setDraft(prev => ({ ...prev, parentId: id }))
+                  else patchMutation.mutate([['parent_id', id || null]])
+                }} />
               <div className="pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">基本信息</div>
               {propRow(
                 '状态', null,
@@ -733,7 +752,7 @@ export function WorkItemDetailDialog({
                   onChange={(event) => setDraft((prev) => ({ ...prev, endTime: event.target.value }))}
                 />,
               )}
-              {item.sprintId != null ? propRow('所属迭代', null, `#${item.sprintId}`) : null}
+              {item.sprintId != null && propRow('所属迭代', null, <span className="truncate" title={sprintName}>{sprintName}</span>)}
               {hasCustomValue(storyPoints) ? propRow('故事点', null, displayCustom(storyPoints)) : null}
               {hasCustomValue(risk) ? propRow('风险等级', null, displayCustom(risk)) : null}
               {hasCustomValue(fixVersion) ? propRow('修复版本', null, displayCustom(fixVersion)) : null}
@@ -753,7 +772,6 @@ export function WorkItemDetailDialog({
                   ))}
                 </select>,
               )}
-              {item.parentId != null ? propRow('父事项', null, `#${item.parentId}`) : null}
               {hasCustomValue(labels) ? propRow('标签', null, displayCustom(labels)) : null}
               {hasCustomValue(watchers) ? propRow('关注者', null, displayCustom(watchers)) : null}
 

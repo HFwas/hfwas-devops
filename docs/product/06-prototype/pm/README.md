@@ -1,8 +1,8 @@
 # PM 模块总原型
 
-> 日期：2026-12-26
-> 版本：v1.37
-> 状态：P01 v1.25 已冻结，v1.21 已冻结，v1.19 已冻结，v1.18 已冻结，v1.17 已冻结，v1.15 已冻结，历史基线**已冻结**（v1.13，2026-10-24 用户确认后进入实现；v1.11 为上一基线）
+> 日期：2026-12-27
+> 版本：v1.46
+> 状态：P06 v1.29 已冻结，v1.27 已冻结，P01 v1.25 已冻结，v1.21 已冻结，v1.19 已冻结，v1.18 已冻结，v1.17 已冻结，v1.15 已冻结，历史基线**已冻结**（v1.13，2026-10-24 用户确认后进入实现；v1.11 为上一基线）
 > 功能设计：[20261019-pm-list-config-bulk/design.md](../../../superpowers/features/20261019-pm-list-config-bulk/design.md)
 > 原型规格：[prototype-spec.md](./prototype-spec.md)
 
@@ -48,6 +48,11 @@
 | v1.35 | 2026-12-26 | P01 v1.24 常驻字段搜索和表头过滤 |
 | v1.36 | 2026-12-26 | P01 v1.25 过滤条件整行展示与值选择面板 |
 | v1.37 | 2026-12-26 | 用户确认冻结工作项列表 v1.25 |
+| v1.40 | 2026-12-27 | P01 新建工作项双栏弹窗待评审 |
+| v1.41 | 2026-12-27 | 用户确认冻结 v1.27 |
+| v1.43 | 2026-12-27 | P06 v1.29 父事项跳转、迭代名称与直接子工作项列表，待评审 |
+| v1.44 | 2026-12-27 | 修复侧栏底部遮挡，统一总览、导航和环境标识的版本来源 |
+| v1.46 | 2026-12-27 | 用户确认冻结 P06 v1.29，进入开发 |
 
 ---
 
@@ -65,7 +70,7 @@
 docs/product/06-prototype/pm/index.html
 ```
 
-默认进入 PM 模块总览 `#/overview`；直接访问 `#/workbench` 进入项目工作项列表。右下角原型导航可切换全部状态；`capture=1` 时隐藏导航与版本角标。
+默认进入 PM 模块总览 `#/overview`；直接访问 `#/workbench` 进入项目工作项列表。点击左侧帮助中心上方的「原型导航」可切换状态，按 Esc 收起；`capture=1` 时隐藏导航与版本角标。
 
 ## 2. 路由
 
@@ -324,3 +329,32 @@ A2，1440×900 @2x，沿用 DataTable、Switch，对应 Input、Select、Textare
 [选项面板](index.html#/workbench?overlay=filter&preset=picker&menu=values) · [日历](index.html#/workbench?overlay=filter&preset=picker&menu=calendar) · 画板 list-values.png、list-calendar.png。
 
 2026-12-26 用户确认 P01 v1.25，基于 0709607 工作区，未提交。index.html SHA256 为 08e2d19c7acba3e7f118c92e3387b1447261262eed12f236cb8261a8d111b83b。评审依据为前端组件核对、Chrome 原型验证及用户确认。
+
+## P01 新建工作项 · v1.27 已冻结
+
+[打开需求弹窗](index.html#/workbench?type=requirement&overlay=create)；去掉 type 可选类型。左侧标题与格式编辑，右侧基础字段，顶部父项，底部连续新建、取消、新建。画板 shots/P01-create-{state}.png 对应 state 参数 default、empty、loading、error、permission、invalid、long、dense、discard、dark，深色使用 theme=dark，截图追加 capture=1。2026-12-27 用户通过评审，冻结 v1.27。未提交，index.html SHA-256 为 f9fc6a072aad7c725476fdb6c82b9f1a61fd6c399bc014a590457047b9de1bee。
+
+## P06 关联信息 · v1.29 已冻结
+
+[父需求](index.html#/workbench?detail=5) → 点击子项编号或标题进入 [子任务](index.html#/workbench?detail=13) → 点击父事项返回需求。原列表的筛选和页码保留。顶部和右侧计划显示迭代名称。
+
+画板为 1440×900 @2x，截图追加 capture=1。用户已通过评审。
+
+| 状态 | 路由 | 画板 |
+|---|---|---|
+| parent | [打开](index.html#/workbench?detail=5) | [截图](shots/P06-rel-parent.png) |
+| child | [打开](index.html#/workbench?detail=13) | [截图](shots/P06-rel-child.png) |
+| empty | [打开](index.html#/workbench?detail=2) | [截图](shots/P06-rel-empty.png) |
+| loading | [打开](index.html#/workbench?detail=5&rel=loading) | [截图](shots/P06-rel-loading.png) |
+| error | [打开](index.html#/workbench?detail=5&rel=error) | [截图](shots/P06-rel-error.png) |
+| permission | [打开](index.html#/workbench?detail=5&rel=permission) | [截图](shots/P06-rel-permission.png) |
+| readonly | [打开](index.html#/workbench?detail=13&dstate=permission) | [截图](shots/P06-rel-readonly.png) |
+| missing | [打开](index.html#/workbench?detail=13&rel=missing) | [截图](shots/P06-rel-missing.png) |
+| dense | [打开](index.html#/workbench?detail=5&rel=dense) | [截图](shots/P06-rel-dense.png) |
+| long | [打开](index.html#/workbench?detail=13&rel=long) | [截图](shots/P06-rel-long.png) |
+| dark | [打开](index.html#/workbench?detail=5&theme=dark) | [截图](shots/P06-rel-dark.png) |
+| edit | [打开](index.html#/workbench?detail=13&edit=1) | [截图](shots/P06-rel-edit.png) |
+| invalid | [打开](index.html#/workbench?detail=13&edit=1&invalid=1) | [截图](shots/P06-rel-invalid.png) |
+| delete | [打开](index.html#/workbench?detail=13&overlay=delete&enabledActions=delete) | [截图](shots/P06-rel-delete.png) |
+
+2026-12-27 用户确认冻结 P06 v1.29，基于未提交的统一原型，index.html SHA-256 为 2bbb26cd3356969a1eca5a6d3e041bbf73ef4259a59ac1ff9638b621a861db6e。

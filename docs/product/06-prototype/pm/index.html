@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM 模块总原型 · v1.25</title>
+<title>PM 模块总原型 · v1.29</title>
 <style>
 :root{
   --background:oklch(1 0 0);--foreground:oklch(.141 .005 285.823);
@@ -578,15 +578,15 @@ body:not(.capture) .edit-bar{margin-right:244px}
 /* toast/proto */
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--foreground);color:var(--background);padding:8px 14px;border-radius:var(--radius);font-size:12px;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s;z-index:300;box-shadow:0 8px 24px oklch(0 0 0 / .2)}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.proto-badge{position:fixed;left:16px;bottom:14px;z-index:50;font-size:10.5px;color:var(--muted-foreground);background:color-mix(in oklch,var(--card) 88%,transparent);border:1px solid var(--border);border-radius:99px;padding:3px 9px;backdrop-filter:blur(6px)}
-.proto-nav{position:fixed;right:16px;bottom:16px;z-index:60;width:228px;background:var(--popover);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 12px 32px oklch(0 0 0 / .16);font-size:11px;overflow:hidden}
-.proto-nav header{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--border);font-weight:650;font-size:11px}
-.proto-nav header .tag{margin-left:auto;font-family:var(--font-mono);font-size:9px;color:var(--muted-foreground)}
-.proto-nav .body{padding:8px;display:flex;flex-wrap:wrap;gap:4px;max-height:250px;overflow:auto}
-.proto-nav a{display:inline-flex;align-items:center;height:24px;padding:0 7px;border:1px solid var(--border);border-radius:5px;color:var(--muted-foreground);font-size:10.5px}
-.proto-nav a:hover{background:var(--accent);color:var(--foreground)}
-.proto-nav a.on{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
-.capture .proto-badge,.capture .proto-nav{display:none}
+.proto-nav,.proto-badge{display:flex;align-items:center;gap:7px;width:100%;padding:7px 8px;border-radius:var(--radius);font-size:12px;color:var(--muted-foreground)}
+.proto-nav:hover,.proto-nav:focus-visible,.proto-nav:has(+ :popover-open){background:var(--sidebar-accent);color:var(--foreground)}
+.proto-version{margin-left:auto;font:10px var(--font-mono)}
+.proto-env{font-size:10px}
+.proto-links{position:fixed;inset:auto;margin:0;width:235px;max-height:min(295px,60vh);overflow:auto;padding:8px;color:var(--foreground);background:var(--popover);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 8px 24px oklch(0 0 0 / .12)}
+.proto-links:popover-open{display:flex;flex-wrap:wrap;gap:4px}
+.proto-links a{display:inline-flex;align-items:center;height:24px;padding:0 7px;border:1px solid var(--border);border-radius:5px;color:var(--muted-foreground);font-size:10.5px}
+.proto-links a:hover{background:var(--accent);color:var(--foreground)}
+.proto-links a.on{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
 .capture *{transition:none!important;animation:none!important}
 .pm-config{padding:24px 28px;min-width:0}
 .flow-head,.flow-note,.flow-empty{display:flex;align-items:center;gap:12px}
@@ -749,17 +749,75 @@ body .fd-switch:disabled{opacity:.52;cursor:not-allowed}
 .list-filter .filter-tools{justify-content:flex-end}
 .list-filter .filter-tools .link{font-size:13px;margin-right:8px}
 @media(max-width:1100px){.item-list .pg-jump{display:none}}
-body:has(.item-list) .proto-nav{left:12px;right:auto;bottom:44px}
-body:has(.item-list) .proto-nav:not(:hover):not(:focus-within) .body{display:none}
+#createPM{width:min(80vw,1320px);height:80dvh;max-width:none;max-height:none;border:0;border-radius:6px;padding:0;background:var(--background);color:var(--foreground);box-shadow:0 12px 36px #0003;font-size:14px}
+#createPM::backdrop{background:rgb(0 0 0/.39)}
+#createPM[open]{display:grid;grid-template-rows:68px 1fr 56px}
+#createPM header,#createPM footer,.pm-tools,.pm-title{display:flex;align-items:center;gap:10px;padding:0 20px}
+#createPM header{border-bottom:1px solid var(--border)}
+#createPM footer{border-top:1px solid var(--border);box-shadow:0 -4px 12px #00000008}
+#createPM footer label{display:flex;align-items:center;gap:6px;color:var(--muted-foreground)}
+#createPM footer button{min-width:70px}
+#createPM button:not(.btn),#createPM select,#createPM input{background:transparent;border:0;color:inherit;font:inherit;min-width:0;padding:6px}
+#createPM button:not(.btn):hover,#createPM select:hover,.pm-fields input:hover{background:var(--accent);border-radius:4px}
+#createPM select{appearance:none;cursor:pointer}
+#createPM select:hover{appearance:auto}
+.pm-body{display:grid;grid-template-columns:1fr 31%;min-height:0}
+.pm-writing{padding:20px;display:flex;flex-direction:column;min-width:0;overflow:auto}
+.pm-title{border:1px solid var(--border);border-radius:4px;padding:0 12px;font-size:17px;font-weight:600;min-height:42px}
+.pm-title:focus-within{border-color:var(--primary)}
+.pm-title svg{width:17px;color:var(--primary)}
+#createPM .pm-title input{flex:1;outline:none}
+.pm-tools{margin:16px 6px 0;border-bottom:1px solid var(--border);gap:4px;padding:4px;flex-wrap:wrap}
+.pm-tools button{min-width:30px;font-size:16px!important}
+.pm-tools i{height:22px;border-left:1px solid var(--border);margin:0 6px}
+.pm-editor{flex:1;min-height:180px;overflow:auto;padding:22px;outline:none;line-height:1.8;overflow-wrap:anywhere}
+.pm-editor:empty:before{content:'请输入工作项描述，支持选中文字设置格式';color:var(--muted-foreground);pointer-events:none}
+.pm-fields{min-width:0;border-left:1px solid var(--border);padding:24px;overflow:auto}
+.pm-fields label{display:grid;grid-template-columns:40% 60%;align-items:center;min-height:42px;color:var(--muted-foreground)}
+.pm-fields strong{display:block;margin-bottom:16px}
+.pm-fields label>*{color:var(--foreground)}
+.pm-fields span{padding-left:6px}.pm-fields input{width:100%}
+.pm-fields hr{border:0;border-top:1px solid var(--border);margin:18px 0 24px}
+@media(max-width:960px){#createPM{width:96vw;height:94dvh}.pm-body{display:block;overflow:auto}.pm-fields{border-top:1px solid var(--border)}#createPM footer{padding:0 8px;gap:4px}}
+/* P06 · 关联工作项 */
+.rel-parent .prop-row{padding:7px 0;align-items:flex-start}
+.rel-parent .prop-label{padding-top:2px}
+.rel-parent-link{min-width:0;flex:1;display:grid;gap:3px;color:var(--primary);font-size:12px;line-height:1.5;overflow-wrap:anywhere;text-decoration:none}
+.rel-key{font:11px/1.55 var(--font-mono);letter-spacing:.01em}
+.rel-parent-link:hover,.rel-item:hover .rel-title{text-decoration:underline;text-underline-offset:3px}
+.rel-parent .btn{flex:none;width:24px;height:24px;padding:4px;color:var(--muted-foreground)}
+.inline-pop.parent-menu{width:min(340px,calc(94vw - 72px));max-height:min(280px,48vh);overflow:auto;overscroll-behavior:contain;top:calc(100% + 4px);scroll-padding-top:30px}
+.parent-menu .inline-pop-head{position:sticky;top:-6px;background:var(--popover);z-index:1;padding-block:6px}
+.parent-menu .inline-opt{white-space:normal;text-align:left}
+.parent-menu .inline-opt .hint{flex:none}
+.rel-iteration{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rel-children .detail-card-head{color:var(--foreground);font-weight:600;font-size:13px;padding:12px 15px;letter-spacing:0}
+.rel-count{font-weight:500;font-size:11px;background:var(--muted);border-radius:12px;padding:1px 7px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.rel-scroll{overflow:auto}
+.rel-table{width:100%;min-width:620px;border-collapse:collapse;table-layout:fixed;font-size:12px}
+.rel-table th,.rel-table td{text-align:left;border:0;border-bottom:1px solid var(--border);padding:11px 14px;vertical-align:middle}
+.rel-table th{padding-block:8px;background:var(--muted);color:var(--muted-foreground);font-size:11px;font-weight:500}
+.rel-table th:nth-child(2){width:108px}
+.rel-table th:nth-child(3){width:100px}
+.rel-table th:last-child{width:116px}
+.rel-table tbody tr:last-child td{border-bottom:0}
+.rel-table tbody tr:hover{background:var(--accent)}
+.rel-item{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--foreground);min-width:0}
+.rel-item .rel-key{color:var(--primary);flex:none}
+.rel-title{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rel-empty{display:flex;align-items:center;justify-content:center;gap:9px;min-height:100px;font-size:12px;color:var(--muted-foreground)}
+.rel-pager{display:flex;align-items:center;justify-content:flex-end;gap:12px;border-top:1px solid var(--border);padding:8px 14px;font-size:12px;color:var(--muted-foreground)}
+.rel-pager a{color:var(--primary)}
+@media(max-width:850px){.detail-grid{grid-template-columns:minmax(0,1fr)}.detail-head{flex-wrap:wrap}.detail-side{min-width:0}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="overlayRoot"></div>
 <div id="toast"></div>
-<div class="proto-badge">PM 模块总原型 v1.25 · 非生产环境</div>
 <script>
 /* ================= 数据 ================= */
+const prototypeVersion=document.title.split(' · ').at(-1);
 const TYPES=[
   {code:'all',name:'全部工作项',icon:'list',color:'blue',count:128},
   {code:'requirement',name:'需求',icon:'bookmark',color:'green',count:24,builtin:true},
@@ -918,13 +976,90 @@ const DETAIL_TRANSITIONS={
   done:['in_progress']
 };
 let commentSeq=0;
+/* P06 · 父子关系共用同一份样例，切换详情保留列表上下文。 */
+const parentKeys=new Map([13,19,20,21].map(id=>[id,'DEVOPS-2413']));
+const iterationNames={
+  '2026-09 迭代':'九月迭代 · 基础体验优化',
+  '2026-10 迭代':'十月迭代 · 工作台体验优化',
+  '2026-11 迭代':'十一月迭代 · 性能与稳定性专项',
+  '待规划':'未分配迭代'
+};
+function iterationName(value){
+  return Object.hasOwn(iterationNames,value)?iterationNames[value]:(value||'未分配迭代');
+}
+function relationParent(item,params){
+  if(parentKeys.has(item.id))return parentKeys.get(item.id);
+  if(params.get('rel')==='dense'&&item.id>=1021&&item.id<=1030)return 'DEVOPS-2413';
+  return '';
+}
+function parentChoices(item){
+  const options=[{v:'',l:'无父事项'}];
+  for(const target of ITEMS.filter(i=>[2,5,9,16,19,20,13].includes(i.id))){
+    let cursor=target;
+    const visited=new Set([item.key]);
+    while(cursor&&!visited.has(cursor.key)){
+      visited.add(cursor.key);
+      cursor=ITEMS.find(i=>i.key===parentKeys.get(cursor.id));
+    }
+    if(!cursor)options.push({v:target.key,l:target.key+' · '+target.title});
+  }
+  return options;
+}
+function relationUrl(params,id){
+  const next=new URLSearchParams(params);
+  for(const key of 'detail edit invalid focus dtab inline descEdit descTab recent actPage actSize overlay n d desc s p a end_time it sp risk labels ty rp mod parent fix env watch'.split(' '))next.delete(key);
+  if(!id||params.get('dstate')!=='permission')next.delete('dstate');
+  if(!id){next.delete('rel');next.delete('childPage')}
+  else next.set('detail',id);
+  return '#/workbench'+(next.size?'?'+next:'');
+}
+function relationTitle(item,params){
+  return params.get('rel')==='long'&&item.id===5
+    ?'工作项列表支持组合过滤与自定义列，并在多项目、多角色协作场景下保留个人筛选偏好与公共视图配置'
+    :item.title;
+}
+function parentProperty(params,v,edit,permission,options,pop){
+  const target=ITEMS.find(i=>i.key===v.parent);
+  if(edit||!v.parent)return detailPropRow('父事项','parent','无父事项','<select id="dParent" class="select prop-select">'+options+'</select>',edit,permission,pop);
+  if(params.get('descEdit')==='1')permission=true;
+  const unavailable=!target||params.get('rel')==='missing'||params.get('rel')==='permission';
+  const value=unavailable?'<span class="prop-value prop-empty">父事项不可用</span>':
+    `<a class="rel-parent-link" href="${esc(relationUrl(params,target.id))}"><span class="rel-key">${esc(target.key)}</span><span>${esc(relationTitle(target,params))}</span></a>`;
+  const content=params.get('descEdit')==='1'&&!unavailable
+    ?`<span class="rel-parent-link" style="color:inherit">${esc(target.key)} · ${esc(relationTitle(target,params))}</span>`:value;
+  return `<div class="prop-wrap rel-parent"><div class="prop-row"><span class="prop-label">父事项</span>${content}
+    ${permission?'':'<button class="btn btn-ghost" aria-label="编辑父事项" title="编辑父事项" data-action="inline-edit" data-field="parent">'+icon('pencil')+'</button>'}</div>${pop}</div>`;
+}
+function childrenCard(params,item){
+  const state=params.get('rel');
+  const wrap=(html,count='')=>`<section class="detail-card rel-children" aria-label="关联子工作项"><div class="detail-card-head">关联子工作项${count}</div>${html}</section>`;
+  const message=html=>wrap('<div class="rel-empty" role="status">'+html+'</div>');
+  if(state==='loading')return message('正在加载子工作项…');
+  if(state==='permission')return message('暂无权限查看子工作项');
+  if(state==='error')return message('子工作项加载失败 <button class="btn btn-outline btn-sm" data-action="retry-children">重试</button>');
+  const children=ITEMS.filter(i=>relationParent(i,params)===item.key);
+  if(!children.length)return message('暂无关联子工作项');
+  const pages=Math.ceil(children.length/6),page=Math.min(pages,Math.max(1,parseInt(params.get('childPage'),10)||1));
+  const link=(n,text)=>n>0&&n<=pages?`<a href="#/workbench?${esc(withParam(params,{childPage:n}))}">${text}</a>`:`<span aria-disabled="true">${text}</span>`;
+  const rows=children.slice((page-1)*6,page*6).map(child=>{
+    const title=relationTitle(child,params);
+    return `<tr><td><a class="rel-item" href="${esc(relationUrl(params,child.id))}" title="${esc(title)}">
+      <span title="${esc(TYPE_META[child.type].label)}" aria-label="${esc(TYPE_META[child.type].label)}">${typeIcon(child.type,16)}</span>
+      <span class="rel-key">${esc(child.key)}</span><span class="rel-title">${esc(title)}</span></a></td>
+      <td>${statusPill(child.status)}</td><td>${priorityPill(child.priority)}</td>
+      <td><span class="assignee">${avatar(child.assignee,child.av)}${esc(child.assignee)}</span></td></tr>`;
+  }).join('');
+  return wrap(`<div class="rel-scroll"><table class="rel-table"><thead><tr><th>工作项</th><th>状态</th><th>优先级</th><th>负责人</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>${pages>1?`<nav class="rel-pager" aria-label="子工作项分页">${link(page-1,'上一页')}第 ${page} / ${pages} 页${link(page+1,'下一页')}</nav>`:''}`,
+    `<span class="rel-count">${children.length}</span>`);
+}
 function detailItem(params){
   const id=parseInt(params.get('detail')||'0',10);
   return ITEMS.find(i=>i.id===id)||null;
 }
 function detailValues(params,item){
   return {
-    n:params.get('n')||item.title,
+    n:params.get('n')||relationTitle(item,params),
     d:params.get('d')||(params.get('desc')==='short'?DETAIL_SHORT_DESC:item.desc),
     s:params.get('s')||item.status,
     p:params.get('p')||item.priority,
@@ -937,7 +1072,7 @@ function detailValues(params,item){
     ty:params.get('ty')||item.type,
     rp:params.get('rp')||'林小满',
     mod:params.get('mod')||'运行详情',
-    parent:params.get('parent')||'',
+    parent:params.get('parent')||relationParent(item,params),
     fix:params.get('fix')||'2026.10',
     env:params.get('env')||'生产 / k3s',
     watch:params.get('watch')||'陈思远,王悦'
@@ -989,6 +1124,7 @@ const IMPORT_ERRORS=[
 
 /* ================= 图标 ================= */
 const ICON={
+  pencil:'<path d="M2 14l3.3-.8L14 4.5 11.5 2 2.8 10.7 2 14ZM9.7 3.8l2.5 2.5"/>',
   calendar:'<rect x="2" y="3.5" width="12" height="11" rx="2"/><path d="M5 1.5v4M11 1.5v4M2 7h12"/>',
   list:'<path d="M5.2 4h8M5.2 8h8M5.2 12h8"/><circle cx="2.8" cy="4" r=".8" fill="currentColor"/><circle cx="2.8" cy="8" r=".8" fill="currentColor"/><circle cx="2.8" cy="12" r=".8" fill="currentColor"/>',
   bookmark:'<path d="M4 2.6h8v10.8L8 11.2l-4 2.2z"/>',
@@ -1043,7 +1179,7 @@ function riskPill(r){const cls=r==='高'?'risk-high':r==='中'?'risk-mid':'risk-
 function currentPath(){const h=location.hash||'#/overview';const q=h.indexOf('?');return q>=0?h.slice(0,q):h;}
 function currentParams(){const p=new URLSearchParams(location.search);const h=location.hash||'';const q=h.indexOf('?');if(q>=0)new URLSearchParams(h.slice(q+1)).forEach((v,k)=>p.set(k,v));return p;}
 function go(updates,path){const p=currentParams();p.delete('menu');if('overlay' in updates&&updates.overlay!=='filter'){p.delete('draft');p.delete('filterInvalid');}Object.entries(updates).forEach(([k,v])=>{if(v===null||v===undefined||v==='')p.delete(k);else p.set(k,v);});const qs=p.toString();location.hash=(path||currentPath())+(qs?'?'+qs:'');}
-function closeDetail(){go({detail:null,edit:null,invalid:null,dtab:null,dstate:null,inline:null,descEdit:null,recent:null,actPage:null,actSize:null,overlay:null});}
+function closeDetail(){location.hash=relationUrl(currentParams(),null)}
 function withParam(params,updates){const p=new URLSearchParams(params.toString());Object.entries(updates).forEach(([k,v])=>{if(v===null||v===undefined||v==='')p.delete(k);else p.set(k,v);});return p.toString();}
 function captureMode(){return currentParams().get('capture')==='1';}
 let toastTimer=null;
@@ -1100,7 +1236,6 @@ const OPTIONS={
   assignee:[{v:'陈思远',l:'陈思远'},{v:'林小满',l:'林小满'},{v:'周贺',l:'周贺'},{v:'王悦',l:'王悦'},{v:'李涛',l:'李涛'},{v:'赵一鸣',l:'赵一鸣'},{v:'孙晓',l:'孙晓'}],
   iteration:[{v:'2026-10 迭代',l:'2026-10 迭代'},{v:'2026-11 迭代',l:'2026-11 迭代'},{v:'2026-09 迭代',l:'2026-09 迭代'},{v:'待规划',l:'待规划'}],
   module:[{v:'流水线',l:'流水线'},{v:'运行详情',l:'运行详情'},{v:'认证与租户',l:'认证与租户'},{v:'前端构建',l:'前端构建'},{v:'项目管理',l:'项目管理'},{v:'未分配',l:'未分配'}],
-  parent:[{v:'',l:'无父事项'},{v:'DEVOPS-2399',l:'DEVOPS-2399 · 支持按负责人拆分视图'},{v:'DEVOPS-2405',l:'DEVOPS-2405 · 统一列表分页与空态'},{v:'DEVOPS-2398',l:'DEVOPS-2398 · 重构查询引擎'}],
   fixVersion:[{v:'2026.10',l:'2026.10'},{v:'2026.11',l:'2026.11'},{v:'未规划',l:'未规划'}],
   watchers:[{v:'陈思远',l:'陈思远'},{v:'林小满',l:'林小满'},{v:'周贺',l:'周贺'},{v:'王悦',l:'王悦'},{v:'李涛',l:'李涛'},{v:'孙晓',l:'孙晓'}]
 };
@@ -1709,7 +1844,7 @@ function renderOverview(){
   const lane=(label,sub,nodes)=>'<div class="ov-lane"><div class="ov-lane-label"><b>'+label+'</b>'+sub+'</div>'+nodes+'</div>';
   const content='<div class="content"><div class="ov-board">'+
     '<div class="ov-head"><div><h1 class="ov-title">项目管理原型总览</h1><div class="ov-sub">PM 模块唯一原型入口：项目类型、配置驱动的列表与搜索、批量编辑、导入导出与治理配置都在这里收敛。功能目录只引用，不复制页面。</div></div>'+
-    '<div class="ov-meta"><span class="ov-pill">原型 <b>v1.25</b></span><span class="ov-pill"><b>10</b> 个页面</span><span class="ov-pill"><b>12</b> 个弹层/抽屉</span><span class="ov-pill">A2 · 1440×900</span></div></div>'+
+    '<div class="ov-meta"><span class="ov-pill">原型 <b>'+esc(prototypeVersion)+'</b></span><span class="ov-pill"><b>10</b> 个页面</span><span class="ov-pill"><b>12</b> 个弹层/抽屉</span><span class="ov-pill">A2 · 1440×900</span></div></div>'+
     '<div class="ov-stages">'+stage('01','项目与类型','项目启用类型、左侧导航与数量')+stage('02','视图与详情','全字段内联更新、操作记录分页、Markdown 详情')+stage('03','批量处理','批量编辑、导入、导出、删除')+stage('04','治理与扩展','权限、上限、确认与审计')+'</div>'+
     '<div class="ov-grid"><section class="ov-panel"><h2>核心流程<span class="hint">点击节点进入页面</span></h2><div class="ov-lanes">'+
       lane('项目与类型','列表 → 详情 → 类型',ovNode('P01','工作项列表','#/workbench','左侧类型导航','#/workbench')+arrow+ovNode('P06','事项详情','#/workbench?detail=1','字段编辑 / 评论','#/workbench?detail=1')+arrow+ovNode('P02','类型筛选','#/workbench?type=bug','缺陷 / 任务 / 自定义','#/workbench?type=bug')+arrow+ovNode('P03','事项类型','事项类型原型','项目启用方案','#/settings/issue-types'))+
@@ -1717,7 +1852,7 @@ function renderOverview(){
       lane('批量处理','选中 → 配置 → 执行',ovNode('O02','批量编辑','#/workbench?state=selected&overlay=bulk-edit','字段白名单与预览','#/workbench?state=selected&overlay=bulk-edit')+arrow+ovNode('O03','导入事项','#/workbench?overlay=import','上传 / 映射 / 校验','#/workbench?overlay=import')+arrow+ovNode('O04','导出事项','#/workbench?overlay=export','范围与字段集','#/workbench?overlay=export'))+
       lane('项目配置','类型 → 字段 → 流转',projectSettings.map(([key,label],i)=>ovNode('P'+String(i+7).padStart(2,'0'),label,'#/settings/'+key,['项目启用类型','按类型查看','启用或暂停流转','租户成员与角色'][i],'#/settings/'+key+'?type=task')).join(arrow))+
       lane('治理','动作 → 权限 → 审计',ovNode('P05','批量操作配置','#/settings/bulk-actions','启停 / 角色 / 上限','#/settings/bulk-actions')+arrow+ovNode('O06','动作编辑','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit','字段与确认','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit'))+
-      lane('详情与协作','查看 → 编辑 → 流转',ovNode('P06','事项详情','#/workbench?detail=1','标题 / 描述 / 属性','#/workbench?detail=1')+arrow+ovNode('O10','状态流转','#/workbench?detail=1&overlay=transition','工作流校验','#/workbench?detail=1&overlay=transition')+arrow+ovNode('O11','放弃修改','#/workbench?detail=1&edit=1&overlay=discard','未保存确认','#/workbench?detail=1&edit=1&overlay=discard'))+
+      lane('详情与协作','查看 → 编辑 → 流转',ovNode('P06','事项详情','#/workbench?detail=5','父事项 / 迭代 / 子工作项','#/workbench?detail=5')+arrow+ovNode('O10','状态流转','#/workbench?detail=1&overlay=transition','工作流校验','#/workbench?detail=1&overlay=transition')+arrow+ovNode('O11','放弃修改','#/workbench?detail=1&edit=1&overlay=discard','未保存确认','#/workbench?detail=1&edit=1&overlay=discard'))+
     '</div></section>'+
     '<aside class="ov-side"><section class="ov-panel"><h2>覆盖情况</h2>'+stat('模块页面','10 / 10',100,'green')+stat('交互弹层','13 / 13',100,'green')+stat('设计待建','4 项',55,'amber')+'<div class="ov-note">待建：看板列映射、迭代燃尽、工时、自动化规则。已有工作台与事项类型两个专题原型，可从原型资产进入。</div></section>'+
     '<section class="ov-panel"><h2>原型资产</h2><div class="ov-assets">'+asset('模块原型规格','prototype-spec.json')+asset('模块说明与画板','README.md')+asset('工作台改版原型','../../../superpowers/features/20261019-pm-workbench-redesign/prototype/index.html')+asset('事项类型原型','../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html')+asset('列表配置与批量设计','../../../superpowers/features/20261019-pm-list-config-bulk/design.md')+asset('PM 设计文档','../../../pm/pm-design.md')+asset('PM 接口文档','../../../pm/pm-api.md')+'</div></section></aside></div>'+
@@ -1734,7 +1869,7 @@ function viewsBar(params,permission){
   const dirty=isDirty(params);
   const actions=permission
     ?'<button class="btn btn-outline btn-sm" data-action="open-export-query">'+icon('download')+'导出</button>'
-    :'<button class="btn btn-outline btn-sm" data-action="open-import">'+icon('upload')+'导入</button><button class="btn btn-outline btn-sm" data-action="open-export-query">'+icon('download')+'导出</button><button class="btn btn-primary btn-sm" data-action="toast" data-msg="新建工作项（原型演示）">'+icon('plus')+'新建</button>';
+    :'<button class="btn btn-outline btn-sm" data-action="open-import">'+icon('upload')+'导入</button><button class="btn btn-outline btn-sm" data-action="open-export-query">'+icon('download')+'导出</button><button class="btn btn-primary btn-sm" data-action="open-create">'+icon('plus')+'新建</button>';
   return '<div class="views-row"><div class="views">'+VIEWS.map(v=>'<a class="view-tab '+(v.id===active?'active':'')+'" href="#/workbench?'+withParam(params,{view:v.id,overlay:null,state:null,sel:null,page:1})+'">'+v.name+(v.id===active&&dirty?'<span class="dirty" title="视图已修改"></span>':'')+'</a>').join('')+
   '</div>'+
   '<div class="views-actions">'+actions+'</div></div>';
@@ -1846,7 +1981,7 @@ function rowHtml(item,params,cols,permission){
 }
 function statePanel(kind,params,permission,colCount){
   const span=colCount||10;
-  if(kind==='empty')return '<div class="state-panel"><div class="state-icon">'+icon('list')+'</div><h3 class="state-title">没有匹配的工作项</h3><p class="state-desc">当前类型与筛选条件下没有结果。可以清空搜索或筛选后重试，左侧类型导航仍在。</p><div class="state-actions"><button class="btn btn-outline" data-action="clear-search">清空搜索</button><button class="btn btn-outline" data-action="clear-filters">清空筛选</button>'+(permission?'<button class="btn btn-primary" data-action="toast" data-msg="权限申请已提交">申请权限</button>':'<button class="btn btn-primary" data-action="toast" data-msg="新建工作项（原型演示）">'+icon('plus')+'新建工作项</button>')+'</div></div>';
+  if(kind==='empty')return '<div class="state-panel"><div class="state-icon">'+icon('list')+'</div><h3 class="state-title">没有匹配的工作项</h3><p class="state-desc">当前类型与筛选条件下没有结果。可以清空搜索或筛选后重试，左侧类型导航仍在。</p><div class="state-actions"><button class="btn btn-outline" data-action="clear-search">清空搜索</button><button class="btn btn-outline" data-action="clear-filters">清空筛选</button>'+(permission?'<button class="btn btn-primary" data-action="toast" data-msg="权限申请已提交">申请权限</button>':'<button class="btn btn-primary" data-action="open-create">'+icon('plus')+'新建工作项</button>')+'</div></div>';
   if(kind==='loading')return Array.from({length:8},(_,i)=>'<tr>'+Array.from({length:span},(_,c)=>'<td>'+(c===0?'<span class="sk" style="width:12px;height:12px"></span>':'<span class="sk" style="width:'+(c===span-1?24:36+(i%4)*12)+'px"></span>')+'</td>').join('')+'</tr>').join('');
   if(kind==='error')return '<tr><td colspan="'+span+'"><div class="state-panel"><div class="state-icon" style="color:var(--destructive);background:var(--st-blocked-bg)">'+icon('alert')+'</div><h3 class="state-title">工作项加载失败</h3><p class="state-desc">服务返回 HTTP 503。列表状态没有丢失，请稍后重试；若持续失败，请联系项目管理员并提供请求编号 req_7ab2c9。</p><div class="state-actions"><button class="btn btn-primary" data-action="retry">'+icon('refresh')+'重试</button><button class="btn btn-outline" data-action="toast" data-msg="请求编号已复制">复制请求编号</button></div></div></td></tr>';
   if(kind==='permission')return '<tr><td colspan="'+span+'"><div class="state-panel"><div class="state-icon">'+icon('lock')+'</div><h3 class="state-title">只读访问</h3><p class="state-desc">你可以查看列表与字段，但不能新建、导入、批量编辑、删除或修改视图配置。联系项目管理员获取「项目成员」或「项目管理员」权限。</p><div class="state-actions"><button class="btn btn-outline" data-action="toast" data-msg="权限申请已提交">申请权限</button></div></div></td></tr>';
@@ -2002,7 +2137,7 @@ function inlineEditor(field,v,item){
       '<button class="inline-opt '+(o.v===v.a?'on':'')+'" data-action="apply-inline" data-field="assignee" data-value="'+esc(o.v)+'">'+avatar(o.v,1)+'<span>'+esc(o.l)+'</span><span class="hint">'+(o.v===v.a?'当前':'设为负责人')+'</span>'+(o.v===v.a?icon('checkCircle'):'')+'</button>').join('')+'</div>';
   }
   if(field==='iteration'){
-    return '<div class="inline-pop" role="menu">'+head+(OPTIONS.iteration||[]).map(o=>
+    return '<div class="inline-pop" role="menu">'+head+(OPTIONS.iteration||[]).map(o=>({...o,l:iterationName(o.v)})).map(o=>
       '<button class="inline-opt '+(o.v===v.it?'on':'')+'" data-action="apply-inline" data-field="iteration" data-value="'+esc(o.v)+'"><span>'+esc(o.l)+'</span><span class="hint">'+(o.v===v.it?'当前':'设为迭代')+'</span>'+(o.v===v.it?icon('checkCircle'):'')+'</button>').join('')+'</div>';
   }
   if(field==='risk'){
@@ -2032,7 +2167,7 @@ function inlineEditor(field,v,item){
       '<button class="inline-opt '+(o.v===v.mod?'on':'')+'" data-action="apply-inline" data-field="module" data-value="'+esc(o.v)+'"><span>'+esc(o.l)+'</span><span class="hint">'+(o.v===v.mod?'当前':'设为模块')+'</span>'+(o.v===v.mod?icon('checkCircle'):'')+'</button>').join('')+'</div>';
   }
   if(field==='parent'){
-    return '<div class="inline-pop up" role="menu">'+head+(OPTIONS.parent||[]).filter(o=>!o.v||o.v!==item.key).map(o=>
+    return '<div class="inline-pop parent-menu" role="menu">'+head+parentChoices(item).map(o=>
       '<button class="inline-opt '+(o.v===v.parent?'on':'')+'" data-action="apply-inline" data-field="parent" data-value="'+esc(o.v)+'"><span>'+esc(o.l)+'</span><span class="hint">'+(o.v===v.parent?'当前':'设为父事项')+'</span>'+(o.v===v.parent?icon('checkCircle'):'')+'</button>').join('')+'</div>';
   }
   if(field==='fixVersion'){
@@ -2092,19 +2227,21 @@ function detailPage(params){
   const statusOptions=Object.entries(STATUS).filter(([k])=>allowedStatuses.includes(k)).map(([k,d])=>'<option value="'+k+'" '+(k===v.s?'selected':'')+'>'+d.label+'</option>').join('');
   const priorityOptions=Object.entries(PRIORITY).map(([k,d])=>'<option value="'+k+'" '+(k===v.p?'selected':'')+'>'+d.label+'</option>').join('');
   const assigneeOptions=(OPTIONS.assignee||[]).map(o=>'<option value="'+o.v+'" '+(o.v===v.a?'selected':'')+'>'+o.l+'</option>').join('');
-  const iterationOptions=(OPTIONS.iteration||[]).map(o=>'<option value="'+o.v+'" '+(o.v===v.it?'selected':'')+'>'+o.l+'</option>').join('');
+  const iterationOptions=(OPTIONS.iteration||[]).map(o=>({...o,l:iterationName(o.v)})).map(o=>'<option value="'+o.v+'" '+(o.v===v.it?'selected':'')+'>'+o.l+'</option>').join('');
   const riskOptions=(OPTIONS.risk||[]).map(o=>'<option value="'+o.v+'" '+(o.v===v.risk?'selected':'')+'>'+o.l+'</option>').join('');
   const typeOptions=TYPES.filter(t=>t.code!=='all').map(t=>'<option value="'+t.code+'" '+(t.code===v.ty?'selected':'')+'>'+t.name+'</option>').join('');
   const reporterOptions=(OPTIONS.assignee||[]).map(o=>'<option value="'+o.v+'" '+(o.v===v.rp?'selected':'')+'>'+o.l+'</option>').join('');
   const moduleOptions=(OPTIONS.module||[]).map(o=>'<option value="'+o.v+'" '+(o.v===v.mod?'selected':'')+'>'+o.l+'</option>').join('');
-  const parentOptions=(OPTIONS.parent||[]).filter(o=>!o.v||o.v!==item.key).map(o=>'<option value="'+esc(o.v)+'" '+(o.v===v.parent?'selected':'')+'>'+o.l+'</option>').join('');
+  const parentOptions=parentChoices(item).map(o=>'<option value="'+esc(o.v)+'" '+(o.v===v.parent?'selected':'')+'>'+o.l+'</option>').join('');
   const fixOptions=(OPTIONS.fixVersion||[]).map(o=>'<option value="'+o.v+'" '+(o.v===v.fix?'selected':'')+'>'+o.l+'</option>').join('');
   const labels=(v.labels||'').split(/[、,]/).filter(Boolean);
   const editingTitle=!edit&&!permission&&params.get('inline')==='title';
   const titleHtml=edit?'<input id="dTitle" class="detail-title-input '+(invalid?'invalid':'')+'" value="'+esc(invalid?'':v.n)+'" placeholder="事项标题">':(editingTitle?'<div style="flex:1;min-width:0"><input id="inlineTitle" class="detail-title-input" value="'+esc(v.n)+'" placeholder="事项标题"><div class="inline-title-actions"><button class="btn btn-outline btn-sm" data-action="close-inline">取消</button><button class="btn btn-primary btn-sm" data-action="apply-inline-input" data-field="title">保存标题</button></div></div>':'<h1>'+esc(v.n)+'</h1>'+(permission?'':'<button class="icon-btn" data-action="inline-edit" data-field="title" aria-label="编辑标题">'+icon('pencil')+'</button>'));
   const pop=f=>!permission&&params.get('inline')===f?inlineEditor(f,v,item):'';
   const watchList=(v.watch||'').split(',').filter(Boolean);
+  const sprint=params.get('rel')==='missing'?'迭代不可用':iterationName(v.it);
   const readProps=
+    parentProperty(params,v,edit,permission,parentOptions,pop('parent'))+
     '<div class="prop-section">基本信息</div>'+
     detailPropRow('状态','status',statusPill(v.s),'<select id="dStatus" class="select prop-select">'+statusOptions+'</select>',edit,permission,pop('status'))+
     detailPropRow('优先级','priority',priorityPill(v.p),'<select id="dPriority" class="select prop-select">'+priorityOptions+'</select>',edit,permission,pop('priority'))+
@@ -2113,13 +2250,12 @@ function detailPage(params){
     detailPropRow('报告人','reporter','<span class="assignee">'+avatar(v.rp,2)+'<span class="name">'+esc(v.rp)+'</span></span>','<select id="dReporter" class="select prop-select">'+reporterOptions+'</select>',edit,permission,pop('reporter'))+
     '<div class="prop-section">计划</div>'+
     detailPropRow('截止时间','end_time','<span class="date '+(v.end_time==='今天'?'today':'')+'">'+esc(v.end_time)+'</span>','<input id="dDue" class="input prop-input" type="date" value="'+(invalid?'2026-10-01':(v.end_time==='今天'?'2026-10-19':'2026-10-24'))+'">',edit,permission,pop('end_time'))+
-    detailPropRow('所属迭代','iteration',esc(v.it),'<select id="dIteration" class="select prop-select">'+iterationOptions+'</select>',edit,permission,pop('iteration'))+
+    detailPropRow('所属迭代','iteration','<span class="rel-iteration" title="'+esc(sprint)+'">'+esc(sprint)+'</span>','<select id="dIteration" class="select prop-select">'+iterationOptions+'</select>',edit,permission,pop('iteration'))+
     detailPropRow('故事点','storyPoints','<span class="num">'+esc(v.sp)+'</span>','<input id="dPoints" class="input prop-input '+(invalid?'invalid':'')+'" type="number" value="'+(invalid?'-1':esc(v.sp))+'">',edit,permission,pop('storyPoints'))+
     detailPropRow('风险等级','risk',riskPill(v.risk),'<select id="dRisk" class="select prop-select">'+riskOptions+'</select>',edit,permission,pop('risk'))+
     detailPropRow('修复版本','fixVersion',esc(v.fix),'<select id="dFix" class="select prop-select">'+fixOptions+'</select>',edit,permission,pop('fixVersion'))+
     '<div class="prop-section">归属与协作</div>'+
     detailPropRow('所属模块','module',esc(v.mod),'<select id="dModule" class="select prop-select">'+moduleOptions+'</select>',edit,permission,pop('module'))+
-    detailPropRow('父事项','parent',v.parent?(OPTIONS.parent.find(o=>o.v===v.parent)?.l||v.parent):'无父事项','<select id="dParent" class="select prop-select">'+parentOptions+'</select>',edit,permission,pop('parent'))+
     detailPropRow('标签','labels',labels.map(l=>'<span class="role-chip">'+esc(l)+'</span>').join(''),'<input id="dLabels" class="input prop-input" value="'+esc(v.labels)+'">',edit,permission,pop('labels'))+
     detailPropRow('关注者','watchers',watchList.map(w=>'<span class="role-chip">'+esc(w)+'</span>').join(''),'<input id="dWatchers" class="input prop-input" value="'+esc(v.watch)+'">',edit,permission,pop('watchers'))+
     '<div class="prop-section">环境</div>'+
@@ -2135,6 +2271,7 @@ function detailPage(params){
   if(tab==='activity')mainContent='<div class="detail-card"><div class="detail-card-head">操作记录<span class="right">共 '+activity.length+' 条 · 最新在前</span></div><div class="detail-card-body">'+activityHtml+activityPager+'</div></div>';
   else if(tab==='comments')mainContent='<div class="detail-card"><div class="detail-card-head">评论<span class="right">'+comments.length+' 条</span></div><div class="detail-card-body">'+commentsHtml+composer+'</div></div>';
   else mainContent=detailDescription(v,edit,permission,params.get('descTab')||'write',descEdit);
+  if(tab==='detail'&&v.ty==='requirement'&&!edit&&!descEdit)mainContent+=childrenCard(params,item);
   const errorBox=invalid?'<div class="error-box">'+icon('alert')+'<span>有 2 个字段需要修正：标题不能为空，故事点必须大于 0。</span></div>':'';
   const readonly=permission?'<div class="readonly-banner">'+icon('lock')+'<span>你当前是只读成员，可以查看事项与评论，但不能编辑字段、流转状态或发表评论。</span></div>':'';
   const editBar=edit?'<div class="edit-bar"><span class="msg">未保存的更改 · <b>标题、描述与字段</b></span><div class="spacer" style="flex:1"></div><button class="btn btn-outline" data-action="cancel-edit">取消</button><button class="btn btn-primary" data-action="save-detail">'+icon('checkCircle')+'保存修改</button></div>':'';
@@ -2142,7 +2279,7 @@ function detailPage(params){
     readonly+
     '<div class="detail-head">'+titleHtml+
       '<div class="detail-actions">'+(edit||permission?'':'<button class="btn btn-outline" data-action="open-transition">'+icon('workflow')+'状态流转</button><button class="btn btn-primary" data-action="enter-edit" data-focus="title">'+icon('pencil')+'完整编辑</button>')+(edit||permission?'':'<button class="icon-btn" data-action="delete-detail" aria-label="删除事项">'+icon('trash')+'</button>')+'</div></div>'+
-    '<div class="detail-meta">'+statusPill(v.s)+priorityPill(v.p)+'<span class="date">风险</span>'+riskPill(v.risk)+'<span class="date">更新于 '+esc(item.updated)+'</span><span class="date">·</span><span class="date">'+esc(v.it)+'</span></div>'+
+    '<div class="detail-meta">'+statusPill(v.s)+priorityPill(v.p)+'<span class="date">风险</span>'+riskPill(v.risk)+'<span class="date">更新于 '+esc(item.updated)+'</span><span class="date">·</span><span class="date">'+esc(sprint)+'</span></div>'+
     errorBox+
     tabBar+
     '<div class="detail-grid"><div class="detail-main">'+
@@ -2178,8 +2315,85 @@ function readOnlyOverlay(){
 function blockedActionOverlay(){
   return '<div class="backdrop" data-action="close-overlay"><div class="dialog sm" data-stop="1" role="alertdialog"><div class="dialog-head"><div class="warn-icon">'+icon('alert')+'</div><div><h2 class="dialog-title">该批量动作已关闭</h2><div class="dialog-sub">当前项目未启用此动作</div></div><button class="close-x" data-action="close-overlay">'+icon('x')+'</button></div><div class="dialog-body"><p style="margin:4px 0;font-size:12.5px;color:var(--muted-foreground);line-height:1.7">请先在「批量操作」配置中启用该动作，再返回列表执行。关闭的动作不会出现在批量栏与行操作中。</p></div><div class="dialog-foot"><div class="spacer"></div><button class="btn btn-outline" data-action="close-overlay">关闭</button><a class="btn btn-primary" href="#/settings/bulk-actions">前往批量操作配置</a></div></div></div>';
 }
+function createDialog(params){
+  const state=params.get('state'), fixed=flowTypes.find(t=>t.code===params.get('type'));
+  const type=fixed||flowTypes[0];
+  const options=values=>values.map(v=>`<option>${esc(v)}</option>`).join('');
+  const field=(name,values)=>`<label>${name}<select>${options(values)}</select></label>`;
+  const people=['未指定','林晓','陈晨','王宁'];
+  const tools=[['undo','撤销','↶'],['redo','重做','↷'],['removeFormat','清除格式','Tₓ'],null,
+    ['bold','加粗','<b>B</b>'],['italic','斜体','<em>I</em>'],['strikeThrough','删除线','<s>S</s>'],['underline','下划线','<u>U</u>'],null,
+    ['insertUnorderedList','无序列表','☷'],['insertOrderedList','有序列表','1.'],['formatBlock','引用','❝']];
+  const blocked=['loading','permission','error'].includes(state);
+  return `<dialog id="createPM" aria-labelledby="pm-heading">
+    <header><strong id="pm-heading" style="font-size:17px;margin-right:auto">新建${type.name}</strong>
+    ${blocked?'':`<select aria-label="父事项">${options(['父项 ▾','PM-102 登录体验','PM-108 发布流程'])}</select>`}
+    <button aria-label="关闭" style="font-size:22px" data-dismiss>×</button></header>
+    ${blocked?`<div style="margin:auto">${state==='loading'?'正在加载字段…':state==='permission'?'暂无新建工作项权限':'字段加载失败 <button class="btn btn-outline" data-retry>重试</button>'}</div>`:
+    `<div class="pm-body"><div class="pm-writing">
+      <label class="pm-title">${icon(type.icon)}<input autofocus aria-label="标题" placeholder="请输入标题" value="${state==='long'?'优化跨项目工作项搜索体验'.repeat(8):state==='discard'?'优化登录体验':''}"></label>
+      <div role="alert" style="color:var(--destructive)">${state==='invalid'?'请输入标题':''}</div>
+      <div class="pm-tools">${tools.slice(0,4).map(tool).join('')}<select aria-label="段落"><option value="p">正文</option><option value="h2">标题</option><option value="pre">代码</option></select><i></i>${tools.slice(4).map(tool).join('')}</div>
+      <div class="pm-editor" role="textbox" aria-label="描述" contenteditable="true">${state==='long'?'验收时检查不同权限下的搜索结果。<br>'.repeat(60):''}</div>
+    </div><div class="pm-fields"><strong>基础字段</strong>
+      ${fixed?`<label>工作项类型<span>${type.name}</span></label>`:field('工作项类型',flowTypes.map(t=>t.name))}
+      ${field('负责人',people)}${field('优先级',['中','紧急','高','低'])}
+      <label>归属项目<span>云原生交付平台</span></label><label>状态<span>待处理</span></label>
+      ${field('迭代',['未指定','第 12 次迭代','第 13 次迭代'])}
+      ${field('功能模块',['未指定','项目管理','流水线'])}${field('报告人',people)}
+      <label>截止时间<input type="datetime-local"></label>
+      <hr><strong>更多字段</strong><label>标签<input placeholder="请输入标签"></label>
+      ${state==='dense'?Array.from({length:24},(_,i)=>field('验收组 '+(i+1),people)).join(''):''}
+    </div></div>`}
+    <footer>${blocked?'':'<label><input type="checkbox">继续新建下一个</label>'}
+    <span style="margin-left:auto;color:var(--primary)" role="status"></span>
+    <button class="btn btn-outline" data-dismiss>取消</button>${blocked?'':'<button class="btn btn-primary" data-submit>新建</button>'}</footer>
+    <dialog aria-label="放弃编辑" style="background:var(--card);color:inherit;border:1px solid var(--border);border-radius:8px;padding:24px"><p>放弃尚未保存的工作项？</p><br><button class="btn btn-outline" data-back>继续编辑</button> <button class="btn btn-primary" data-drop>放弃</button></dialog>
+  </dialog>`;
+  function tool(t){return t?`<button title="${t[1]}" aria-label="${t[1]}" data-format="${t[0]}">${t[2]}</button>`:'<i></i>'}
+}
+function bindCreate(){
+  const dialog=document.querySelector('#createPM');
+  if(!dialog)return;
+  const find=s=>dialog.querySelector(s), title=find('.pm-title input'), editor=find('.pm-editor'), confirm=find('dialog');
+  let dirty=!!title?.value;
+  const close=()=>go({overlay:null});
+  const cancel=()=>dirty?confirm.showModal():close();
+  dialog.showModal();
+  if(currentParams().get('state')==='discard')confirm.showModal();
+  dialog.oncancel=e=>{e.preventDefault();cancel()};
+  dialog.oninput=e=>{
+    if(e.target.type!=='checkbox')dirty=true;
+    find('[role=status]').textContent='';
+    if(e.target===title)find('[role=alert]').textContent='';
+  };
+  dialog.onmousedown=e=>{if(e.target.closest('[data-format]'))e.preventDefault()};
+  dialog.onchange=e=>{
+    if(e.target.matches('.pm-tools select')){editor.focus();document.execCommand('formatBlock',false,e.target.value)}
+    if(e.target.matches('.pm-fields label:first-of-type select')&&e.target.parentElement.textContent.startsWith('工作项类型')){
+      find('header strong').textContent='新建'+e.target.value;
+      find('.pm-title svg').outerHTML=icon(flowTypes[e.target.selectedIndex].icon);
+    }
+  };
+  dialog.onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    if(b.hasAttribute('data-dismiss'))cancel();
+    if(b.hasAttribute('data-back'))confirm.close();
+    if(b.hasAttribute('data-drop'))close();
+    if(b.hasAttribute('data-retry'))go({state:null});
+    if(b.dataset.format){editor.focus();document.execCommand(b.dataset.format,false,'blockquote')}
+    if(b.hasAttribute('data-submit')){
+      if(!title.value.trim()){find('[role=alert]').textContent='请输入标题';title.focus();return}
+      if(!find('input[type=checkbox]').checked){close();toast('新建成功（原型演示）');return}
+      title.value=editor.innerHTML='';dirty=false;title.focus();
+      find('[role=status]').textContent='已新建（演示）';
+    }
+  };
+}
 function overlayHtml(){
   const params=currentParams(),overlay=params.get('overlay');
+  if(overlay==='create')return createDialog(params);
   if(!overlay)return '';
   if(params.get('detail')&&!detailItem(params))return '';
   if((params.get('detail')?params.get('dstate')==='permission':params.get('state')==='permission')&&['view-config','bulk-edit','transition','import','delete','action-edit'].includes(overlay))return readOnlyOverlay();
@@ -2503,8 +2717,10 @@ function render(){
   else html=renderOverview();
   document.getElementById('app').innerHTML=html;
   document.getElementById('overlayRoot').innerHTML=(path==='#/workbench'?detailModal(params):'')+overlayHtml();
-  renderProtoNav();
-  if(entry){document.querySelector('.proto-nav')?.remove();bindConfig(params);}
+  document.querySelector('.parent-menu')?.scrollIntoView({block:'nearest'});
+  bindCreate();
+  renderProtoNav(!entry);
+  if(entry)bindConfig(params);
   const menu=params.get('menu');
   if(menu==='values'||menu==='calendar'){
     const trigger=document.querySelector('.value-trigger[data-id="'+(menu==='values'?'p1':'p3')+'"]');
@@ -2515,19 +2731,35 @@ function render(){
     if(trigger)openQueryMenu(trigger);
   }
 }
-function renderProtoNav(){
-  document.querySelectorAll('.proto-nav').forEach(el=>el.remove());
+function renderProtoNav(enabled){
   if(captureMode())return;
+  const footer=document.querySelector('.sidebar-foot');
+  const version='<span class="proto-version">'+esc(prototypeVersion)+'</span><span class="proto-env">非生产环境</span>';
+  if(!enabled){
+    footer.insertAdjacentHTML('afterbegin','<div class="proto-badge">PM 模块总原型'+version+'</div>');
+    return;
+  }
   const items=[
     ['总览','#/overview'],['列表','#/workbench'],['分页·第2页','#/workbench?page=2'],['类型·缺陷','#/workbench?type=bug'],['视图配置','#/workbench?overlay=view-config'],['预览','#/workbench?overlay=preview&id=1'],
     ['批量编辑','#/workbench?state=selected&overlay=bulk-edit'],['批量编辑·错误','#/workbench?state=selected&overlay=bulk-edit&invalid=1'],
     ['导入·上传','#/workbench?overlay=import&step=upload'],['导入·映射','#/workbench?overlay=import&step=mapping'],['导入·校验','#/workbench?overlay=import&step=result'],
     ['导出','#/workbench?overlay=export'],['筛选·高级','#/workbench?overlay=filter'],['筛选·错误','#/workbench?overlay=filter&preset=incomplete&filterInvalid=1'],['已应用筛选','#/workbench?fpreset=advanced'],['删除','#/workbench?state=selected&overlay=delete&enabledActions=delete'],
     ['空态','#/workbench?state=empty'],['加载','#/workbench?state=loading'],['失败','#/workbench?state=error'],['无权限','#/workbench?state=permission'],['大数据','#/workbench?state=dense'],['长文本','#/workbench?state=long'],
-    ['详情','#/workbench?detail=1'],['详情·编辑','#/workbench?detail=1&edit=1'],['状态直改','#/workbench?detail=1&inline=status'],['优先级直改','#/workbench?detail=1&inline=priority'],['截止时间直改','#/workbench?detail=1&inline=end_time'],['类型直改','#/workbench?detail=1&inline=type'],['关注者','#/workbench?detail=1&inline=watchers'],['标题直改','#/workbench?detail=1&inline=title'],['描述编辑','#/workbench?detail=1&descEdit=1'],['操作记录·更新','#/workbench?detail=1&dtab=activity&recent=status'],['操作记录·第2页','#/workbench?detail=1&dtab=activity&actPage=2'],['详情·校验','#/workbench?detail=1&edit=1&invalid=1'],['详情·评论','#/workbench?detail=1&dtab=comments'],['详情·只读','#/workbench?detail=1&dstate=permission'],['状态流转','#/workbench?detail=1&overlay=transition'],['放弃修改','#/workbench?detail=1&edit=1&overlay=discard'],['删除事项','#/workbench?detail=1&overlay=delete&enabledActions=delete'],['视图设置','#/settings/views'],['批量配置','#/settings/bulk-actions'],['动作编辑','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit'],['暗色','#/workbench?theme=dark']
+    ['详情','#/workbench?detail=1'],['父需求','#/workbench?detail=5'],['子任务','#/workbench?detail=13'],['详情·编辑','#/workbench?detail=1&edit=1'],['状态直改','#/workbench?detail=1&inline=status'],['优先级直改','#/workbench?detail=1&inline=priority'],['截止时间直改','#/workbench?detail=1&inline=end_time'],['类型直改','#/workbench?detail=1&inline=type'],['关注者','#/workbench?detail=1&inline=watchers'],['标题直改','#/workbench?detail=1&inline=title'],['描述编辑','#/workbench?detail=1&descEdit=1'],['操作记录·更新','#/workbench?detail=1&dtab=activity&recent=status'],['操作记录·第2页','#/workbench?detail=1&dtab=activity&actPage=2'],['详情·校验','#/workbench?detail=1&edit=1&invalid=1'],['详情·评论','#/workbench?detail=1&dtab=comments'],['详情·只读','#/workbench?detail=1&dstate=permission'],['状态流转','#/workbench?detail=1&overlay=transition'],['放弃修改','#/workbench?detail=1&edit=1&overlay=discard'],['删除事项','#/workbench?detail=1&overlay=delete&enabledActions=delete'],['视图设置','#/settings/views'],['批量配置','#/settings/bulk-actions'],['动作编辑','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit'],['暗色','#/workbench?theme=dark']
   ];
   const cur=location.hash;
-  document.body.insertAdjacentHTML('beforeend','<div class="proto-nav" tabindex="0"><header>原型导航<span class="tag">v1.25</span></header><div class="body">'+items.map(([label,href])=>'<a href="'+href+'" class="'+(cur===href?'on':'')+'">'+label+'</a>').join('')+'</div></div>');
+  footer.insertAdjacentHTML('afterbegin',
+    '<button class="proto-nav" popovertarget="protoLinks">'+icon('list')+'原型导航'+version+icon('up')+'</button>'+
+    '<nav id="protoLinks" class="proto-links" popover="auto" aria-label="原型导航">'+
+    items.map(([label,href])=>'<a href="'+href+'" class="'+(cur===href?'on':'')+'">'+label+'</a>').join('')+'</nav>');
+  const menu=footer.querySelector('.proto-links');
+  menu.addEventListener('beforetoggle',event=>{
+    if(event.newState!=='open')return;
+    const rect=footer.querySelector('.proto-nav').getBoundingClientRect();
+    menu.style.left=rect.left+'px';
+    menu.style.bottom=(innerHeight-rect.top+4)+'px';
+    menu.style.maxHeight=Math.min(295,rect.top-12)+'px';
+  });
 }
 
 /* ================= 事件 ================= */
@@ -2622,9 +2854,11 @@ document.addEventListener('click',(e)=>{
     case 'open-bulk-transition':go({overlay:'bulk-edit',field:'status'});break;
     case 'open-export-selected':go({overlay:'export',scope:'selected'});break;
     case 'open-export-query':go({overlay:'export',scope:'query'});break;
+    case 'open-create':go({overlay:'create'});break;
     case 'open-import':go({overlay:'import',step:'upload'});break;
     case 'open-bulk-delete':go({overlay:'delete'});break;
     case 'close-overlay':go({overlay:null});break;
+    case 'retry-children':go({rel:null});break;
     case 'close-detail':closeDetail();break;
     case 'toggle-product-menu':go({pmenu:currentParams().get('pmenu')==='1'?null:'1'});break;
     case 'choose-product':{
@@ -2750,7 +2984,7 @@ document.addEventListener('click',(e)=>{
         logActivity(item,'将所属模块从「'+v.mod+'」改为「'+value+'」');go({mod:value,inline:null});toast('所属模块已更新，已写入操作记录');
       }else if(field==='parent'){
         const oldLabel=v.parent||'无父事项',newLabel=value||'无父事项';
-        logActivity(item,'将父事项从「'+oldLabel+'」改为「'+newLabel+'」');go({parent:value,inline:null});toast('父事项已更新，已写入操作记录');
+        logActivity(item,'将父事项从「'+oldLabel+'」改为「'+newLabel+'」');parentKeys.set(item.id,value);go({parent:null,inline:null});toast('父事项已更新，已写入操作记录');
       }else if(field==='fixVersion'){
         logActivity(item,'将修复版本从「'+v.fix+'」改为「'+value+'」');go({fix:value,inline:null});toast('修复版本已更新，已写入操作记录');
       }
@@ -2822,7 +3056,7 @@ document.addEventListener('click',(e)=>{
         ty:document.getElementById('dType')?.value||old.ty,
         rp:document.getElementById('dReporter')?.value||old.rp,
         mod:document.getElementById('dModule')?.value||old.mod,
-        parent:document.getElementById('dParent')?.value||old.parent,
+        parent:document.getElementById('dParent')?.value??old.parent,
         fix:document.getElementById('dFix')?.value||old.fix,
         watch:document.getElementById('dWatchers')?.value||old.watch,
         env:document.getElementById('dEnv')?.value||old.env
@@ -2847,7 +3081,8 @@ document.addEventListener('click',(e)=>{
       if(next.watch!==old.watch)changes.push('将关注者更新为「'+next.watch+'」');
       if(next.env!==old.env)changes.push('将环境从「'+old.env+'」改为「'+next.env+'」');
       changes.forEach(c=>logActivity(item,c));
-      go(Object.assign({edit:null,invalid:null},next));
+      parentKeys.set(item.id,next.parent);
+      go(Object.assign({edit:null,invalid:null},next,{parent:null}));
       toast(changes.length?'事项已保存，'+changes.length+' 项变更已写入操作记录':'没有可保存的修改');
       break;
     }
@@ -2951,6 +3186,7 @@ document.addEventListener('click',(e)=>{
   }
 });
 document.addEventListener('keydown',(e)=>{
+  if(document.querySelector('#createPM[open]'))return;
   if(e.key==='Enter'&&document.activeElement?.id==='pageJump'){
     jumpToPage(document.activeElement.value||'1');
     return;
