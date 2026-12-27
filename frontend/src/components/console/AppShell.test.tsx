@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot, type Root } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { SettingsHeading } from '@/modules/pm/pages/SettingsHeading'
 import { AppShell } from '@/components/console/AppShell'
 import { pmProjectIssueTypeApi } from '@/modules/pm/api'
 import { useAuthStore } from '@/stores/auth'
@@ -36,6 +37,7 @@ function mount(path: string) {
         element: <AppShell />,
         children: [
           { path: 'workbench', element: <div>工作台内容</div> },
+          { path: 'pm/projects/:projectId/settings/:section/task', element: <SettingsHeading projectId="12" typeCode="task" /> },
           { path: 'pm/projects', element: <div>项目内容</div> },
           { path: 'pm/projects/:projectId/items/:typeCode', element: <div>事项内容</div> },
           { path: 'pm/projects/:projectId/board/:typeCode', element: <div>看板内容</div> },
@@ -161,6 +163,23 @@ describe('AppShell', () => {
     expect(dialog()).toBeNull()
   })
 
+  it('keeps the type and search when switching settings', async () => {
+    const base = '/pm/projects/12/settings/'
+    const mounted = mount(base + 'fields/task?q=tas')
+    root = mounted.root
+    container = mounted.container
+    await flush()
+    const nav = container.querySelector('nav[aria-label="事项类型配置"]')!
+    expect(nav.querySelector('[aria-current]')?.textContent).toBe('字段')
+    const workflow = nav.querySelector<HTMLAnchorElement>('a[href*="/workflow/"]')!
+    await act(async () => { workflow.click() })
+    expect(mounted.router.state.location.pathname).toBe(base + 'workflow/task')
+    expect(mounted.router.state.location.search).toBe('?q=tas')
+    expect(nav.querySelector('[aria-current]')?.textContent).toBe('工作流')
+    expect(container.querySelector('[aria-label="返回事项类型"]')?.getAttribute('href'))
+      .toBe(base + 'issue-types?type=task&q=tas')
+  })
+
   it('keeps one shell and swaps the sidebar to the current product', async () => {
     const mounted = mount('/pm/projects')
     root = mounted.root
@@ -220,14 +239,14 @@ describe('AppShell', () => {
     expect(sidebar()).toContain('任务')
     expect(sidebar()).toContain('缺陷')
     expect(sidebar()).not.toContain('看板')
-    expect(sidebar()).toContain('事项类型字段配置工作流成员与权限')
-    expect(sidebar()).toContain('工作流')
+    expect(sidebar()).toContain('事项类型成员与权限')
+    expect(sidebar()).not.toContain('工作流')
     expect(sidebar()).not.toContain('史诗')
     expect(sidebar()).not.toContain('项目监控')
     expect(container.textContent).toContain('事项内容')
     expect(activeHref(container)).toBe('/pm/projects/12/items/task')
     expect(container.querySelector('a[href="/pm/projects/12/board/task"]')).toBeNull()
-    expect(container.querySelector('a[href="/pm/projects/12/settings/workflow/task"]')).toBeTruthy()
+    expect(container.querySelector('a[href="/pm/projects/12/settings/issue-types?type=task"]')).toBeTruthy()
 
     await act(async () => {
       await mounted.router.navigate('/pm/projects/12/board/bug')
@@ -235,7 +254,15 @@ describe('AppShell', () => {
     await flush()
     expect(container.textContent).toContain('看板内容')
     expect(sidebar()).not.toContain('看板')
-    expect(container.querySelector('a[href="/pm/projects/12/settings/workflow/bug"]')).toBeTruthy()
+    expect(container.querySelector('a[href="/pm/projects/12/settings/issue-types?type=bug"]')).toBeTruthy()
+
+    for (const section of ['fields', 'workflow']) {
+      await act(async () => {
+        await mounted.router.navigate(`/pm/projects/12/settings/${section}/task`)
+      })
+      expect(activeHref(container)).toBe('/pm/projects/12/settings/issue-types?type=task')
+      expect(sidebar()).not.toContain('字段配置')
+    }
 
     await act(async () => {
       await mounted.router.navigate('/pipeline/pipelines')

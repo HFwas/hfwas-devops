@@ -1,5 +1,6 @@
+import { useProjectTypes } from '@/modules/pm/pages/useProjectTypes'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, FolderKanban, Loader2, SlidersHorizontal, Workflow, Settings2, RefreshCw, Users } from 'lucide-react'
+import { ChevronDown, FolderKanban, Loader2, SlidersHorizontal, Workflow, Users } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
@@ -20,14 +21,13 @@ import {
   isContainerNavActive,
 } from '@/modules/container/nav'
 import { useContainerCluster } from '@/modules/container/clusterStore'
-import { pmProjectApi, pmProjectIssueTypeApi } from '@/modules/pm/api'
+import { pmProjectApi } from '@/modules/pm/api'
 import {
   ALL_ITEMS_CODE,
   isProjectItemActive,
   projectContextFromPath,
   projectItemsPath,
   projectTypeIcon,
-  projectWorkflowPath,
 } from '@/modules/pm/nav'
 import { isMenuItemActive, menuForScope, resolveShellScope } from '@/shared/console/navigation'
 
@@ -102,19 +102,16 @@ export function AppSidebar({ isAdmin }: { isAdmin: boolean }) {
   )
 }
 
-/** 进入项目后，侧栏切换为项目内菜单：项目切换、启用的事项类型、看板与工作流。 */
+/** 进入项目后，侧栏切换为项目内菜单：项目切换、启用的事项类型及项目配置。 */
 function ProjectMenu({ projectId, pathname }: { projectId: string; pathname: string }) {
   const projectQuery = useQuery({
     queryKey: ['pm-project', projectId],
     queryFn: () => pmProjectApi.getById(projectId),
     staleTime: 60_000,
   })
-  const typesQuery = useQuery({
-    queryKey: ['pm-issue-types', projectId],
-    queryFn: () => pmProjectIssueTypeApi.list(projectId),
-    retry: false,
-    staleTime: 60_000,
-  })
+  const typesQuery = useProjectTypes(projectId)
+  const inTypeSettings = pathname.startsWith(`/pm/projects/${projectId}/settings/fields/`) ||
+    pathname.startsWith(`/pm/projects/${projectId}/settings/workflow/`)
 
   const types = (typesQuery.data ?? []).filter((type) => type.enabled !== 0)
   // 接口可能把计数序列化为字符串，先数值化再求和，避免 "0" + "1" 拼接成 010000。
@@ -203,12 +200,10 @@ function ProjectMenu({ projectId, pathname }: { projectId: string; pathname: str
           <SidebarMenu>
             {[
               { label: '事项类型', Icon: SlidersHorizontal, to: `${base}/issue-types?type=${encodeURIComponent(typeCode)}` },
-              { label: '字段配置', Icon: Settings2, to: `${base}/fields/${encodeURIComponent(typeCode)}` },
-              { label: '工作流', Icon: RefreshCw, to: projectWorkflowPath(projectId, encodeURIComponent(typeCode)) },
               { label: '成员与权限', Icon: Users, to: `${base}/members?type=${encodeURIComponent(typeCode)}` },
             ].map(({ label, Icon, to }) => (
               <SidebarMenuItem key={label}>
-                <SidebarMenuButton asChild isActive={pathname === to.split('?')[0]} tooltip={label} className={activeIconClass}>
+                <SidebarMenuButton asChild isActive={pathname === to.split('?')[0] || (inTypeSettings && label === '事项类型')} tooltip={label} className={activeIconClass}>
                   <Link to={to}><Icon /><span>{label}</span></Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

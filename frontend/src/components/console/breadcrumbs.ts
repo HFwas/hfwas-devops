@@ -19,6 +19,7 @@ const SECTION_LABELS: Record<string, string> = {
 export interface BreadcrumbContext {
   /** PM 项目名：进入项目后补在「项目管理」之后。 */
   projectName?: string
+  typeName?: string
   /** 详情弹窗中的事项编号：追加为最后一级。 */
   itemKey?: string
 }
@@ -60,7 +61,9 @@ export function resolveBreadcrumbs(pathname: string, context: BreadcrumbContext 
       { label: '项目管理', to: '/pm/projects' },
       ...(context.projectName ? [{ label: context.projectName }] : []),
       { label: '配置' },
-      { label: labels[section] },
+      ...(context.typeName && (section === 'fields' || section === 'workflow')
+        ? [{ label: '事项类型' }, { label: context.typeName }]
+        : [{ label: labels[section] }]),
     ]
   }
   if (/^\/pm\/projects\/[^/]+\/items\/[^/]+$/.test(pathname)) {

@@ -1,3 +1,4 @@
+import { useProjectTypes } from '@/modules/pm/pages/useProjectTypes'
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Bell, CircleHelp, House, Moon, Search, Settings, Sun } from 'lucide-react'
@@ -68,7 +69,10 @@ export function AppShell() {
     enabled: Boolean(pmDetailId) && Boolean(pmProjectId),
     staleTime: 30_000,
   })
+  const settings = useMatch('/pm/projects/:projectId/settings/:section/:typeCode')
+  const types = useProjectTypes(settings?.params.projectId ?? '')
   const crumbs = resolveBreadcrumbs(location.pathname, {
+    typeName: types.data?.find(t => t.code === settings?.params.typeCode)?.name ?? settings?.params.typeCode,
     projectName: projectNameQuery.data?.name,
     itemKey: detailItemQuery.data?.itemKey,
   })

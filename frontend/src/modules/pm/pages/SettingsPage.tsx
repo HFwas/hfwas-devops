@@ -1,71 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useSearchParams, useParams } from 'react-router'
 import { DataTable } from '@/components/console/DataTable'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useProjectTypes } from './useProjectTypes'
 import { ResultCode } from '@/shared/errors/resultCode'
 import { tenantMemberApi } from '@/modules/user/api'
-import { pmProjectApi, pmProjectIssueTypeApi } from '../api'
+import { pmProjectApi } from '../api'
 import { FieldSettings } from './FieldSettings'
 import { resolveRouteProjectId } from '../utils/projectRoute'
-
-export function useProjectTypes(projectId: string) {
-  return useQuery({
-    queryKey: ['pm-issue-types', projectId],
-    queryFn: () => pmProjectIssueTypeApi.list(projectId),
-    enabled: !!projectId,
-    retry: false,
-  })
-}
-
-export function SettingsHeading({
-  title,
-  section,
-  projectId,
-  typeCode,
-}: {
-  title: string
-  section: 'fields' | 'workflow'
-  projectId: string
-  typeCode: string
-}) {
-  const types = useProjectTypes(projectId)
-  const navigate = useNavigate()
-  return (
-    <div className="flex items-center gap-3">
-      {title && <h1 className="text-lg font-semibold">{title}</h1>}
-      <Select
-        value={typeCode}
-        onValueChange={(code) =>
-          navigate(`/pm/projects/${projectId}/settings/${section}/${encodeURIComponent(code)}`)
-        }
-      >
-        <SelectTrigger
-          size="sm"
-          aria-label="事项类型"
-          className={
-            section === 'fields'
-              ? 'max-w-56 border-transparent bg-transparent text-lg font-semibold shadow-none'
-              : 'max-w-56'
-          }
-        >
-          <SelectValue placeholder={typeCode} />
-        </SelectTrigger>
-        <SelectContent>
-          {types.data
-            ?.filter((t) => t.enabled !== 0 || t.code === typeCode)
-            .map((t) => (
-              <SelectItem key={t.code} value={t.code}>
-                {t.name || t.code}
-              </SelectItem>
-            ))}
-        </SelectContent>
-      </Select>
-    </div>
-  )
-}
 
 export function isSettingsDenied(error: Error | null) {
   return (
@@ -121,14 +65,16 @@ export function SettingsPage({ section }: { section: keyof typeof names }) {
         key={projectId + ':' + typeCode}
         projectId={projectId}
         typeCode={typeCode}
-        selector={<SettingsHeading section="fields" projectId={projectId} typeCode={typeCode} title="" />}
       />
     )
   return <SettingsContent key={projectId + section + typeCode} projectId={projectId} section={section} />
 }
 
 function SettingsContent({ projectId, section }: { projectId: string; section: 'members' | 'issue-types' }) {
-  const [search, setSearch] = useState('')
+  const [params, setParams] = useSearchParams()
+  const [memberSearch, setMemberSearch] = useState('')
+  const search = section === 'members' ? memberSearch : params.get('q') ?? ''
+  const suffix = search ? '?' + new URLSearchParams({ q: search }) : ''
   const [pageNo, setPage] = useState(1)
   const keyword = search.trim().toLowerCase()
   const types = useProjectTypes(projectId)
@@ -171,8 +117,8 @@ function SettingsContent({ projectId, section }: { projectId: string; section: '
             t.workItemCount ?? 0,
             t.enabled === 0 ? '已停用' : '已启用',
             <div className="flex gap-4 text-primary">
-              <Link to={base + '/fields/' + encodeURIComponent(t.code)}>字段配置</Link>
-              <Link to={base + '/workflow/' + encodeURIComponent(t.code)}>工作流</Link>
+              <Link to={base + '/fields/' + encodeURIComponent(t.code) + suffix}>字段配置</Link>
+              <Link to={base + '/workflow/' + encodeURIComponent(t.code) + suffix}>工作流</Link>
             </div>,
           ],
         }))
@@ -199,7 +145,14 @@ function SettingsContent({ projectId, section }: { projectId: string; section: '
             placeholder="搜索名称或编码"
             value={search}
             onChange={(e) => {
-              setSearch(e.target.value)
+              const value = e.target.value
+              if (section === 'members') setMemberSearch(value)
+              else {
+                const next = new URLSearchParams(params)
+                if (value) next.set('q', value)
+                else next.delete('q')
+                setParams(next, { replace: true })
+              }
               setPage(1)
             }}
           />

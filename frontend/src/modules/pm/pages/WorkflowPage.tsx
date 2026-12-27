@@ -5,7 +5,8 @@ import { Switch } from '@/components/ui/switch'
 import { pmStatusApi } from '../api'
 import type { StatusDefinition } from '../types'
 import { resolveRouteProjectId } from '../utils/projectRoute'
-import { SettingsHeading, SettingsMessage, isSettingsDenied } from './SettingsPage'
+import { SettingsHeading } from './SettingsHeading'
+import { SettingsMessage, isSettingsDenied } from './SettingsPage'
 
 function Pill({ state }: { state: StatusDefinition }) {
   const tone =
@@ -55,7 +56,7 @@ function Workflow({ projectId, typeCode }: { projectId: string; typeCode: string
   const locked = isSettingsDenied(toggle.error)
   return (
     <section className="flex w-full min-w-0 flex-col gap-5">
-      <SettingsHeading title="工作流" section="workflow" projectId={projectId} typeCode={typeCode} />
+      <SettingsHeading projectId={projectId} typeCode={typeCode} />
       {query.error ? (
         <SettingsMessage error={query.error} retry={() => query.refetch()} />
       ) : !states.length && !query.isLoading ? (

@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { useState } from 'react'
+import { SettingsHeading } from './SettingsHeading'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft, Filter, Plus, Search, Settings, SlidersHorizontal, Trash2 } from 'lucide-react'
+import { Filter, Plus, Search, Settings, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { z } from 'zod'
 import { DataTable, type DataTableColumn } from '@/components/console/DataTable'
 import { Button } from '@/components/ui/button'
@@ -27,7 +27,7 @@ const flags = ['必填', '新建时显示', '列表显示', '可搜索']
 const required = (f: FieldDefinition) => f.fieldKey === 'title' || f.requiredFlag === 1
 const center = { className: 'text-center', headClassName: 'text-center' }
 type Props = { projectId: string; typeCode: string }
-export function FieldSettings({ projectId, typeCode, selector }: Props & { selector: ReactNode }) {
+export function FieldSettings({ projectId, typeCode }: Props) {
   const [search, setSearch] = useState('')
   const [hidden, setHidden] = useState(false)
   const [action, setAction] = useState<'add' | FieldDefinition | null>(null)
@@ -179,24 +179,7 @@ export function FieldSettings({ projectId, typeCode, selector }: Props & { selec
   ]
   return (
     <section className="flex min-w-0 flex-col gap-5" aria-label="字段配置">
-      {toggle.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {toggle.error.message}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Button asChild variant="secondary" size="icon" className="size-8">
-            <Link
-              aria-label="返回事项类型"
-              to={'/pm/projects/' + projectId + '/settings/issue-types?type=' + encodeURIComponent(typeCode)}
-            >
-              <ChevronLeft />
-            </Link>
-          </Button>
-          {selector}
-          {query.isSuccess && <span className="text-xs text-muted-foreground">共 {fields.length} 个字段</span>}
-        </div>
+      <SettingsHeading projectId={projectId} typeCode={typeCode}>
         {query.isSuccess && (
           <div className="flex flex-wrap items-center gap-3">
             <label className="relative">
@@ -226,7 +209,12 @@ export function FieldSettings({ projectId, typeCode, selector }: Props & { selec
             </Button>
           </div>
         )}
-      </div>
+      </SettingsHeading>
+      {toggle.isError && (
+        <p role="alert" className="text-sm text-destructive">
+          {toggle.error.message}
+        </p>
+      )}
       {query.error ? (
         <div role="alert" className="flex items-center justify-center gap-3 py-12 text-sm text-muted-foreground">
           {query.error.message === 'Network Error' ? '网络连接失败' : query.error.message}
