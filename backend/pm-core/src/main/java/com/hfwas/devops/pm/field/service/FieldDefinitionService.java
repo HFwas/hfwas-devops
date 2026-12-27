@@ -113,7 +113,9 @@ public class FieldDefinitionService {
                 case "PRIORITY" -> Set.of("low", "medium", "high", "critical").contains(value);
                 case "BOOLEAN" -> Set.of("true", "false").contains(value);
                 case "USER", "MODULE" -> Long.parseLong(value) > 0;
-                case "NUMBER" -> Set.of("parent_id", "sprint_id").contains(field.getFieldKey())
+                case "NUMBER" -> field.getConfig() != null && "INTEGER".equals(field.getConfig().get("globalType"))
+                        ? new java.math.BigDecimal(value).stripTrailingZeros().scale() <= 0
+                        : Set.of("parent_id", "sprint_id").contains(field.getFieldKey())
                         ? Long.parseLong(value) > 0 : Double.isFinite(new java.math.BigDecimal(value).doubleValue());
                 case "DATE" -> java.time.LocalDate.parse(value) != null;
                 case "DATETIME" -> java.time.LocalDateTime.parse(value) != null;
@@ -169,6 +171,7 @@ public class FieldDefinitionService {
 
     @Transactional
     public Long save(FieldDefinition definition, List<FieldOption> options) {
+        rejectGlobalKey(definition.getFieldKey());
         if (definition.getId() == null) {
             if (definition.getProjectId() == null) {
                 throw new BizException(ResultCode.PROJECT_ACCESS_DENIED, "禁止新建全局字段");
@@ -331,6 +334,7 @@ public class FieldDefinitionService {
         if (def == null) {
             throw new BizException(ResultCode.FIELD_NOT_FOUND);
         }
+        rejectGlobalKey(def.getFieldKey());
         if (def.getProjectId() == null) {
             if (!currentUserAccessor.isAdmin()) {
                 throw new BizException(ResultCode.PROJECT_ACCESS_DENIED);
@@ -355,6 +359,7 @@ public class FieldDefinitionService {
         if (def == null) {
             throw new BizException(ResultCode.FIELD_NOT_FOUND);
         }
+        rejectGlobalKey(def.getFieldKey());
         if (def.getProjectId() == null) {
             // 全局字段只读兼容，不允许任何角色修改绑定。
             throw new BizException(ResultCode.PROJECT_ACCESS_DENIED);
@@ -389,6 +394,7 @@ public class FieldDefinitionService {
         if (def == null) {
             throw new BizException(ResultCode.FIELD_NOT_FOUND);
         }
+        rejectGlobalKey(def.getFieldKey());
         if (def.getSystemFlag() != null && def.getSystemFlag() == 1) {
             throw new IllegalArgumentException("系统字段不可修改绑定");
         }
@@ -418,6 +424,14 @@ public class FieldDefinitionService {
         fieldLayoutService.ensureFieldKey(projectId, typeCode, def.getFieldKey(), fields);
     }
 
+    private static boolean isGlobalKey(String key) {
+        return key != null && key.matches("(?i)global_[0-9]+");
+    }
+
+    private static void rejectGlobalKey(String key) {
+        if (isGlobalKey(key)) throw new BizException(ResultCode.BAD_REQUEST, "请通过全局字段绑定入口维护");
+    }
+
     public List<FieldDefinition> listAvailableForType(Long projectId, String typeCode) {
         projectService.assertProjectAccess(projectId);
         List<FieldDefinition> catalog = listCatalogByProject(projectId);
@@ -434,7 +448,7 @@ public class FieldDefinitionService {
             if (def.getId() == null) {
                 continue;
             }
-            if (currentKeys.contains(def.getFieldKey())) {
+            if (isGlobalKey(def.getFieldKey()) || currentKeys.contains(def.getFieldKey())) {
                 continue;
             }
             available.add(def);

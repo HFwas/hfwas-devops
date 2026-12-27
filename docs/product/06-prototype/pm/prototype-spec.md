@@ -1,7 +1,7 @@
 # PM 模块总原型规格（人读版）
 
 > 日期：2026-12-27
-> 版本：v1.37
+> 版本：v1.38
 > 机器可读版本：[prototype-spec.json](./prototype-spec.json)
 > 功能设计：[20261019-pm-list-config-bulk/design.md](../../../superpowers/features/20261019-pm-list-config-bulk/design.md)
 > 关联原型：[工作台改版](../../../superpowers/features/20261019-pm-workbench-redesign/prototype/index.html)、[事项类型](../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html)
@@ -48,23 +48,24 @@
 | v1.35 | 2026-12-27 | P06 v1.29 父事项跳转、迭代名称与直接子工作项列表，待评审 |
 | v1.36 | 2026-12-27 | 用户确认冻结 P06 v1.29，进入开发 |
 | v1.37 | 2026-12-27 | P08、P09 增加项目绑定全局定义 v1.30，待评审 |
+| v1.38 | 2026-12-27 | 同步 P08、P09 项目绑定与 P11、P12 全局设置冻结记录 |
 
 ---
 
-## v1.30 项目侧绑定（待评审，未冻结）
+## v1.30 项目侧绑定（已冻结）
 
 [绑定全局字段](./index.html#/settings/fields?type=task&overlay=bind) · [绑定全局状态](./index.html#/settings/workflow?type=task&overlay=bind) · [功能设计](../../../superpowers/features/20261227-pm-project-binding/design.md)
 
 事项类型下搜索并选择全局自定义项。字段沿用项目开关，状态选择前后节点。已绑定和重名项禁选。ASSUMPTION：绑定保留快照；引用中禁止全局删除，有数据或流转依赖时禁止解除。
 
-画板 131–156，每页依次为 default、picker、empty、loading、error、permission、invalid、dense、long、dark、bound、unbind、blocked。默认去掉 overlay，选择器使用 overlay=bind，暗色加 theme=dark，其他场景加 binding=场景名。支持 capture=1。待产品、前端、测试评审。
+画板 131–156，每页依次为 default、picker、empty、loading、error、permission、invalid、dense、long、dark、bound、unbind、blocked。默认去掉 overlay，选择器使用 overlay=bind，暗色加 theme=dark，其他场景加 binding=场景名。支持 capture=1。2026-12-27 按正式开发指令冻结 815c025c 中画板 131–156。
 
 
-## v1.28 全局设置（待评审，未冻结）
+## v1.28 全局设置（已冻结）
 
 [字段管理](./index.html#/global/fields) 与 [状态管理](./index.html#/global/statuses) 共用名称搜索、分页和详情。ASSUMPTION：系统项只读，已引用项不可删除，编辑保留类型或阶段。字段列表选项按行维护。状态分待处理、进行中、已完成。刷新恢复样例。
 
-画板见 shots/ 下 P11、P12 各 13 张。默认页可加 ?capture=1，异常与数据场景用 state=empty/loading/error/permission/invalid/dense/long，暗色用 theme=dark，弹窗用 overlay=new/edit/detail/delete。等待产品、前端、测试评审。
+画板见 shots/ 下 P11、P12 各 13 张。默认页可加 ?capture=1，异常与数据场景用 state=empty/loading/error/permission/invalid/dense/long，暗色用 theme=dark，弹窗用 overlay=new/edit/detail/delete。2026-12-27 用户确认冻结 P11、P12 及画板 105–130。
 
 ## P01 v1.25 已冻结（本节优先于旧版基线）
 

@@ -1,3 +1,4 @@
+import { ProjectBinding, bindingLabels } from '../components/ProjectBindingDialog'
 import { useState } from 'react'
 import { SettingsHeading } from './SettingsHeading'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -97,7 +98,7 @@ export function FieldSettings({ projectId, typeCode }: Props) {
       id: 'type',
       headClassName: 'w-[9%]',
       header: '类型',
-      cell: (f) => FIELD_TYPE_LABELS[f.fieldType] ?? f.fieldType,
+      cell: (f) => bindingLabels[String(f.config?.globalType)] ?? FIELD_TYPE_LABELS[f.fieldType] ?? f.fieldType,
     },
     {
       id: 'source',
@@ -114,7 +115,7 @@ export function FieldSettings({ projectId, typeCode }: Props) {
                 (system ? 'bg-primary/10 text-primary' : 'bg-violet-500/10 text-violet-600 dark:text-violet-300')
               }
             />
-            {system ? '系统' : '自定义'}
+            {system ? '系统' : !!f.config?.globalType ? '全局' : '自定义'}
           </span>
         )
       },
@@ -159,7 +160,9 @@ export function FieldSettings({ projectId, typeCode }: Props) {
       id: 'action',
       header: '操作',
       cell: (f) =>
-        f.systemFlag !== 1 && f.id != null && String(f.projectId) === projectId ? (
+        /^global_[0-9]+$/.test(f.fieldKey) ? (
+          <ProjectBinding kind="fields" projectId={projectId} typeCode={typeCode} release={{key: f.fieldKey, name: f.fieldName}} />
+        ) : f.systemFlag !== 1 && f.id != null && String(f.projectId) === projectId ? (
           <Button
             variant="ghost"
             size="icon"
@@ -203,6 +206,8 @@ export function FieldSettings({ projectId, typeCode }: Props) {
               <Filter />
               新建时隐藏 · {fields.filter((f) => f.showInCreate === false).length}
             </Button>
+            <ProjectBinding kind="fields" projectId={projectId} typeCode={typeCode}
+              onBound={() => { setSearch(''); setHidden(false) }} />
             <Button size="sm" onClick={() => setAction('add')}>
               <Plus />
               添加字段
@@ -344,7 +349,7 @@ function FieldDialog({
                     <SelectItem value="new">新建自定义字段</SelectItem>
                     {available.data?.map((f) => (
                       <SelectItem key={f.fieldKey} value={String(f.id)}>
-                        {f.fieldName} · {FIELD_TYPE_LABELS[f.fieldType] ?? f.fieldType}
+                        {f.fieldName} · {bindingLabels[String(f.config?.globalType)] ?? FIELD_TYPE_LABELS[f.fieldType] ?? f.fieldType}
                       </SelectItem>
                     ))}
                   </SelectContent>

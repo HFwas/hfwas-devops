@@ -1,7 +1,7 @@
 # 项目管理（PM）数据字典
 
 > 日期：2026-12-27
-> 版本：v0.8
+> 版本：v0.9
 > 状态：已完成（表级）
 > 数据来源：`backend/db-migration/src/main/resources/db/migration/V1__initial_schema.sql`、`V2__seed_system_data.sql`、`V3__pm_backend_shared_foundation.sql`、V4–V6、V9
 
@@ -17,6 +17,7 @@
 | v0.6 | 2026-12-26 | 说明字段必填覆盖映射 |
 | v0.7 | 2026-12-26 | 记录布局 defaultValues 字段默认值映射 |
 | v0.8 | 2026-12-27 | V9 增加租户级字段与状态定义表 pm_global_definition |
+| v0.9 | 2026-12-27 | 补充项目绑定快照，复用 V9，无新增迁移 |
 
 ---
 
@@ -354,3 +355,9 @@ create_by 仅用于关联展示，描述、名称和选项仅授权管理员可�
 ### 4. 迁移与 DDL
 
 `backend/db-migration/src/main/resources/db/migration/V9__pm_global_definition.sql`。UK1 为 uk_pm_global_name(tenant_id,kind,name)。统一 MySQL 8 + Flyway，无双模式、无历史数据转换。系统项不写入本表。自定义项由项目 field_key 或 status_code 的 `global_<id>` 关联，按租户统计。
+
+## 项目绑定快照
+
+ProjectBindingService 在当前租户、项目和类型内写入。pm_field_definition.field_key 和 pm_status_definition.status_code 采用 global_<定义 ID>。字段 applicable_types 为类型编码数组，最后一次解除后逻辑删除副本。字段 config 示例为 `{"globalType":"SELECT","description":"结果","options":[{"label":"内部","value":"内部"}]}`。INTEGER 和 DECIMAL 存为 NUMBER，整数另校验。MULTI_USER 用 MULTI_SELECT 快照本租户有效成员，value 为用户 ID，label 为显示名，按成员个人信息管理。其他列表的 label 与 value 均为原选项文本。
+
+流转 JSON 中新增入口 id 为 global_<定义 ID>:in，出口 id 为 global_<定义 ID>:out:<阶段>。阶段取 TODO、IN_PROGRESS 或 DONE。解除会移除这两个方向，全局定义保留。

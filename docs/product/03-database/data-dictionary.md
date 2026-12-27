@@ -1,7 +1,7 @@
 # 数据库总览与数据字典
 
 > 日期：2026-12-27
-> 版本：v0.9
+> 版本：v0.10
 > 状态：已完成（表级；MySQL 类型与迁移基线已更新）
 > 数据来源：`backend/db-migration/src/main/resources/db/migration/*.sql`、Flyway、`application.yml`
 
@@ -18,6 +18,7 @@
 | v0.7 | 2026-12-25 | 清理下线产品相关引用 |
 | v0.8 | 2026-12-26 | PM pm_type_field_layout.layout_config 增加 defaultValues 映射，沿用现有 JSON，无 DDL 或新迁移 |
 | v0.9 | 2026-12-27 | V9 增加租户级字段与状态定义表 pm_global_definition |
+| v0.10 | 2026-12-27 | 补充项目绑定快照，复用 V9，无新增迁移 |
 
 ---
 
@@ -156,3 +157,7 @@ image_convert_history（独立）
 2. 字典中的“写入方”以 Controller/Service 归属为准；跨模块写入需显式标注。
 3. 不修改已执行的迁移 SQL；新增编号文件。
 4. 每次发布前执行一次 `CREATE TABLE` 清单与生产库对比，确认无漂移。
+
+## 项目绑定快照
+
+项目绑定沿用 V9 和项目字段、工作流表，见 [PM 字典](tables/pm.md#项目绑定快照)。

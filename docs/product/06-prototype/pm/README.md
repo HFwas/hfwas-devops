@@ -1,8 +1,8 @@
 # PM 模块总原型
 
 > 日期：2026-12-27
-> 版本：v1.47
-> 状态：P06 v1.29 已冻结，P11/P12 v1.28 已冻结，v1.27 已冻结，v1.26 已冻结，P01 v1.25 已冻结，v1.21 已冻结，v1.19 已冻结，v1.18 已冻结，v1.17 已冻结，v1.15 已冻结，历史基线**已冻结**（v1.13，2026-10-24 用户确认后进入实现；v1.11 为上一基线）
+> 版本：v1.48
+> 状态：P08/P09 v1.30 已冻结，P06 v1.29 已冻结，P11/P12 v1.28 已冻结，v1.27 已冻结，v1.26 已冻结，P01 v1.25 已冻结，v1.21 已冻结，v1.19 已冻结，v1.18 已冻结，v1.17 已冻结，v1.15 已冻结，历史基线**已冻结**（v1.13，2026-10-24 用户确认后进入实现；v1.11 为上一基线）
 > 功能设计：[20261019-pm-list-config-bulk/design.md](../../../superpowers/features/20261019-pm-list-config-bulk/design.md)
 > 原型规格：[prototype-spec.md](./prototype-spec.md)
 
@@ -58,16 +58,17 @@
 | v1.45 | 2026-12-27 | 用户确认冻结 P11、P12 v1.28，进入正式开发 |
 | v1.46 | 2026-12-27 | 用户确认冻结 P06 v1.29，进入开发 |
 | v1.47 | 2026-12-27 | P08、P09 增加项目绑定全局定义 v1.30，待评审 |
+| v1.48 | 2026-12-27 | 用户确认进入正式开发，冻结 P08/P09 项目绑定 v1.30 |
 
 ---
 
-## v1.30 项目侧绑定（待评审，未冻结）
+## v1.30 项目侧绑定（已冻结）
 
 [绑定全局字段](./index.html#/settings/fields?type=task&overlay=bind) · [绑定全局状态](./index.html#/settings/workflow?type=task&overlay=bind) · [功能设计](../../../superpowers/features/20261227-pm-project-binding/design.md)
 
 事项类型下搜索并选择全局自定义项。字段沿用项目开关，状态选择前后节点。已绑定和重名项禁选。ASSUMPTION：绑定保留快照；引用中禁止全局删除，有数据或流转依赖时禁止解除。
 
-画板 131–156，每页依次为 default、picker、empty、loading、error、permission、invalid、dense、long、dark、bound、unbind、blocked。默认去掉 overlay，选择器使用 overlay=bind，暗色加 theme=dark，其他场景加 binding=场景名。支持 capture=1。待产品、前端、测试评审。
+画板 131–156，每页依次为 default、picker、empty、loading、error、permission、invalid、dense、long、dark、bound、unbind、blocked。默认去掉 overlay，选择器使用 overlay=bind，暗色加 theme=dark，其他场景加 binding=场景名。支持 capture=1。2026-12-27 用户要求进入正式开发，冻结 815c025c 中的统一原型和画板 131–156。
 
 
 ## v1.28 全局设置（已冻结）

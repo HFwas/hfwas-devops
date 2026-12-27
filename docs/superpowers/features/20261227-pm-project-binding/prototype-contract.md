@@ -1,18 +1,20 @@
 # 项目绑定全局定义 · 原型契约
 
 > 日期：2026-12-27
-> 版本：v0.1
+> 版本：v0.3
 
 ### 变更记录
 
 | 版本 | 日期 | 变更说明 |
 |------|------|----------|
 | v0.1 | 2026-12-27 | 初版，记录原型契约 |
+| v0.2 | 2026-12-27 | 用户确认进入正式开发，冻结 P08/P09 项目绑定 v1.30 |
+| v0.3 | 2026-12-27 | 登记实现与画板对照结果 |
 
 ---
 
 ## 基线与权责
-[统一原型](../../../product/06-prototype/pm/index.html#/settings/fields?type=task&overlay=bind) v1.30，A2，1440×900 @2x，待评审。项目、类型、权限和引用以服务端为准。
+[统一原型](../../../product/06-prototype/pm/index.html#/settings/fields?type=task&overlay=bind) v1.30，A2，1440×900 @2x，已冻结。项目、类型、权限和引用以服务端为准。
 
 ## 必须一致与允许差异
 保留入口顺序、单选搜索、禁用原因、前后状态、来源和解除确认。允许字体、实际数据和共享控件焦点样式差异。
@@ -21,4 +23,12 @@
 P08 → /pm/projects/:projectId/settings/fields/:typeCode → FieldSettings，P09 → /pm/projects/:projectId/settings/workflow/:typeCode → WorkflowPage。默认任务，包含已引用和可选项，dense 增加 80 项，长文本换行。
 
 ## 共享组件与偏差
-复用 Button、Dialog、Input、Select、ConfirmDialog，原生单选交互保持键盘可用。沿用现有表格和矩阵，不新增基础组件。未进入实现，冻结后变更需重审。
+复用 Button、Dialog、Input、Select、ConfirmDialog，原生单选交互保持键盘可用。沿用现有表格和矩阵，不新增基础组件。冻结后变更需重审。
+
+## 偏差登记
+
+对照统一原型 131–156 与 frontend/test-results/pm-binding/ 的 P08、P09 各 13 张 1440×900 @2x 截图。默认、选择、空、加载、失败、权限、未选、密集、长名称、暗色、绑定成功、解除及受阻均逐对核对。
+
+- 数据导致。真实项目侧栏、字段行数、默认矩阵和示例名称取决于项目数据，保留项目壳与布局，不回写原型。
+- 环境差异。共享 Dialog、RadioGroup、Select 和 ConfirmDialog 的间距、焦点、遮罩和暗色背景采用应用主题，成功后有短暂提示，不改变主要操作，不回写原型。
+- 实现漂移。受阻后原可再次点击确认，已按画板 143、156 禁用业务拦截后的确认按钮，允许取消，重开后重新校验。

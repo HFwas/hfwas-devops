@@ -1,6 +1,6 @@
 # PM 模块接口文档
 
-> 版本：1.13
+> 版本：1.14
 > 更新日期：2026-12-27
 > 适用范围：hfwas-devops 项目管理（PM）REST API
 
@@ -19,6 +19,7 @@
 | 1.11 | 2026-12-26 | 扩展列表与搜索开关 |
 | 1.12 | 2026-12-26 | 增加字段默认值写入、字段列表 defaultValue 和布局 defaultValues |
 | 1.13 | 2026-12-27 | 全局工作项字段与状态查询、保存、删除共六个接口 |
+| 1.14 | 2026-12-27 | 新增项目字段和状态绑定六个接口，保护旧入口，明确 refs 为 JSON 数字 |
 
 ---
 
@@ -1892,3 +1893,179 @@ delete 仅需 id 字符串，成功返回 null。系统项禁止编辑或删除�
 |普通成员 token|403|`{"code":11002,"msg":"无权访问","data":null,"requestId":"pm-demo-01","success":false}`|
 |id 指向已引用定义|200|`{"code":10005,"msg":"已有引用，无法删除","data":null,"requestId":"pm-demo-01","success":false}`|
 |id 指向已移除定义|404|`{"code":10003,"msg":"资源不存在","data":null,"requestId":"pm-demo-01","success":false}`|
+
+
+## 项目绑定 v1.30
+
+POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。
+
+JSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。
+
+400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。
+
+### POST /pm/project-bindings/fields/list · 查询字段
+
+请求 `{"projectId":"{{projectId}}","typeCode":"task"}`。
+
+|场景与输入（其余同上）|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":[{"id":"2136394215945621505","name":"交付结果","type":"SELECT","description":"交付核对","options":["内部","外部"],"unavailable":null}],"requestId":"pm-demo-01","success":true}`|
+|typeCode 为空|400|`{"code":20006,"msg":"projectId 与 typeCode 不能为空","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|普通成员 token|403|`{"code":11002,"msg":"请联系项目管理员绑定","data":null,"requestId":"pm-demo-01","success":false}`|
+|typeCode=missing|200|`{"code":10002,"msg":"项目未启用该事项类型","data":null,"requestId":"pm-demo-01","success":false}`|
+
+### POST /pm/project-bindings/fields/bind · 绑定字段
+
+请求 `{"projectId":"{{projectId}}","typeCode":"task","definitionId":"{{globalFieldId}}"}`。
+
+|场景与输入（其余同上）|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":null,"requestId":"pm-demo-01","success":true}`|
+|typeCode 为空|400|`{"code":20006,"msg":"projectId 与 typeCode 不能为空","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|普通成员 token|403|`{"code":11002,"msg":"请联系项目管理员绑定","data":null,"requestId":"pm-demo-01","success":false}`|
+|typeCode=missing|200|`{"code":10002,"msg":"项目未启用该事项类型","data":null,"requestId":"pm-demo-01","success":false}`|
+|definitionId 指向异租户|404|`{"code":10003,"msg":"资源不存在","data":null,"requestId":"pm-demo-01","success":false}`|
+|重复绑定|200|`{"code":10002,"msg":"字段已绑定","data":null,"requestId":"pm-demo-01","success":false}`|
+
+### POST /pm/project-bindings/fields/unbind · 解除字段
+
+请求 `{"projectId":"{{projectId}}","typeCode":"task","definitionId":"{{globalFieldId}}"}`。
+
+|场景与输入（其余同上）|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":null,"requestId":"pm-demo-01","success":true}`|
+|typeCode 为空|400|`{"code":20006,"msg":"projectId 与 typeCode 不能为空","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|普通成员 token|403|`{"code":11002,"msg":"请联系项目管理员绑定","data":null,"requestId":"pm-demo-01","success":false}`|
+|typeCode=missing|200|`{"code":10002,"msg":"项目未启用该事项类型","data":null,"requestId":"pm-demo-01","success":false}`|
+|definitionId 指向异租户|404|`{"code":10003,"msg":"资源不存在","data":null,"requestId":"pm-demo-01","success":false}`|
+|存在依赖|200|`{"code":10002,"msg":"已有工作项填写该字段，请先处理已有数据","data":null,"requestId":"pm-demo-01","success":false}`|
+
+### POST /pm/project-bindings/statuses/list · 查询状态
+
+请求 `{"projectId":"{{projectId}}","typeCode":"task"}`。
+
+|场景与输入（其余同上）|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":[{"id":"2136394215945621505","name":"待确认","type":"IN_PROGRESS","description":"交付核对","options":[],"unavailable":null}],"requestId":"pm-demo-01","success":true}`|
+|typeCode 为空|400|`{"code":20006,"msg":"projectId 与 typeCode 不能为空","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|普通成员 token|403|`{"code":11002,"msg":"请联系项目管理员绑定","data":null,"requestId":"pm-demo-01","success":false}`|
+|typeCode=missing|200|`{"code":10002,"msg":"项目未启用该事项类型","data":null,"requestId":"pm-demo-01","success":false}`|
+
+### POST /pm/project-bindings/statuses/bind · 绑定状态
+
+请求 `{"projectId":"{{projectId}}","typeCode":"task","definitionId":"{{globalStatusId}}","fromStatus":"open","toStatus":"done"}`。
+
+|场景与输入（其余同上）|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":null,"requestId":"pm-demo-01","success":true}`|
+|typeCode 为空|400|`{"code":20006,"msg":"projectId 与 typeCode 不能为空","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|普通成员 token|403|`{"code":11002,"msg":"请联系项目管理员绑定","data":null,"requestId":"pm-demo-01","success":false}`|
+|typeCode=missing|200|`{"code":10002,"msg":"项目未启用该事项类型","data":null,"requestId":"pm-demo-01","success":false}`|
+|definitionId 指向异租户|404|`{"code":10003,"msg":"资源不存在","data":null,"requestId":"pm-demo-01","success":false}`|
+|重复绑定|200|`{"code":10002,"msg":"状态已绑定","data":null,"requestId":"pm-demo-01","success":false}`|
+
+### POST /pm/project-bindings/statuses/unbind · 解除状态
+
+请求 `{"projectId":"{{projectId}}","typeCode":"task","definitionId":"{{globalStatusId}}"}`。
+
+|场景与输入（其余同上）|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":null,"requestId":"pm-demo-01","success":true}`|
+|typeCode 为空|400|`{"code":20006,"msg":"projectId 与 typeCode 不能为空","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|普通成员 token|403|`{"code":11002,"msg":"请联系项目管理员绑定","data":null,"requestId":"pm-demo-01","success":false}`|
+|typeCode=missing|200|`{"code":10002,"msg":"项目未启用该事项类型","data":null,"requestId":"pm-demo-01","success":false}`|
+|definitionId 指向异租户|404|`{"code":10003,"msg":"资源不存在","data":null,"requestId":"pm-demo-01","success":false}`|
+|存在依赖|200|`{"code":10002,"msg":"该状态存在其他流转依赖，请先调整工作流","data":null,"requestId":"pm-demo-01","success":false}`|
+
+### 既有项目配置接口保护
+
+项目字段 definitions/available 过滤 global_ 加数字编码。definitions/save、delete、add-to-type、remove-from-type 禁止直接维护该编码。项目工作流 workflow/save、reset 禁止覆盖已绑定状态，save 也禁止伪造此编码。方向开关仍可用。沿用原接口鉴权和请求格式。
+
+#### POST /pm/fields/definitions/available · 可添加项目字段
+
+需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。返回未加入当前类型的项目自定义字段，过滤 global_ 加数字编码。 请求 `{"projectId":"{{projectId}}","typeCode":"task"}`。
+
+|场景与输入|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":[],"requestId":"pm-demo-01","success":true}`|
+|X-Tenant-Id=invalid|400|`{"code":11006,"msg":"无效的租户 ID","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|不可访问的项目|403|`{"code":20002,"msg":"项目不存在或无权访问","data":null,"requestId":"pm-demo-01","success":false}`|
+
+#### POST /pm/fields/definitions/save · 保存项目字段
+
+需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。definition 必填，projectId 为项目 ID 字符串，fieldName、fieldKey、fieldType 为非空字符串，applicableTypes 为非空类型编码数组。普通字段示例使用 TEXT，返回字段 ID。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。 请求 `{"definition":{"projectId":"{{projectId}}","fieldKey":"acceptance","fieldName":"验收结果","fieldType":"TEXT","applicableTypes":["task"]}}`。
+
+|场景与输入|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":"2136394215945621505","requestId":"pm-demo-01","success":true}`|
+|X-Tenant-Id=invalid|400|`{"code":11006,"msg":"无效的租户 ID","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|不可访问的项目|403|`{"code":20002,"msg":"项目不存在或无权访问","data":null,"requestId":"pm-demo-01","success":false}`|
+|fieldKey=global_1|200|`{"code":10002,"msg":"请通过全局字段绑定入口维护","data":null,"requestId":"pm-demo-01","success":false}`|
+
+#### POST /pm/fields/definitions/add-to-type · 添加到类型
+
+需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。fieldId 必填，使用项目字段 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。 请求 `{"projectId":"{{projectId}}","typeCode":"task","fieldId":"{{fieldId}}"}`。
+
+|场景与输入|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":null,"requestId":"pm-demo-01","success":true}`|
+|X-Tenant-Id=invalid|400|`{"code":11006,"msg":"无效的租户 ID","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|不可访问的项目|403|`{"code":20002,"msg":"项目不存在或无权访问","data":null,"requestId":"pm-demo-01","success":false}`|
+|指定绑定副本 ID|200|`{"code":10002,"msg":"请通过全局字段绑定入口维护","data":null,"requestId":"pm-demo-01","success":false}`|
+
+#### POST /pm/fields/definitions/remove-from-type · 从类型移除
+
+需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。fieldId 必填，使用项目字段 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。 请求 `{"projectId":"{{projectId}}","typeCode":"task","fieldId":"{{fieldId}}"}`。
+
+|场景与输入|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":null,"requestId":"pm-demo-01","success":true}`|
+|X-Tenant-Id=invalid|400|`{"code":11006,"msg":"无效的租户 ID","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|不可访问的项目|403|`{"code":20002,"msg":"项目不存在或无权访问","data":null,"requestId":"pm-demo-01","success":false}`|
+|指定绑定副本 ID|200|`{"code":10002,"msg":"请通过全局字段绑定入口维护","data":null,"requestId":"pm-demo-01","success":false}`|
+
+#### POST /pm/fields/definitions/delete?id={{fieldId}} · 删除项目字段
+
+需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。必填查询参数 id 为项目字段的十进制 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。 请求 `{}`。
+
+|场景与输入|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":null,"requestId":"pm-demo-01","success":true}`|
+|X-Tenant-Id=invalid|400|`{"code":11006,"msg":"无效的租户 ID","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|不可访问的项目|403|`{"code":20002,"msg":"项目不存在或无权访问","data":null,"requestId":"pm-demo-01","success":false}`|
+|指定绑定副本 ID|200|`{"code":10002,"msg":"请通过全局字段绑定入口维护","data":null,"requestId":"pm-demo-01","success":false}`|
+
+#### POST /pm/status/workflow/save · 保存项目流程
+
+需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。statuses 为非空状态数组，statusCode 和 statusName 非空，isInitial、isFinal 为 0 或 1，仅一个初始状态。transitions 为方向数组，toStatus 指向其他已有状态。存在绑定时禁止覆盖工作流。 请求 `{"projectId":"{{projectId}}","typeCode":"task","statuses":[{"statusCode":"open","statusName":"待处理","isInitial":1,"isFinal":0,"transitions":[{"id":"finish","name":"完成","toStatus":"done"}]},{"statusCode":"done","statusName":"已完成","isInitial":0,"isFinal":1,"transitions":[]}]}`。
+
+|场景与输入|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":null,"requestId":"pm-demo-01","success":true}`|
+|X-Tenant-Id=invalid|400|`{"code":11006,"msg":"无效的租户 ID","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|不可访问的项目|403|`{"code":20002,"msg":"项目不存在或无权访问","data":null,"requestId":"pm-demo-01","success":false}`|
+|已绑定状态|200|`{"code":10002,"msg":"请先通过绑定入口解除全局状态","data":null,"requestId":"pm-demo-01","success":false}`|
+
+#### POST /pm/status/workflow/reset · 重置项目流程
+
+需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。存在绑定时禁止覆盖工作流。 请求 `{"projectId":"{{projectId}}","typeCode":"task"}`。
+
+|场景与输入|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":null,"requestId":"pm-demo-01","success":true}`|
+|X-Tenant-Id=invalid|400|`{"code":11006,"msg":"无效的租户 ID","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|不可访问的项目|403|`{"code":20002,"msg":"项目不存在或无权访问","data":null,"requestId":"pm-demo-01","success":false}`|
+|已绑定状态|200|`{"code":10002,"msg":"请先通过绑定入口解除全局状态","data":null,"requestId":"pm-demo-01","success":false}`|

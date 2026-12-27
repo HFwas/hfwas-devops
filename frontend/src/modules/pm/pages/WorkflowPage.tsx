@@ -1,3 +1,4 @@
+import { ProjectBinding, bindingLabels } from '../components/ProjectBindingDialog'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Ban, Info } from 'lucide-react'
 import { useParams } from 'react-router'
@@ -56,7 +57,9 @@ function Workflow({ projectId, typeCode }: { projectId: string; typeCode: string
   const locked = isSettingsDenied(toggle.error)
   return (
     <section className="flex w-full min-w-0 flex-col gap-5">
-      <SettingsHeading projectId={projectId} typeCode={typeCode} />
+      <SettingsHeading projectId={projectId} typeCode={typeCode}>
+        {!!states.length && !locked && <ProjectBinding kind="statuses" projectId={projectId} typeCode={typeCode} states={states} />}
+      </SettingsHeading>
       {query.error ? (
         <SettingsMessage error={query.error} retry={() => query.refetch()} />
       ) : !states.length && !query.isLoading ? (
@@ -91,11 +94,17 @@ function Workflow({ projectId, typeCode }: { projectId: string; typeCode: string
               </thead>
               <tbody>
                 {states.map((from) => {
+                  const stage = from.transitions?.find(t => t.id?.startsWith(from.statusCode + ':out:'))?.id.split(':')[2]
                   const active = new Set(from.transitions?.filter((t) => !t.paused).map((t) => t.toStatus))
                   return (
                     <tr key={from.statusCode}>
                       <th scope="row" className="px-5 text-left whitespace-nowrap">
                         <Pill state={from} />
+                        {stage && /^global_[0-9]+$/.test(from.statusCode) && <span className="ml-2 text-xs font-normal">
+                          全局 · {bindingLabels[stage]}
+                          {!locked && <ProjectBinding kind="statuses" projectId={projectId} typeCode={typeCode}
+                            release={{key: from.statusCode, name: from.statusName}} />}
+                        </span>}
                         {from.isInitial === 1 && <small className="ml-2 font-normal">默认</small>}
                       </th>
                       {states.map((to) => {

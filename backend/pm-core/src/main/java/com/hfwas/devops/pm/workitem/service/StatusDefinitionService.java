@@ -228,7 +228,7 @@ public class StatusDefinitionService {
                 throw new IllegalArgumentException("请为非终态「" + state.getStatusName() + "」保留至少一个出口");
             }
         }
-        saveWorkflow(projectId, typeCode, states);
+        saveBindingWorkflow(projectId, typeCode, states);
     }
 
     @Transactional
@@ -240,6 +240,20 @@ public class StatusDefinitionService {
         if (statuses == null || statuses.isEmpty()) {
             throw new IllegalArgumentException("至少需要一个状态");
         }
+        rejectBoundWorkflow(projectId, typeCode, statuses);
+        saveBindingWorkflow(projectId, typeCode, statuses);
+    }
+
+    private void rejectBoundWorkflow(Long projectId, String typeCode, List<StatusDefinitionVO> input) {
+        workItemMapper.lockProject(projectId);
+        if (input.stream().anyMatch(s -> StringUtils.trimToEmpty(s.getStatusCode()).matches("(?i)global_[0-9]+"))
+                || listByScope(projectId, typeCode).stream().anyMatch(s -> s.getStatusCode().matches("(?i)global_[0-9]+"))) {
+            throw new BizException(ResultCode.BAD_REQUEST, "请先通过绑定入口解除全局状态");
+        }
+    }
+
+    @Transactional
+    public void saveBindingWorkflow(Long projectId, String typeCode, List<StatusDefinitionVO> statuses) {
         ensureTransitionIdsAndNames(statuses);
         validateWorkflowPayload(statuses);
         requireCompatible(projectId, typeCode, statuses);
@@ -289,6 +303,7 @@ public class StatusDefinitionService {
     @Transactional
     public void resetWorkflow(Long projectId, String typeCode) {
         projectAccessGuard.assertAccess(projectId);
+        rejectBoundWorkflow(projectId, typeCode, List.of());
         var defaults = listByScope(null, typeCode);
         requireCompatible(projectId, typeCode, toVoList(defaults.isEmpty() ? defaultStatuses(typeCode) : defaults));
         statusDefinitionMapper.delete(Wrappers.<PmStatusDefinition>lambdaQuery()

@@ -36,6 +36,3409 @@
   ],
   "item": [
     {
+      "name": "项目绑定 v1.30",
+      "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。\n项目字段 definitions/available 过滤 global_ 加数字编码。definitions/save、delete、add-to-type、remove-from-type 禁止直接维护该编码。项目工作流 workflow/save、reset 禁止覆盖已绑定状态，save 也禁止伪造此编码。方向开关仍可用。沿用原接口鉴权和请求格式。",
+      "item": [
+        {
+          "name": "查询字段",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "pm-demo-01"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/project-bindings/fields/list",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/list",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":[{\"id\":\"2136394215945621505\",\"name\":\"交付结果\",\"type\":\"SELECT\",\"description\":\"交付核对\",\"options\":[\"内部\",\"外部\"],\"unavailable\":null}],\"requestId\":\"pm-demo-01\",\"success\":true}"
+            },
+            {
+              "name": "typeCode 为空",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/list",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":20006,\"msg\":\"projectId 与 typeCode 不能为空\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "缺少 Authorization",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/list",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "普通成员 token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/list",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11002,\"msg\":\"请联系项目管理员绑定\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "typeCode=missing",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/list",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"missing\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"项目未启用该事项类型\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            }
+          ]
+        },
+        {
+          "name": "绑定字段",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "pm-demo-01"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/project-bindings/fields/bind",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalFieldId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/bind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalFieldId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":true}"
+            },
+            {
+              "name": "typeCode 为空",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/bind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"\",\"definitionId\":\"{{globalFieldId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":20006,\"msg\":\"projectId 与 typeCode 不能为空\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "缺少 Authorization",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/bind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalFieldId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "普通成员 token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/bind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalFieldId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11002,\"msg\":\"请联系项目管理员绑定\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "typeCode=missing",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/bind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"missing\",\"definitionId\":\"{{globalFieldId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"项目未启用该事项类型\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "definitionId 指向异租户",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/bind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalFieldId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10003,\"msg\":\"资源不存在\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "重复绑定",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/bind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalFieldId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"字段已绑定\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            }
+          ]
+        },
+        {
+          "name": "解除字段",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "pm-demo-01"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/project-bindings/fields/unbind",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalFieldId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/unbind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalFieldId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":true}"
+            },
+            {
+              "name": "typeCode 为空",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/unbind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"\",\"definitionId\":\"{{globalFieldId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":20006,\"msg\":\"projectId 与 typeCode 不能为空\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "缺少 Authorization",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/unbind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalFieldId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "普通成员 token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/unbind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalFieldId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11002,\"msg\":\"请联系项目管理员绑定\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "typeCode=missing",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/unbind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"missing\",\"definitionId\":\"{{globalFieldId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"项目未启用该事项类型\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "definitionId 指向异租户",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/unbind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalFieldId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10003,\"msg\":\"资源不存在\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "存在依赖",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/fields/unbind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalFieldId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"已有工作项填写该字段，请先处理已有数据\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            }
+          ]
+        },
+        {
+          "name": "查询状态",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "pm-demo-01"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/project-bindings/statuses/list",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/list",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":[{\"id\":\"2136394215945621505\",\"name\":\"待确认\",\"type\":\"IN_PROGRESS\",\"description\":\"交付核对\",\"options\":[],\"unavailable\":null}],\"requestId\":\"pm-demo-01\",\"success\":true}"
+            },
+            {
+              "name": "typeCode 为空",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/list",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":20006,\"msg\":\"projectId 与 typeCode 不能为空\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "缺少 Authorization",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/list",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "普通成员 token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/list",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11002,\"msg\":\"请联系项目管理员绑定\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "typeCode=missing",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/list",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"missing\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"项目未启用该事项类型\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            }
+          ]
+        },
+        {
+          "name": "绑定状态",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "pm-demo-01"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/project-bindings/statuses/bind",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalStatusId}}\",\"fromStatus\":\"open\",\"toStatus\":\"done\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/bind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalStatusId}}\",\"fromStatus\":\"open\",\"toStatus\":\"done\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":true}"
+            },
+            {
+              "name": "typeCode 为空",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/bind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"\",\"definitionId\":\"{{globalStatusId}}\",\"fromStatus\":\"open\",\"toStatus\":\"done\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":20006,\"msg\":\"projectId 与 typeCode 不能为空\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "缺少 Authorization",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/bind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalStatusId}}\",\"fromStatus\":\"open\",\"toStatus\":\"done\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "普通成员 token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/bind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalStatusId}}\",\"fromStatus\":\"open\",\"toStatus\":\"done\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11002,\"msg\":\"请联系项目管理员绑定\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "typeCode=missing",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/bind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"missing\",\"definitionId\":\"{{globalStatusId}}\",\"fromStatus\":\"open\",\"toStatus\":\"done\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"项目未启用该事项类型\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "definitionId 指向异租户",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/bind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalStatusId}}\",\"fromStatus\":\"open\",\"toStatus\":\"done\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10003,\"msg\":\"资源不存在\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "重复绑定",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/bind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalStatusId}}\",\"fromStatus\":\"open\",\"toStatus\":\"done\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"状态已绑定\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            }
+          ]
+        },
+        {
+          "name": "解除状态",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "pm-demo-01"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/project-bindings/statuses/unbind",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalStatusId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/unbind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalStatusId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":true}"
+            },
+            {
+              "name": "typeCode 为空",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/unbind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"\",\"definitionId\":\"{{globalStatusId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":20006,\"msg\":\"projectId 与 typeCode 不能为空\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "缺少 Authorization",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/unbind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalStatusId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "普通成员 token",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/unbind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalStatusId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11002,\"msg\":\"请联系项目管理员绑定\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "typeCode=missing",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/unbind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"missing\",\"definitionId\":\"{{globalStatusId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"项目未启用该事项类型\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "definitionId 指向异租户",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/unbind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalStatusId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10003,\"msg\":\"资源不存在\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "存在依赖",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/project-bindings/statuses/unbind",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"definitionId\":\"{{globalStatusId}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"该状态存在其他流转依赖，请先调整工作流\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "项目绑定 · 既有配置入口保护",
+      "item": [
+        {
+          "name": "可添加项目字段",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "pm-demo-01"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/fields/definitions/available",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}"
+            },
+            "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。返回未加入当前类型的项目自定义字段，过滤 global_ 加数字编码。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/available",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。返回未加入当前类型的项目自定义字段，过滤 global_ 加数字编码。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":[],\"requestId\":\"pm-demo-01\",\"success\":true}"
+            },
+            {
+              "name": "X-Tenant-Id=invalid",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "invalid"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/available",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。返回未加入当前类型的项目自定义字段，过滤 global_ 加数字编码。"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11006,\"msg\":\"无效的租户 ID\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "缺少 Authorization",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/available",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。返回未加入当前类型的项目自定义字段，过滤 global_ 加数字编码。"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "不可访问的项目",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/available",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。返回未加入当前类型的项目自定义字段，过滤 global_ 加数字编码。"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":20002,\"msg\":\"项目不存在或无权访问\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            }
+          ]
+        },
+        {
+          "name": "保存项目字段",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "pm-demo-01"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/fields/definitions/save",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"definition\":{\"projectId\":\"{{projectId}}\",\"fieldKey\":\"acceptance\",\"fieldName\":\"验收结果\",\"fieldType\":\"TEXT\",\"applicableTypes\":[\"task\"]}}"
+            },
+            "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。definition 必填，projectId 为项目 ID 字符串，fieldName、fieldKey、fieldType 为非空字符串，applicableTypes 为非空类型编码数组。普通字段示例使用 TEXT，返回字段 ID。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"definition\":{\"projectId\":\"{{projectId}}\",\"fieldKey\":\"acceptance\",\"fieldName\":\"验收结果\",\"fieldType\":\"TEXT\",\"applicableTypes\":[\"task\"]}}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。definition 必填，projectId 为项目 ID 字符串，fieldName、fieldKey、fieldType 为非空字符串，applicableTypes 为非空类型编码数组。普通字段示例使用 TEXT，返回字段 ID。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":\"2136394215945621505\",\"requestId\":\"pm-demo-01\",\"success\":true}"
+            },
+            {
+              "name": "X-Tenant-Id=invalid",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "invalid"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"definition\":{\"projectId\":\"{{projectId}}\",\"fieldKey\":\"acceptance\",\"fieldName\":\"验收结果\",\"fieldType\":\"TEXT\",\"applicableTypes\":[\"task\"]}}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。definition 必填，projectId 为项目 ID 字符串，fieldName、fieldKey、fieldType 为非空字符串，applicableTypes 为非空类型编码数组。普通字段示例使用 TEXT，返回字段 ID。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11006,\"msg\":\"无效的租户 ID\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "缺少 Authorization",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"definition\":{\"projectId\":\"{{projectId}}\",\"fieldKey\":\"acceptance\",\"fieldName\":\"验收结果\",\"fieldType\":\"TEXT\",\"applicableTypes\":[\"task\"]}}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。definition 必填，projectId 为项目 ID 字符串，fieldName、fieldKey、fieldType 为非空字符串，applicableTypes 为非空类型编码数组。普通字段示例使用 TEXT，返回字段 ID。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "不可访问的项目",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"definition\":{\"projectId\":\"{{projectId}}\",\"fieldKey\":\"acceptance\",\"fieldName\":\"验收结果\",\"fieldType\":\"TEXT\",\"applicableTypes\":[\"task\"]}}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。definition 必填，projectId 为项目 ID 字符串，fieldName、fieldKey、fieldType 为非空字符串，applicableTypes 为非空类型编码数组。普通字段示例使用 TEXT，返回字段 ID。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":20002,\"msg\":\"项目不存在或无权访问\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "fieldKey=global_1",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"definition\":{\"projectId\":\"{{projectId}}\",\"fieldKey\":\"global_1\",\"fieldName\":\"验收结果\",\"fieldType\":\"TEXT\",\"applicableTypes\":[\"task\"]}}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。definition 必填，projectId 为项目 ID 字符串，fieldName、fieldKey、fieldType 为非空字符串，applicableTypes 为非空类型编码数组。普通字段示例使用 TEXT，返回字段 ID。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"请通过全局字段绑定入口维护\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            }
+          ]
+        },
+        {
+          "name": "添加到类型",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "pm-demo-01"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/fields/definitions/add-to-type",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"fieldId\":\"{{fieldId}}\"}"
+            },
+            "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。fieldId 必填，使用项目字段 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/add-to-type",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"fieldId\":\"{{fieldId}}\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。fieldId 必填，使用项目字段 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":true}"
+            },
+            {
+              "name": "X-Tenant-Id=invalid",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "invalid"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/add-to-type",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"fieldId\":\"{{fieldId}}\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。fieldId 必填，使用项目字段 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11006,\"msg\":\"无效的租户 ID\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "缺少 Authorization",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/add-to-type",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"fieldId\":\"{{fieldId}}\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。fieldId 必填，使用项目字段 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "不可访问的项目",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/add-to-type",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"fieldId\":\"{{fieldId}}\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。fieldId 必填，使用项目字段 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":20002,\"msg\":\"项目不存在或无权访问\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "指定绑定副本 ID",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/add-to-type",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"fieldId\":\"{{fieldId}}\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。fieldId 必填，使用项目字段 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"请通过全局字段绑定入口维护\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            }
+          ]
+        },
+        {
+          "name": "从类型移除",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "pm-demo-01"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/fields/definitions/remove-from-type",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"fieldId\":\"{{fieldId}}\"}"
+            },
+            "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。fieldId 必填，使用项目字段 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/remove-from-type",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"fieldId\":\"{{fieldId}}\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。fieldId 必填，使用项目字段 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":true}"
+            },
+            {
+              "name": "X-Tenant-Id=invalid",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "invalid"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/remove-from-type",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"fieldId\":\"{{fieldId}}\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。fieldId 必填，使用项目字段 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11006,\"msg\":\"无效的租户 ID\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "缺少 Authorization",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/remove-from-type",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"fieldId\":\"{{fieldId}}\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。fieldId 必填，使用项目字段 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "不可访问的项目",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/remove-from-type",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"fieldId\":\"{{fieldId}}\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。fieldId 必填，使用项目字段 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":20002,\"msg\":\"项目不存在或无权访问\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "指定绑定副本 ID",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/remove-from-type",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"fieldId\":\"{{fieldId}}\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。fieldId 必填，使用项目字段 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"请通过全局字段绑定入口维护\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            }
+          ]
+        },
+        {
+          "name": "删除项目字段",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "pm-demo-01"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/fields/definitions/delete?id={{fieldId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。必填查询参数 id 为项目字段的十进制 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/delete?id={{fieldId}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。必填查询参数 id 为项目字段的十进制 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":true}"
+            },
+            {
+              "name": "X-Tenant-Id=invalid",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "invalid"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/delete?id={{fieldId}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。必填查询参数 id 为项目字段的十进制 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11006,\"msg\":\"无效的租户 ID\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "缺少 Authorization",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/delete?id={{fieldId}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。必填查询参数 id 为项目字段的十进制 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "不可访问的项目",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/delete?id={{fieldId}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。必填查询参数 id 为项目字段的十进制 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":20002,\"msg\":\"项目不存在或无权访问\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "指定绑定副本 ID",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/fields/definitions/delete?id={{fieldId}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。必填查询参数 id 为项目字段的十进制 ID 字符串。禁止通过普通字段接口修改 global_ 加数字编码的绑定副本。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"请通过全局字段绑定入口维护\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            }
+          ]
+        },
+        {
+          "name": "保存项目流程",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "pm-demo-01"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/status/workflow/save",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"statuses\":[{\"statusCode\":\"open\",\"statusName\":\"待处理\",\"isInitial\":1,\"isFinal\":0,\"transitions\":[{\"id\":\"finish\",\"name\":\"完成\",\"toStatus\":\"done\"}]},{\"statusCode\":\"done\",\"statusName\":\"已完成\",\"isInitial\":0,\"isFinal\":1,\"transitions\":[]}]}"
+            },
+            "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。statuses 为非空状态数组，statusCode 和 statusName 非空，isInitial、isFinal 为 0 或 1，仅一个初始状态。transitions 为方向数组，toStatus 指向其他已有状态。存在绑定时禁止覆盖工作流。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/status/workflow/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"statuses\":[{\"statusCode\":\"open\",\"statusName\":\"待处理\",\"isInitial\":1,\"isFinal\":0,\"transitions\":[{\"id\":\"finish\",\"name\":\"完成\",\"toStatus\":\"done\"}]},{\"statusCode\":\"done\",\"statusName\":\"已完成\",\"isInitial\":0,\"isFinal\":1,\"transitions\":[]}]}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。statuses 为非空状态数组，statusCode 和 statusName 非空，isInitial、isFinal 为 0 或 1，仅一个初始状态。transitions 为方向数组，toStatus 指向其他已有状态。存在绑定时禁止覆盖工作流。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":true}"
+            },
+            {
+              "name": "X-Tenant-Id=invalid",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "invalid"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/status/workflow/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"statuses\":[{\"statusCode\":\"open\",\"statusName\":\"待处理\",\"isInitial\":1,\"isFinal\":0,\"transitions\":[{\"id\":\"finish\",\"name\":\"完成\",\"toStatus\":\"done\"}]},{\"statusCode\":\"done\",\"statusName\":\"已完成\",\"isInitial\":0,\"isFinal\":1,\"transitions\":[]}]}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。statuses 为非空状态数组，statusCode 和 statusName 非空，isInitial、isFinal 为 0 或 1，仅一个初始状态。transitions 为方向数组，toStatus 指向其他已有状态。存在绑定时禁止覆盖工作流。"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11006,\"msg\":\"无效的租户 ID\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "缺少 Authorization",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/status/workflow/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"statuses\":[{\"statusCode\":\"open\",\"statusName\":\"待处理\",\"isInitial\":1,\"isFinal\":0,\"transitions\":[{\"id\":\"finish\",\"name\":\"完成\",\"toStatus\":\"done\"}]},{\"statusCode\":\"done\",\"statusName\":\"已完成\",\"isInitial\":0,\"isFinal\":1,\"transitions\":[]}]}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。statuses 为非空状态数组，statusCode 和 statusName 非空，isInitial、isFinal 为 0 或 1，仅一个初始状态。transitions 为方向数组，toStatus 指向其他已有状态。存在绑定时禁止覆盖工作流。"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "不可访问的项目",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/status/workflow/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"statuses\":[{\"statusCode\":\"open\",\"statusName\":\"待处理\",\"isInitial\":1,\"isFinal\":0,\"transitions\":[{\"id\":\"finish\",\"name\":\"完成\",\"toStatus\":\"done\"}]},{\"statusCode\":\"done\",\"statusName\":\"已完成\",\"isInitial\":0,\"isFinal\":1,\"transitions\":[]}]}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。statuses 为非空状态数组，statusCode 和 statusName 非空，isInitial、isFinal 为 0 或 1，仅一个初始状态。transitions 为方向数组，toStatus 指向其他已有状态。存在绑定时禁止覆盖工作流。"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":20002,\"msg\":\"项目不存在或无权访问\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "已绑定状态",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/status/workflow/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\",\"statuses\":[{\"statusCode\":\"open\",\"statusName\":\"待处理\",\"isInitial\":1,\"isFinal\":0,\"transitions\":[{\"id\":\"finish\",\"name\":\"完成\",\"toStatus\":\"done\"}]},{\"statusCode\":\"done\",\"statusName\":\"已完成\",\"isInitial\":0,\"isFinal\":1,\"transitions\":[]}]}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。statuses 为非空状态数组，statusCode 和 statusName 非空，isInitial、isFinal 为 0 或 1，仅一个初始状态。transitions 为方向数组，toStatus 指向其他已有状态。存在绑定时禁止覆盖工作流。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"请先通过绑定入口解除全局状态\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            }
+          ]
+        },
+        {
+          "name": "重置项目流程",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              },
+              {
+                "key": "X-Request-Id",
+                "value": "pm-demo-01"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/status/workflow/reset",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}"
+            },
+            "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。存在绑定时禁止覆盖工作流。"
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/status/workflow/reset",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。存在绑定时禁止覆盖工作流。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":true}"
+            },
+            {
+              "name": "X-Tenant-Id=invalid",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "invalid"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/status/workflow/reset",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。存在绑定时禁止覆盖工作流。"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11006,\"msg\":\"无效的租户 ID\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "缺少 Authorization",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/status/workflow/reset",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。存在绑定时禁止覆盖工作流。"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "不可访问的项目",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/status/workflow/reset",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。存在绑定时禁止覆盖工作流。"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":20002,\"msg\":\"项目不存在或无权访问\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            },
+            {
+              "name": "已绑定状态",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  },
+                  {
+                    "key": "X-Request-Id",
+                    "value": "pm-demo-01"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/status/workflow/reset",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"projectId\":\"{{projectId}}\",\"typeCode\":\"task\"}"
+                },
+                "description": "需有项目访问权。请求头同项目绑定，除 delete 外无查询参数。projectId、typeCode 必填，分别为项目 ID 字符串和非空事项类型编码。存在绑定时禁止覆盖工作流。"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\":10002,\"msg\":\"请先通过绑定入口解除全局状态\",\"data\":null,\"requestId\":\"pm-demo-01\",\"success\":false}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "全局设置 v1.28",
       "description": "平台管理员或当前租户有效 tenant_admin 使用 POST，路径中 fields 表示字段、statuses 表示状态，无查询参数。请求头 Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，缺省沿用登录租户。X-Request-Id 可选，未提供时服务端生成。租户非法返回 HTTP 400，未登录 401，权限不足 403，未知定义 404。沿用统一异常映射，业务校验 HTTP 200 时仍需检查 code。\n\nlist 接收空对象，返回当前分类全部定义数组，客户端按名称过滤，每页 10 条。自定义项按 ID 降序，随后为系统项。id 为字符串，系统项以 system: 开头。system 是只读标识，author 是创建人，date 是 UTC 日期或 null，refs 是引用数。系统字段取注册表，系统状态按默认工作流状态名合并。系统类型还包括 MARKDOWN、STATUS、PRIORITY、MODULE、DATETIME、NUMBER。\n\nsave 新建省略 id，编辑必传字符串 id，返回字符串 ID。name 必填字符串，去首尾空白后 1–40 字，同租户同分类唯一。description 可选字符串，最多 200 字，默认空串。type 必填且编辑锁定。字段取 TEXT、TEXTAREA、SELECT、MULTI_SELECT、INTEGER、DECIMAL、DATE、USER、MULTI_USER，状态取 TODO、IN_PROGRESS、DONE。options 为字符串数组，两个列表类型必填、非空且选项不可重复，其余省略或空数组。10002 表示输入无效，10004 表示重名。\n\ndelete 仅需 id 字符串，成功返回 null。系统项禁止编辑或删除，引用中拒删。项目引用码采用 global_ 加定义 ID。",
       "item": [

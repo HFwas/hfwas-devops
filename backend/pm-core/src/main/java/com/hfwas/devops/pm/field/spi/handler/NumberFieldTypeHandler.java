@@ -28,6 +28,11 @@ public class NumberFieldTypeHandler extends AbstractFieldTypeHandler {
         if (raw == null) {
             return null;
         }
+        if (definition.getConfig() != null && "INTEGER".equals(definition.getConfig().get("globalType"))) {
+            var value = new java.math.BigDecimal(raw.toString());
+            if (value.stripTrailingZeros().scale() > 0) throw new IllegalArgumentException("请填写整数");
+            return value;
+        }
         if (raw instanceof Number number) {
             return number;
         }

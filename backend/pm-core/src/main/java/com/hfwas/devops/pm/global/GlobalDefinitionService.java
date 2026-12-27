@@ -28,7 +28,7 @@ public class GlobalDefinitionService {
 
     public record Input(String id, String name, String type, List<String> options, String description) {}
     public record Definition(String id, String name, String type, List<String> options, String description,
-                             boolean system, String author, String date, long refs) {}
+                             boolean system, String author, String date, int refs) {}
 
     private long tenant(String kind) {
         Long tenant = user.currentTenantId();
@@ -49,10 +49,10 @@ public class GlobalDefinitionService {
 
     private List<Definition> builtins(String kind, long tenant) {
         if ("fields".equals(kind)) {
-            Long count = db.queryForObject("""
+            Integer count = db.queryForObject("""
                     SELECT COUNT(*) FROM pm_project_issue_type t JOIN pm_project p ON p.id=t.project_id
                     WHERE p.tenant_id=? AND p.del_flag=0
-                    """, Long.class, tenant);
+                    """, Integer.class, tenant);
             return SystemFieldRegistry.definitions().stream().map(f -> new Definition(
                     "system:"+f.getFieldKey(), f.getFieldName(), f.getFieldType(), List.of(),
                     f.getFieldName(), true, "系统管理员", null, count)).toList();
@@ -65,11 +65,11 @@ public class GlobalDefinitionService {
                 GROUP BY s.status_name ORDER BY MIN(s.sort_order), MIN(s.id)
                 """, (r, i) -> new Definition("system:"+r.getString("id"), r.getString("status_name"),
                 r.getBoolean("initial_flag") ? "TODO" : r.getBoolean("finished") ? "DONE" : "IN_PROGRESS",
-                List.of(), "默认工作流", true, "系统管理员", null, r.getLong("refs")));
+                List.of(), "默认工作流", true, "系统管理员", null, r.getInt("refs")));
     }
 
     // Project definitions refer to a stable code. A display-name match alone is never a binding.
-    private Map<String,Long> references(String kind, long tenant) {
+    private Map<String,Integer> references(String kind, long tenant) {
         String sql = "fields".equals(kind) ? """
                 SELECT f.field_key, SUM(GREATEST(1, JSON_LENGTH(f.applicable_types)))
                 FROM pm_field_definition f JOIN pm_project p ON p.id=f.project_id
@@ -81,8 +81,8 @@ public class GlobalDefinitionService {
                 WHERE p.tenant_id=? AND p.del_flag=0 AND LEFT(s.status_code,7)='global_'
                 GROUP BY s.status_code
                 """;
-        Map<String,Long> refs = new HashMap<>();
-        db.query(sql, r -> { refs.put(r.getString(1).substring(7), r.getLong(2)); }, tenant);
+        Map<String,Integer> refs = new HashMap<>();
+        db.query(sql, r -> { refs.put(r.getString(1).substring(7), r.getInt(2)); }, tenant);
         return refs;
     }
 
@@ -94,13 +94,13 @@ public class GlobalDefinitionService {
                 WHERE d.tenant_id=? AND d.kind=? ORDER BY d.id DESC
                 """, (r, i) -> new Definition(r.getString("id"), r.getString("name"), r.getString("value_type"),
                 options(r.getString("options_json")), r.getString("description"), false,
-                r.getString("display_name"), r.getDate("create_time").toString(), refs.getOrDefault(r.getString("id"),0L)),
+                r.getString("display_name"), r.getDate("create_time").toString(), refs.getOrDefault(r.getString("id"),0)),
                 tenant, kind));
         rows.addAll(builtins(kind, tenant));
         return rows;
     }
 
-    private List<String> options(String value) {
+    List<String> options(String value) {
         try {
             return json.readValue(value, new TypeReference<>() {});
         } catch (JsonProcessingException ex) {

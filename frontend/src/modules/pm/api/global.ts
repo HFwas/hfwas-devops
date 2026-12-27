@@ -23,3 +23,21 @@ export const globalApi = {
   save: (kind: Dictionary, input: DefinitionInput) => post<string>(`/pm/global/${kind}/save`, input),
   remove: (kind: Dictionary, id: string) => post<void>(`/pm/global/${kind}/delete`, { id }),
 }
+
+export interface BindingScope {
+  projectId: string
+  typeCode: string
+}
+export interface BindingCandidate extends DefinitionInput {
+  id: string
+  unavailable: string | null
+}
+export const projectBindings = {
+  list: (kind: Dictionary, scope: BindingScope) =>
+    post<BindingCandidate[]>(`/pm/project-bindings/${kind}/list`, scope),
+  change: (kind: Dictionary, action: 'bind' | 'unbind', input: BindingScope & {
+    definitionId: string
+    fromStatus?: string
+    toStatus?: string
+  }) => post<void>(`/pm/project-bindings/${kind}/${action}`, input),
+}

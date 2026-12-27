@@ -55,7 +55,7 @@ class StatusDefinitionServiceTest {
         var flow = new StatusWorkflowVO();
         flow.setStatuses(List.of(a,b,c));
         doReturn(flow).when(service).getWorkflow(1L, "task");
-        doNothing().when(service).saveWorkflow(anyLong(), anyString(), anyList());
+        doNothing().when(service).saveBindingWorkflow(anyLong(), anyString(), anyList());
         service.toggleDirection(1L,"task","a","b",false);
         assertTrue(first.isPaused() && second.isPaused());
         assertThrows(IllegalArgumentException.class, () -> service.resolveTransition(flow,"a","first"));
