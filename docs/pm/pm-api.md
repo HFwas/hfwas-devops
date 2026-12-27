@@ -1,7 +1,7 @@
 # PM 模块接口文档
 
-> 版本：1.12
-> 更新日期：2026-12-26
+> 版本：1.13
+> 更新日期：2026-12-27
 > 适用范围：hfwas-devops 项目管理（PM）REST API
 
 ### 变更记录
@@ -18,6 +18,7 @@
 | 1.10 | 2026-12-26 | 按类型切换字段必填与新建显示，工作项新建校验必填项 |
 | 1.11 | 2026-12-26 | 扩展列表与搜索开关 |
 | 1.12 | 2026-12-26 | 增加字段默认值写入、字段列表 defaultValue 和布局 defaultValues |
+| 1.13 | 2026-12-27 | 全局工作项字段与状态查询、保存、删除共六个接口 |
 
 ---
 
@@ -1806,3 +1807,88 @@ try {
 |------|------|
 | [pm-design.md](./pm-design.md) | PM 模块架构与领域设计 |
 | [error-code-design.md](./error-code-design.md) | 全局错误码规范 |
+
+
+## 全局设置 v1.28
+
+平台管理员或当前租户有效 tenant_admin 使用 POST，路径中 fields 表示字段、statuses 表示状态，无查询参数。请求头 Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，缺省沿用登录租户。X-Request-Id 可选，未提供时服务端生成。租户非法返回 HTTP 400，未登录 401，权限不足 403，未知定义 404。沿用统一异常映射，业务校验 HTTP 200 时仍需检查 code。
+
+list 接收空对象，返回当前分类全部定义数组，客户端按名称过滤，每页 10 条。自定义项按 ID 降序，随后为系统项。id 为字符串，系统项以 system: 开头。system 是只读标识，author 是创建人，date 是 UTC 日期或 null，refs 是引用数。系统字段取注册表，系统状态按默认工作流状态名合并。系统类型还包括 MARKDOWN、STATUS、PRIORITY、MODULE、DATETIME、NUMBER。
+
+save 新建省略 id，编辑必传字符串 id，返回字符串 ID。name 必填字符串，去首尾空白后 1–40 字，同租户同分类唯一。description 可选字符串，最多 200 字，默认空串。type 必填且编辑锁定。字段取 TEXT、TEXTAREA、SELECT、MULTI_SELECT、INTEGER、DECIMAL、DATE、USER、MULTI_USER，状态取 TODO、IN_PROGRESS、DONE。options 为字符串数组，两个列表类型必填、非空且选项不可重复，其余省略或空数组。10002 表示输入无效，10004 表示重名。
+
+delete 仅需 id 字符串，成功返回 null。系统项禁止编辑或删除，引用中拒删。项目引用码采用 global_ 加定义 ID。
+
+### POST /pm/global/fields/list · 查询字段
+
+请求 `{}`。
+
+|场景与输入（其余同上）|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":[{"id":"2136394215945621505","name":"交付结果","type":"SELECT","options":["通过","退回"],"description":"交付核对","system":false,"author":"陈思远","date":"2026-12-27","refs":0}],"requestId":"pm-demo-01","success":true}`|
+|X-Tenant-Id=invalid|400|`{"code":11006,"msg":"无效的租户 ID","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|普通成员 token|403|`{"code":11002,"msg":"无权访问","data":null,"requestId":"pm-demo-01","success":false}`|
+
+### POST /pm/global/fields/save · 保存字段
+
+请求 `{"name":"交付结果","type":"SELECT","options":["通过","退回"],"description":"交付核对"}`。编辑时增加 `"id":"{{globalFieldId}}"`。
+
+|场景与输入（其余同上）|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":"2136394215945621505","requestId":"pm-demo-01","success":true}`|
+|X-Tenant-Id=invalid|400|`{"code":11006,"msg":"无效的租户 ID","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|普通成员 token|403|`{"code":11002,"msg":"无权访问","data":null,"requestId":"pm-demo-01","success":false}`|
+|name 为空|200|`{"code":10002,"msg":"名称必须为 1 至 40 个字符","data":null,"requestId":"pm-demo-01","success":false}`|
+|重复提交同名记录|200|`{"code":10004,"msg":"名称已存在","data":null,"requestId":"pm-demo-01","success":false}`|
+
+### POST /pm/global/fields/delete · 删除字段
+
+请求 `{"id":"{{globalFieldId}}"}`。
+
+|场景与输入（其余同上）|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":null,"requestId":"pm-demo-01","success":true}`|
+|X-Tenant-Id=invalid|400|`{"code":11006,"msg":"无效的租户 ID","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|普通成员 token|403|`{"code":11002,"msg":"无权访问","data":null,"requestId":"pm-demo-01","success":false}`|
+|id 指向已引用定义|200|`{"code":10005,"msg":"已有引用，无法删除","data":null,"requestId":"pm-demo-01","success":false}`|
+|id 指向已移除定义|404|`{"code":10003,"msg":"资源不存在","data":null,"requestId":"pm-demo-01","success":false}`|
+
+### POST /pm/global/statuses/list · 查询状态
+
+请求 `{}`。
+
+|场景与输入（其余同上）|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":[{"id":"2136394215945621505","name":"待确认","type":"TODO","options":[],"description":"交付核对","system":false,"author":"陈思远","date":"2026-12-27","refs":0}],"requestId":"pm-demo-01","success":true}`|
+|X-Tenant-Id=invalid|400|`{"code":11006,"msg":"无效的租户 ID","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|普通成员 token|403|`{"code":11002,"msg":"无权访问","data":null,"requestId":"pm-demo-01","success":false}`|
+
+### POST /pm/global/statuses/save · 保存状态
+
+请求 `{"name":"待确认","type":"TODO","options":[],"description":"交付核对"}`。编辑时增加 `"id":"{{globalStatusId}}"`。
+
+|场景与输入（其余同上）|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":"2136394215945621505","requestId":"pm-demo-01","success":true}`|
+|X-Tenant-Id=invalid|400|`{"code":11006,"msg":"无效的租户 ID","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|普通成员 token|403|`{"code":11002,"msg":"无权访问","data":null,"requestId":"pm-demo-01","success":false}`|
+|name 为空|200|`{"code":10002,"msg":"名称必须为 1 至 40 个字符","data":null,"requestId":"pm-demo-01","success":false}`|
+|重复提交同名记录|200|`{"code":10004,"msg":"名称已存在","data":null,"requestId":"pm-demo-01","success":false}`|
+
+### POST /pm/global/statuses/delete · 删除状态
+
+请求 `{"id":"{{globalStatusId}}"}`。
+
+|场景与输入（其余同上）|HTTP|完整响应|
+|---|---|---|
+|成功|200|`{"code":0,"msg":null,"data":null,"requestId":"pm-demo-01","success":true}`|
+|X-Tenant-Id=invalid|400|`{"code":11006,"msg":"无效的租户 ID","data":null,"requestId":"pm-demo-01","success":false}`|
+|缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
+|普通成员 token|403|`{"code":11002,"msg":"无权访问","data":null,"requestId":"pm-demo-01","success":false}`|
+|id 指向已引用定义|200|`{"code":10005,"msg":"已有引用，无法删除","data":null,"requestId":"pm-demo-01","success":false}`|
+|id 指向已移除定义|404|`{"code":10003,"msg":"资源不存在","data":null,"requestId":"pm-demo-01","success":false}`|

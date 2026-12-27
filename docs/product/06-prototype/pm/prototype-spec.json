@@ -1,8 +1,9 @@
 {
+  "projectBinding": {"pages": ["P08", "P09"], "overlay": "bind", "parameter": "binding", "states": ["default", "picker", "empty", "loading", "error", "permission", "invalid", "dense", "long", "dark", "bound", "unbind", "blocked"], "components": ["Button", "Dialog", "Input", "Select", "ConfirmDialog"], "acceptance": {"picker": "搜索并选择同租户自定义项", "bound": "来源可识别，禁止重复绑定", "unbind": "仅解除当前类型引用", "blocked": "有数据或规则依赖时拦截"}},
   "createDialog": {"route": "#/workbench?overlay=create", "states": ["default", "empty", "loading", "error", "permission", "invalid", "long", "dense", "discard", "dark"], "layout": ["title-editor", "fields"], "actions": ["parent", "continue", "cancel", "create"]},
   "meta": {
     "name": "pm-module-prototype",
-    "version": "1.29",
+    "version": "1.30",
     "date": "2026-12-27",
     "viewport": {
       "width": 1440,
@@ -14,7 +15,8 @@
       "docs/pm/pm-design.md",
       "docs/pm/pm-api.md",
       "docs/superpowers/features/20261225-pm-settings-menu/design.md",
-      "docs/superpowers/features/20261225-pm-field-layout/design.md"
+      "docs/superpowers/features/20261225-pm-field-layout/design.md",
+      "docs/superpowers/features/20261226-pm-type-drilldown/design.md"
     ],
     "status": "frozen",
     "tech": "React 19 + TypeScript + Vite + Tailwind CSS v4 + shadcn/ui"
@@ -48,6 +50,7 @@
     }
   },
   "shell": {
+    "globalSettingsNav": ["字段管理", "状态管理"],
     "sidebar": {
       "width": "16rem",
       "variant": "inset",
@@ -92,6 +95,9 @@
     }
   },
   "pages": [
+    {"id": "P11", "name": "字段管理", "route": "/pm/global/fields", "routeStatus": "planned", "hash": "#/global/fields", "states": ["default", "empty", "loading", "error", "permission", "invalid", "dense", "long", "dark", "new", "edit", "detail", "delete"], "components": ["PageHeader", "DataTable", "Dialog", "ConfirmDialog"], "acceptance": ["按名称搜索与分页", "系统项只读、引用保护", "自定义项增改删与校验"]},
+    {"id": "P12", "name": "状态管理", "route": "/pm/global/statuses", "routeStatus": "planned", "hash": "#/global/statuses", "states": ["default", "empty", "loading", "error", "permission", "invalid", "dense", "long", "dark", "new", "edit", "detail", "delete"], "components": ["PageHeader", "DataTable", "Dialog", "ConfirmDialog"], "acceptance": ["按名称搜索与分页", "系统项只读、引用保护", "自定义项增改删与校验"]},
+
     {
       "id": "P00",
       "name": "PM 模块总原型",
@@ -218,7 +224,8 @@
         "dense",
         "dark",
         "invalid"
-      ]
+      ],
+      "drilldown": "项目配置侧栏保留事项类型、成员与权限。P07 每行的字段配置和工作流分别进入 P08 和 P09。详情首行显示返回箭头与固定类型名，第二行仅有字段、工作流两个页签，右侧操作仅在字段页显示。切换保留类型，返回恢复本次列表搜索。"
     },
     {
       "id": "P08",
@@ -567,6 +574,11 @@
     }
   ],
   "navigation": [
+    {"source": "P00", "action": "字段管理", "to": "P11"},
+    {"source": "P00", "action": "状态管理", "to": "P12"},
+    {"source": "P01", "action": "字段管理", "to": "P11"},
+    {"source": "P01", "action": "状态管理", "to": "P12"},
+
     {
       "from": "P00",
       "action": "工作项列表",
@@ -778,6 +790,15 @@
     "workflow": "P09 行起点、列终点；对角线禁用；按类型即时启停并联动详情，非法变更不生效"
   },
   "acceptance": [
+    {"id": "AC-81", "page": "P11", "state": "default", "criterion": "按名称搜索、分页并查看详情，系统项只读"},
+    {"id": "AC-82", "page": "P11", "state": "new", "criterion": "创建后可编辑自定义项"},
+    {"id": "AC-83", "page": "P11", "state": "invalid", "criterion": "拦截空白或重复名称"},
+    {"id": "AC-84", "page": "P11", "state": "delete", "criterion": "引用项禁止删除，其他自定义项需确认删除"},
+    {"id": "AC-85", "page": "P12", "state": "default", "criterion": "按名称搜索、分页并查看详情，系统项只读"},
+    {"id": "AC-86", "page": "P12", "state": "new", "criterion": "创建后可编辑自定义项"},
+    {"id": "AC-87", "page": "P12", "state": "invalid", "criterion": "拦截空白或重复名称"},
+    {"id": "AC-88", "page": "P12", "state": "delete", "criterion": "引用项禁止删除，其他自定义项需确认删除"},
+
     {
       "id": "AC-01",
       "page": "P01",

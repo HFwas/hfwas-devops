@@ -1,8 +1,8 @@
 # PM 模块总原型
 
 > 日期：2026-12-27
-> 版本：v1.46
-> 状态：P06 v1.29 已冻结，v1.27 已冻结，P01 v1.25 已冻结，v1.21 已冻结，v1.19 已冻结，v1.18 已冻结，v1.17 已冻结，v1.15 已冻结，历史基线**已冻结**（v1.13，2026-10-24 用户确认后进入实现；v1.11 为上一基线）
+> 版本：v1.47
+> 状态：P06 v1.29 已冻结，P11/P12 v1.28 已冻结，v1.27 已冻结，v1.26 已冻结，P01 v1.25 已冻结，v1.21 已冻结，v1.19 已冻结，v1.18 已冻结，v1.17 已冻结，v1.15 已冻结，历史基线**已冻结**（v1.13，2026-10-24 用户确认后进入实现；v1.11 为上一基线）
 > 功能设计：[20261019-pm-list-config-bulk/design.md](../../../superpowers/features/20261019-pm-list-config-bulk/design.md)
 > 原型规格：[prototype-spec.md](./prototype-spec.md)
 
@@ -48,13 +48,33 @@
 | v1.35 | 2026-12-26 | P01 v1.24 常驻字段搜索和表头过滤 |
 | v1.36 | 2026-12-26 | P01 v1.25 过滤条件整行展示与值选择面板 |
 | v1.37 | 2026-12-26 | 用户确认冻结工作项列表 v1.25 |
+| v1.38 | 2026-12-26 | v1.26 事项类型下钻与双页签 |
+| v1.39 | 2026-12-26 | 用户通过 v1.26 事项类型下钻评审 |
 | v1.40 | 2026-12-27 | P01 新建工作项双栏弹窗待评审 |
 | v1.41 | 2026-12-27 | 用户确认冻结 v1.27 |
+| v1.42 | 2026-12-27 | 增加 v1.28 全局字段与状态管理，待评审 |
 | v1.43 | 2026-12-27 | P06 v1.29 父事项跳转、迭代名称与直接子工作项列表，待评审 |
 | v1.44 | 2026-12-27 | 修复侧栏底部遮挡，统一总览、导航和环境标识的版本来源 |
+| v1.45 | 2026-12-27 | 用户确认冻结 P11、P12 v1.28，进入正式开发 |
 | v1.46 | 2026-12-27 | 用户确认冻结 P06 v1.29，进入开发 |
+| v1.47 | 2026-12-27 | P08、P09 增加项目绑定全局定义 v1.30，待评审 |
 
 ---
+
+## v1.30 项目侧绑定（待评审，未冻结）
+
+[绑定全局字段](./index.html#/settings/fields?type=task&overlay=bind) · [绑定全局状态](./index.html#/settings/workflow?type=task&overlay=bind) · [功能设计](../../../superpowers/features/20261227-pm-project-binding/design.md)
+
+事项类型下搜索并选择全局自定义项。字段沿用项目开关，状态选择前后节点。已绑定和重名项禁选。ASSUMPTION：绑定保留快照；引用中禁止全局删除，有数据或流转依赖时禁止解除。
+
+画板 131–156，每页依次为 default、picker、empty、loading、error、permission、invalid、dense、long、dark、bound、unbind、blocked。默认去掉 overlay，选择器使用 overlay=bind，暗色加 theme=dark，其他场景加 binding=场景名。支持 capture=1。待产品、前端、测试评审。
+
+
+## v1.28 全局设置（已冻结）
+
+[字段管理](./index.html#/global/fields) 与 [状态管理](./index.html#/global/statuses) 共用名称搜索、分页和详情。ASSUMPTION：系统项只读，已引用项不可删除，编辑保留类型或阶段。字段列表选项按行维护。状态分待处理、进行中、已完成。刷新恢复样例。
+
+画板见 shots/ 下 P11、P12 各 13 张。默认页可加 ?capture=1，异常与数据场景用 state=empty/loading/error/permission/invalid/dense/long，暗色用 theme=dark，弹窗用 overlay=new/edit/detail/delete。2026-12-27 用户确认冻结 P11、P12 及画板 105–130。基于 8022f802 工作区，未提交。P06 v1.29 不在本次冻结范围。
 
 ## P01 v1.25 已冻结（本节优先于旧版基线）
 
@@ -329,6 +349,12 @@ A2，1440×900 @2x，沿用 DataTable、Switch，对应 Input、Select、Textare
 [选项面板](index.html#/workbench?overlay=filter&preset=picker&menu=values) · [日历](index.html#/workbench?overlay=filter&preset=picker&menu=calendar) · 画板 list-values.png、list-calendar.png。
 
 2026-12-26 用户确认 P01 v1.25，基于 0709607 工作区，未提交。index.html SHA256 为 08e2d19c7acba3e7f118c92e3387b1447261262eed12f236cb8261a8d111b83b。评审依据为前端组件核对、Chrome 原型验证及用户确认。
+
+## v1.26 事项类型下钻（已冻结）
+项目配置侧栏保留事项类型、成员与权限。P07 每行的字段配置和工作流分别进入 P08 和 P09。详情首行显示返回箭头与固定类型名，第二行仅有字段、工作流两个页签，右侧操作仅在字段页显示。切换保留类型，返回恢复本次列表搜索。
+从 `#/settings/issue-types` 进入，直达示例 `#/settings/workflow?type=test_case`。画板沿用 shots 下 P07–P09 全部状态。本节替代旧版平级导航和类型下拉规则。
+
+2026-12-26 用户通过 v1.26，基于 8022f802 工作区冻结，index.html SHA256 c555fb557b81f0acf4c09a49cbb3c251c3d4e42940559ada73a6a2f8471082ea。
 
 ## P01 新建工作项 · v1.27 已冻结
 

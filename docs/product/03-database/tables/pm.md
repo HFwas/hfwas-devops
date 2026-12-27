@@ -1,9 +1,9 @@
 # 项目管理（PM）数据字典
 
-> 日期：2026-12-26
-> 版本：v0.7
+> 日期：2026-12-27
+> 版本：v0.8
 > 状态：已完成（表级）
-> 数据来源：`backend/db-migration/src/main/resources/db/migration/V1__initial_schema.sql`、`V2__seed_system_data.sql`、`V3__pm_backend_shared_foundation.sql`、V4–V6
+> 数据来源：`backend/db-migration/src/main/resources/db/migration/V1__initial_schema.sql`、`V2__seed_system_data.sql`、`V3__pm_backend_shared_foundation.sql`、V4–V6、V9
 
 ### 变更记录
 
@@ -16,10 +16,11 @@
 | v0.5 | 2026-12-26 | 明确最后解绑后的项目字段适用范围 |
 | v0.6 | 2026-12-26 | 说明字段必填覆盖映射 |
 | v0.7 | 2026-12-26 | 记录布局 defaultValues 字段默认值映射 |
+| v0.8 | 2026-12-27 | V9 增加租户级字段与状态定义表 pm_global_definition |
 
 ---
 
-共 17 张 `pm_*` 表，另有 1 段重复的 `sys_user` 定义（见文末风险）。
+共 18 张 `pm_*` 表。
 
 ## pm_project
 
@@ -307,3 +308,49 @@ V4 为字段范围、工作流范围、选项顺序以及关联正反两向增�
 | pm_work_item_activity | item_version | BIGINT | — | 是 | NULL | 否 | 否 | 无 | 工作项版本 |
 | pm_work_item_activity | action_code | VARCHAR | 64 | 是 | NULL | 否 | 否 | 无 | 操作类别 |
 | pm_work_item_activity | request_key | VARCHAR | 96 | 是 | NULL | 否 | 否 | 无 | 请求关联标识 |
+
+## 全局设置（V9）
+
+### 1. ER 图
+
+```mermaid
+erDiagram
+  sys_tenant ||--o{ pm_global_definition : owns
+  sys_user ||--o{ pm_global_definition : creates
+```
+
+### 2. 表清单
+
+|表名|用途|写入方|租户隔离|逻辑删除|量级|保留策略|敏感数据|
+|---|---|---|---|---|---|---|---|
+|pm_global_definition|组织自定义工作项字段和状态|GlobalDefinitionService|tenant_id|否|每租户预计数百条|保留至管理员删除，无引用才允许|创建人标识、自由文本|
+
+### 3. 数据字典
+
+|序号|字段名|中文名|主/外键|索引|类型|长度/精度|空否|默认值|说明|
+|---|---|---|---|---|---|---|---|---|---|
+|1|id|主键|PK|PRIMARY|BIGINT|64 位|否|无|雪花 ID，接口按字符串传输|
+|2|tenant_id|租户|逻辑 FK|UK1.1|BIGINT|64 位|否|无|当前有效租户|
+|3|kind|分类|—|UK1.2|VARCHAR|16|否|无|字段或状态|
+|4|name|名称|—|UK1.3|VARCHAR|40|否|无|去首尾空格后同租户同分类唯一|
+|5|value_type|类型或阶段|—|—|VARCHAR|24|否|无|创建后锁定|
+|6|options_json|选项|—|—|MEDIUMTEXT|16 MiB 内|否|无|按展示顺序持久化|
+|7|description|描述|—|—|VARCHAR|200|否|空串|管理员录入的用途|
+|8|create_by|创建人|逻辑 FK|—|BIGINT|64 位|否|无|关联 sys_user.id|
+|9|create_time|创建时间|—|—|DATETIME|秒|否|无|数据库 UTC 时间|
+
+#### 枚举
+
+fields 的 value_type 为 TEXT 单行、TEXTAREA 多行、SELECT 单选、MULTI_SELECT 多选、INTEGER 整数、DECIMAL 小数、DATE 日期、USER 单用户、MULTI_USER 多用户。statuses 为 TODO 待处理、IN_PROGRESS 进行中、DONE 已完成。
+
+#### JSON
+
+options_json 为字符串数组，例如 `["核心服务","外围服务"]`。列表至少一项，去首尾空格后非空且不重复，其余类型写 `[]`。
+
+#### 敏感字段
+
+create_by 仅用于关联展示，描述、名称和选项仅授权管理员可读写，不应录入凭据。
+
+### 4. 迁移与 DDL
+
+`backend/db-migration/src/main/resources/db/migration/V9__pm_global_definition.sql`。UK1 为 uk_pm_global_name(tenant_id,kind,name)。统一 MySQL 8 + Flyway，无双模式、无历史数据转换。系统项不写入本表。自定义项由项目 field_key 或 status_code 的 `global_<id>` 关联，按租户统计。

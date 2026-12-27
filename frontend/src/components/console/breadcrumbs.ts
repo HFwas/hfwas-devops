@@ -40,6 +40,13 @@ export function resolveBreadcrumbs(pathname: string, context: BreadcrumbContext 
     return containerBreadcrumbs(pathname)
   }
 
+  if (pathname === '/pm/global/fields' || pathname === '/pm/global/statuses') {
+    return [
+      { label: '项目管理', to: '/pm/projects' },
+      { label: '全局设置' },
+      { label: pathname.endsWith('/fields') ? '字段管理' : '状态管理' },
+    ]
+  }
   if (/^\/pm\/projects\/[^/]+\/board\//.test(pathname)) {
     return [
       { label: '项目管理', to: '/pm/projects' },

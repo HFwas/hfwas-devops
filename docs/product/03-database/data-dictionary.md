@@ -1,7 +1,7 @@
 # 数据库总览与数据字典
 
-> 日期：2026-12-26
-> 版本：v0.8
+> 日期：2026-12-27
+> 版本：v0.9
 > 状态：已完成（表级；MySQL 类型与迁移基线已更新）
 > 数据来源：`backend/db-migration/src/main/resources/db/migration/*.sql`、Flyway、`application.yml`
 
@@ -17,6 +17,7 @@
 | v0.6 | 2026-12-15 | V7 本地会话及审计字段变更 |
 | v0.7 | 2026-12-25 | 清理下线产品相关引用 |
 | v0.8 | 2026-12-26 | PM pm_type_field_layout.layout_config 增加 defaultValues 映射，沿用现有 JSON，无 DDL 或新迁移 |
+| v0.9 | 2026-12-27 | V9 增加租户级字段与状态定义表 pm_global_definition |
 
 ---
 
@@ -41,8 +42,8 @@ V7__local_login.sql 新增 [sys_auth_session](tables/user.md)，sys_user.auth_so
 | 数据库 | MySQL 8（InnoDB，utf8mb4） |
 | 连接串 | `jdbc:mysql://localhost:3306/hfwas_devops?...`（环境变量 `DB_URL`） |
 | 本地数据 | MySQL `mysql-data` 卷；不再生成 `data/hfwas-devops.db` |
-| 表数量 | 43 张业务表 + `flyway_schema_history` |
-| 迁移记录表 | `flyway_schema_history`（V1 基线、V2 种子、V3 PM 基础迁移；当前 V8） |
+| 表数量 | 44 张业务表 + `flyway_schema_history` |
+| 迁移记录表 | `flyway_schema_history`（V1 基线、V2 种子、V3 PM 基础迁移；当前 V9） |
 | 事务隔离 | MySQL 默认 REPEATABLE READ |
 | 连接池 | Hikari，默认 `maximum-pool-size=20` |
 
@@ -51,7 +52,7 @@ V7__local_login.sql 新增 [sys_auth_session](tables/user.md)，sys_user.auth_so
 | 模块 | 表数 | 权威 schema 文件 | 部署副本 | 字典 |
 |------|------|------------------|----------|------|
 | 用户 / 租户 | 9 | `backend/user-core/src/main/resources/db/user-schema.sql` | `deploy/.../01-user-schema.sql` | [tables/user.md](tables/user.md) |
-| 项目管理 | 17 | `backend/db-migration/.../V1__initial_schema.sql`、`V3__pm_backend_shared_foundation.sql` | — | [tables/pm.md](tables/pm.md) |
+| 项目管理 | 18 | `backend/db-migration/.../V1__initial_schema.sql`、`V3__pm_backend_shared_foundation.sql`、`V9__pm_global_definition.sql` | — | [tables/pm.md](tables/pm.md) |
 | 图片处理 | 1 | `backend/server/src/main/resources/db/image-schema.sql` | `deploy/.../04-image-schema.sql` | [tables/image.md](tables/image.md) |
 | 流水线 | 12 | `backend/server/src/main/resources/db/pipeline-schema.sql` | `deploy/.../05-pipeline-schema.sql` | [tables/pipeline.md](tables/pipeline.md) |
 | 容器 | 2 | `backend/container-core/src/main/resources/db/container-schema.sql` | `deploy/.../06-container-schema.sql` | [tables/container.md](tables/container.md) |
@@ -69,6 +70,8 @@ V7__local_login.sql 新增 [sys_auth_session](tables/user.md)，sys_user.auth_so
 | `15-task-kind-version-visibility.sql` | 任务类型版本可见性 |
 
 ## 3. 初始化机制
+
+V9 通过 Flyway 新建租户全局工作项定义表，见 [PM 字典](tables/pm.md#全局设置v9)。
 
 数据库为 MySQL 8，统一由 **Flyway** 管理：
 

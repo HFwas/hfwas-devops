@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM 模块总原型 · v1.29</title>
+<title>PM 模块总原型 · v1.30</title>
 <style>
 :root{
   --background:oklch(1 0 0);--foreground:oklch(.141 .005 285.823);
@@ -625,8 +625,10 @@ body:not(.capture) .edit-bar{margin-right:244px}
 #filterMsg:not(:empty){padding:30px;text-align:center}
 .fd-head,.fd-tools,.fd-actions,.fd-source,.fd-search{display:flex;align-items:center;gap:12px}
 .fd-head .btn{background:var(--muted);width:32px;padding:0}
-.fd-head #configType{font-size:19px;font-weight:600;border:0;padding:0 4px;cursor:pointer;background:transparent}
-.fd-head #configType option{font-size:14px;color:var(--foreground);background:var(--card)}
+.type-tabs{display:flex;align-items:center;gap:24px}
+.type-tabs a{display:flex;align-items:center;height:44px;border-bottom:2px solid transparent;color:var(--muted-foreground);font-size:14px;text-decoration:none}
+.type-tabs a[aria-current]{border-color:var(--primary);color:var(--foreground);font-weight:600}
+.fd-tools{border-bottom:1px solid var(--border)}
 .fd-tools{justify-content:space-between;flex-wrap:wrap;margin:0 0 20px}
 .fd-actions{flex-wrap:wrap}
 .fd-search{position:relative}
@@ -779,6 +781,32 @@ body .fd-switch:disabled{opacity:.52;cursor:not-allowed}
 .pm-fields span{padding-left:6px}.pm-fields input{width:100%}
 .pm-fields hr{border:0;border-top:1px solid var(--border);margin:18px 0 24px}
 @media(max-width:960px){#createPM{width:96vw;height:94dvh}.pm-body{display:block;overflow:auto}.pm-fields{border-top:1px solid var(--border)}#createPM footer{padding:0 8px;gap:4px}}
+.dict{gap:20px}
+.dict-bar,.dict-dialog footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dict h1,.dict h2{margin:0 0 5px;font-size:18px}
+.dict small,.dict-pages,.dict-empty,.dict-tag{color:var(--muted-foreground);font-size:12px}
+#dict-search{position:relative;margin-left:auto;width:250px}
+#dict-search button{position:absolute;left:9px;top:8px;color:var(--muted-foreground)}
+#dict-search svg{width:16px;height:16px}
+#dict-search input{padding-left:32px}
+.dict-table{overflow:auto;border:1px solid var(--border);border-radius:var(--radius)}
+.dict-table table{min-width:840px}
+.dict-table tr:last-child td{border-bottom:0}
+.dict-table :is(th,td):first-child{padding-left:16px}
+.dict-name{font-weight:550;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dict-name:hover{color:var(--primary)}
+.dict-tag,.dict-stage{padding:3px 8px;background:var(--muted);border-radius:5px;font-size:12px}
+.dict-stage.stage1{color:var(--primary);background:color-mix(in oklch,currentColor 10%,transparent)}
+.dict-stage.stage2{color:var(--ok,var(--foreground));background:color-mix(in oklch,currentColor 10%,transparent)}
+.dict-pages,.dict-dialog footer{justify-content:flex-end}
+.dict-empty{text-align:center;padding:96px 0}
+.dict-dialog{margin:auto;width:min(440px,95vw);padding:24px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);color:var(--foreground);overflow-wrap:anywhere}
+.dict-dialog::backdrop{background:color-mix(in oklch,var(--foreground) 28%,transparent)}
+.dict-dialog label{display:block;margin:16px 0;font-size:13px}
+.dict-dialog label[hidden]{display:none}
+.dict-dialog label>*{display:block;margin-top:6px;color:inherit}
+.dict-dialog [role=alert]{color:var(--destructive);margin:12px 0;font-size:12px}
+.dict-dialog p{margin-top:16px}
 /* P06 · 关联工作项 */
 .rel-parent .prop-row{padding:7px 0;align-items:flex-start}
 .rel-parent .prop-label{padding-top:2px}
@@ -809,6 +837,22 @@ body .fd-switch:disabled{opacity:.52;cursor:not-allowed}
 .rel-pager{display:flex;align-items:center;justify-content:flex-end;gap:12px;border-top:1px solid var(--border);padding:8px 14px;font-size:12px;color:var(--muted-foreground)}
 .rel-pager a{color:var(--primary)}
 @media(max-width:850px){.detail-grid{grid-template-columns:minmax(0,1fr)}.detail-head{flex-wrap:wrap}.detail-side{min-width:0}}
+.binding.dict-dialog{width:min(520px,95vw);max-height:90vh;overflow:auto;font-size:13px}
+.binding p{margin:14px 0;line-height:1.6;color:var(--muted-foreground)}
+.binding-list{margin-top:12px;border:1px solid var(--border);border-radius:var(--radius);max-height:270px;overflow:auto}
+.binding-list p{text-align:center;padding:24px 8px}
+.binding-list label.binding-item{display:flex;gap:12px;align-items:center;margin:0;padding:12px;cursor:pointer}
+.binding-item+label{border-top:1px solid var(--border)}
+.binding-list label.binding-item>*{margin:0;min-width:0}
+.binding-item input{accent-color:var(--primary);flex-shrink:0}
+.binding-item small{display:block;margin-top:4px}
+.binding-item .dict-tag{margin-left:auto!important;flex-shrink:0}
+.binding-item:hover{background:var(--muted)}
+.binding-item:has(:checked){background:var(--st-progress-bg);color:var(--primary)}
+.binding-item:has(:disabled){opacity:.6;cursor:default}
+.binding-route{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.binding-route label{min-width:0;margin-bottom:0}
+.flow-grid button[data-release],.fd-table button[data-release]{color:var(--primary);font-size:12px;padding:4px}
 </style>
 </head>
 <body>
@@ -1171,7 +1215,7 @@ const ICON={
 function icon(name,cls){return '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" class="'+(cls||'')+'">'+(ICON[name]||'')+'</svg>';}
 function typeIcon(code,size){const m=TYPE_META[code]||TYPE_META.task;return '<span class="type-ico t-'+m.color+'" style="'+(size?'width:'+size+'px;height:'+size+'px':'')+'">'+icon(m.icon)+'</span>';}
 function avatar(name,av,size){return '<span class="avatar av-'+av+' '+(size||'av-sm')+'">'+name.slice(0,1)+'</span>';}
-function statusPill(s){const d=STATUS[s]||STATUS.todo;return '<span class="status '+d.cls+'"><span class="sdot"></span>'+d.label+'</span>';}
+function statusPill(s,source=STATUS){const d=source[s]||STATUS.todo;return '<span class="status '+d.cls+'"><span class="sdot"></span>'+esc(d.label)+'</span>';}
 function priorityPill(p){const d=PRIORITY[p]||PRIORITY.medium;const ic=p==='medium'?icon('equals'):icon(p==='low'?'arrowDown':'arrowUp');return '<span class="prio '+d.cls+'">'+ic+'<span>'+d.label+'</span></span>';}
 function riskPill(r){const cls=r==='高'?'risk-high':r==='中'?'risk-mid':'risk-low';return '<span class="risk '+cls+'">'+r+'</span>';}
 
@@ -1463,6 +1507,13 @@ const flowTypes=TYPES.slice(1);
 function flowType(params){
   return flowTypes.find(t=>t.code===params.get('type'))||flowTypes.find(t=>t.code==='task');
 }
+function workflowStatuses(v){
+  const model=flowStore.get(v.ty);
+  const entries=Object.entries(model?.bindings||{}).map(([key,binding])=>[key,{
+    label:model.names[key], cls:binding.stage==='已完成'?'st-done':binding.stage==='进行中'?'st-progress':'st-todo'
+  }]);
+  return {...STATUS,...Object.fromEntries(entries)};
+}
 function allowedTargets(v){
   return (flowStore.get(v.ty)?.saved||DETAIL_TRANSITIONS)[v.s]||[];
 }
@@ -1493,13 +1544,13 @@ function flowIssue(names,edges){
   return missing.length?'无法暂停：从「待办」将无法到达「'+missing.map(k=>names[k]).join('、')+'」。':'';
 }
 function matrix(type,state){
-  const {names,saved,issue}=flowModel(type,state);
+  const {names,saved,issue,bindings={}}=flowModel(type,state);
   const codes=Object.keys(names),locked=state==='permission';
-  const pill=k=>'<span class="status '+(STATUS[k]?.cls||'st-todo')+'" title="'+names[k]+'">'+names[k]+'</span>';
-  const rows=codes.map(from=>'<tr><th scope="row">'+pill(from)+(from==='todo'?'<small>默认</small>':'')+'</th>'+codes.map(to=>{
+  const pill=k=>'<span class="status '+(STATUS[k]?.cls||'st-todo')+'" title="'+esc(names[k])+'">'+esc(names[k])+'</span>';
+  const rows=codes.map(from=>'<tr><th scope="row">'+pill(from)+(bindings[from]?'<small>全局 · '+bindings[from].stage+'</small><button data-release="'+from+'" '+(locked?'disabled':'')+'>解除绑定</button>':'')+(from==='todo'?'<small>默认</small>':'')+'</th>'+codes.map(to=>{
     if(from===to)return '<td class="self" aria-label="同一状态不可流转"><span aria-hidden="true">⊘</span></td>';
     const on=saved[from].includes(to);
-    const label=names[from]+' → '+names[to];
+    const label=esc(names[from]+' → '+names[to]);
     return '<td><button role="switch" aria-checked="'+on+'" aria-label="'+label+'" data-from="'+from+'" data-to="'+to+'" title="'+label+(locked?'（只读）':on?'，点击暂停':'，点击启用')+'" '+(locked?'disabled':'')+'><span class="track"></span>'+(on?'启用':'暂停')+'</button></td>';
   }).join('')+'</tr>').join('');
   return '<div class="flow-note">'+icon('info')+(locked?'当前为只读模式，请联系项目管理员修改。':'行表示起始状态，列表示目标状态。点击开关即可启用或暂停该方向，立即生效。')+'</div>'+
@@ -1510,7 +1561,15 @@ const fieldSets=new Map();
 function fieldSetKey(type,state){
   return type.code+(['dense','long','required','switch-error','defaults','default-error','default-invalid'].includes(state)?':'+state:'');
 }
-function fieldLayout(type,state,selector,message){
+let typeSearch='';
+function typeHeading(type,active,tools=''){
+  const suffix='?type='+type.code+(currentParams().get('theme')==='dark'?'&theme=dark':'');
+  const tabs=[['fields','字段'],['workflow','工作流']].map(([key,label])=>
+    '<a href="#/settings/'+key+suffix+'"'+(active===key?' aria-current="page"':'')+'>'+label+'</a>').join('');
+  return '<div class="flow-head fd-head"><a class="btn btn-ghost" aria-label="返回事项类型" href="#/settings/issue-types'+suffix+'">'+icon('chevronLeft')+'</a><h1>'+esc(type.name)+'</h1></div>'+
+    '<div class="fd-tools"><nav class="type-tabs" aria-label="事项类型配置">'+tabs+'</nav>'+tools+'</div>';
+}
+function fieldLayout(type,state,message){
   const extra={
     task:['预估工时','estimate','数字'],bug:['严重程度','severity','单选列表'],
     requirement:['业务价值','value','单选列表'],iteration:['迭代目标','goal','多行文本'],
@@ -1545,7 +1604,7 @@ function fieldLayout(type,state,selector,message){
     ['验收标准','acceptance','多行文本',0,1,0,0,1]
   ]});
   const fields=fieldSets.get(fieldSetKey(type,state)).rows;
-  const base='#/settings/',suffix='?type='+type.code;
+
   function toggle(name,key,index,column,on,required){
     const label=name+' · '+['是否必填','新建时显示','列表显示','可搜索'][column-3];
     const reason=column>=5?'':key==='title'?'标题始终必填':key==='update_time'?'更新时间由系统生成':column===4&&required?'请先取消必填，再隐藏该字段':'';
@@ -1553,12 +1612,12 @@ function fieldLayout(type,state,selector,message){
   }
   function defaultCell([name,key,kind,,,,,,value=''],i){
     if(key==='status'||key==='update_time')return '<span class="fd-no" title="'+(key==='status'?'由工作流初态决定':'由系统生成')+'">—</span>';
-    const choices={priority:['低','中','高','紧急'],assignee_id:['陈思远','林晓宁','周明'],module_id:['交付服务','用户中心','项目管理'],release_batch:['第一批','第二批','第三批'],impact:['前端','后端','基础设施'],severity:['轻微','一般','严重','致命'],value:['低','中','高'],risk_level:['低','中','高']}[key];
+    const choices=kind.includes('用户')?['陈思远','林晓宁','周明']:fields[i][9]?.options?.split('\n').filter(Boolean).length?fields[i][9].options.split('\n'):{priority:['低','中','高','紧急'],assignee_id:['陈思远','林晓宁','周明'],module_id:['交付服务','用户中心','项目管理'],release_batch:['第一批','第二批','第三批'],impact:['前端','后端','基础设施'],severity:['轻微','一般','严重','致命'],value:['低','中','高'],risk_level:['低','中','高']}[key];
     const attr=' data-default="'+i+'" aria-label="'+esc(name)+' · 默认值"';
     const prefix=key==='assignee_id'?icon('users'):key==='priority'&&value?'<i></i>':'';
-    const multi=kind==='多选列表';
-    const control=choices&&!multi?'<select'+attr+'><option value="">未指定</option>'+choices.map(v=>'<option '+(v===value?'selected':'')+'>'+v+'</option>').join('')+'</select>':
-      multi?'<button type="button" style="width:100%;text-align:left;font-size:12px"'+attr+' data-choices="'+choices.join(',')+'">'+esc(value||'未指定')+'</button>':
+    const multi=kind==='多选列表'||kind==='多选用户';
+    const control=choices&&!multi?'<select'+attr+'><option value="">未指定</option>'+choices.map(v=>'<option '+(v===value?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>':
+      multi?'<button type="button" style="width:100%;text-align:left;font-size:12px"'+attr+' data-choices="'+esc(JSON.stringify(choices))+'" >'+esc(value||'未指定')+'</button>':
       ['多行文本','富文本'].includes(kind)?'<textarea rows="1" placeholder="未指定"'+attr+'>'+esc(value)+'</textarea>':
       '<input type="'+({'日期':'date','日期时间':'datetime-local'}[kind]||'text')+'" '+(kind==='数字'?'inputmode="decimal"':'')+' maxlength="255" placeholder="未指定"'+attr+' value="'+esc(value)+'">';
     return '<div class="fd-default">'+prefix+control+'<button type="button" aria-label="清空'+esc(name)+'默认值" title="清空默认值" data-clear="'+i+'" '+(value?'':'hidden')+'>×</button></div>';
@@ -1573,16 +1632,15 @@ function fieldLayout(type,state,selector,message){
     update_time:'系统记录的最后修改时间',risk_level:'事项的潜在风险程度',acceptance:'完成事项需满足的条件'
   }));
   function descriptionCell(key){
-    const text=descriptions.get(key);
+    const text=fields.find(row=>row[1]===key)?.[9]?.desc||descriptions.get(key);
     return '<td><span class="fd-description" title="'+esc(text)+'">'+esc(text||'—')+'</span></td>';
   }
   const rows=fields.map(([name,key,kind,req,create,list,search,custom],i)=>
-    '<tr data-name="'+esc(name)+key+'" data-create="'+create+'"><td><strong title="'+esc(name)+'">'+esc(name)+(req?'<em>*</em>':'')+'</strong><small>'+key+'</small></td><td>'+kind+'</td><td><span class="fd-source '+(custom?'custom':'')+'"><i>'+icon(custom?'sliders':'settings')+'</i>'+(custom?'自定义':'系统')+'</span></td>'+
-    descriptionCell(key)+[toggle(name,key,i,3,req,req),toggle(name,key,i,4,create,req),toggle(name,key,i,5,list,req),toggle(name,key,i,6,search,req)].map(v=>'<td>'+v+'</td>').join('')+'<td>'+defaultCell(fields[i],i)+'</td><td>'+(custom?'<button class="fd-remove" data-field="'+i+'" title="删除字段" aria-label="删除'+esc(name)+'">'+icon('trash')+'</button>':'<span class="fd-no" title="系统字段不可删除">—</span>')+'</td></tr>').join('');
-  const header='<div class="fd-head"><a class="btn btn-ghost" aria-label="返回事项类型" href="'+base+'issue-types'+suffix+'">'+icon('chevronLeft')+'</a>'+selector+(message?'':'<small>共 '+fields.length+' 个字段</small>')+'</div>';
-  const tools='<div class="fd-actions"><label class="fd-search">'+icon('search')+'<input type="search" aria-label="搜索字段" placeholder="搜索字段名称或编码"></label><button id="fdHidden" class="btn btn-outline" aria-pressed="'+(state==='hidden')+'">'+icon('filter')+'新建时隐藏 · '+fields.filter(f=>!f[4]).length+'</button><button id="fdAdd" class="btn btn-primary">'+icon('plus')+'添加字段</button></div>';
+    '<tr data-name="'+esc(name)+key+'" data-create="'+create+'"><td><strong title="'+esc(name)+'">'+esc(name)+(req?'<em>*</em>':'')+'</strong><small>'+key+'</small></td><td>'+kind+'</td><td><span class="fd-source '+(custom?'custom':'')+'"><i>'+icon(custom?'sliders':'settings')+'</i>'+(fields[i][9]?'全局':custom?'自定义':'系统')+'</span></td>'+
+    descriptionCell(key)+[toggle(name,key,i,3,req,req),toggle(name,key,i,4,create,req),toggle(name,key,i,5,list,req),toggle(name,key,i,6,search,req)].map(v=>'<td>'+v+'</td>').join('')+'<td>'+defaultCell(fields[i],i)+'</td><td>'+(fields[i][9]?'<button data-release="'+key+'" title="解除绑定">解除</button>':custom?'<button class="fd-remove" data-field="'+i+'" title="删除字段" aria-label="删除'+esc(name)+'">'+icon('trash')+'</button>':'<span class="fd-no" title="系统字段不可删除">—</span>')+'</td></tr>').join('');
+  const tools='<div class="fd-actions"><label class="fd-search">'+icon('search')+'<input type="search" aria-label="搜索字段" placeholder="搜索字段名称或编码"></label><button id="fdHidden" class="btn btn-outline" aria-pressed="'+(state==='hidden')+'">'+icon('filter')+'新建时隐藏 · '+fields.filter(f=>!f[4]).length+'</button>'+bindingButton('字段',state)+'<button id="fdAdd"  class="btn btn-primary">'+icon('plus')+'添加字段</button></div>';
   const table='<div id="fdIssue" role="alert">'+(state==='default-invalid'?'默认值必须为有效数字，已保留原值。':state==='default-error'||state==='switch-error'?'保存失败，已保留原设置，请重试。':'')+'</div><div class="fd-scroll"><table class="fd-table"><thead><tr>'+['字段名','类型','来源','描述','是否必填','新建时显示','列表显示','可搜索','默认值','操作'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table><div id="filterMsg" role="status"></div></div><dialog id="fdDialog" aria-label="字段配置"></dialog>';
-  return '<section class="pm-config">'+'<div class="fd-tools">'+header+(message?'':tools)+'</div>'+(message||table)+'</section>';
+  return '<section class="pm-config">'+typeHeading(type,'fields',message?'':tools)+(message||table)+'</section>';
 }
 function bindFieldLayout(params){
   const input=document.querySelector('.fd-search input');
@@ -1674,7 +1732,7 @@ function bindFieldLayout(params){
       display(value);
     };
     if(el.dataset.choices){
-      el.onclick=()=>open('设置默认值',el.dataset.choices.split(',').map(v=>'<label><input type="checkbox" name="choice" value="'+v+'" '+((row[8]||'').split('、').includes(v)?'checked':'')+'>'+v+'</label>').join(''),'确定',data=>{save(data.getAll('choice').join('、'))});
+      el.onclick=()=>open('设置默认值',JSON.parse(el.dataset.choices).map(raw=>{const v=esc(raw);return '<label><input type="checkbox" name="choice" value="'+v+'" '+((row[8]||'').split('、').includes(raw)?'checked':'')+'>'+v+'</label>'}).join(''),'确定',data=>{save(data.getAll('choice').join('、'))});
     }else{
       el.onchange=()=>save(el.value);
       el.onkeydown=e=>{
@@ -1726,7 +1784,6 @@ function bindFieldLayout(params){
 function pmConfig(params,entry){
   const [key,label]=entry,t=flowType(params),state=params.get('theme')==='dark'&&!params.get('state')?'dark':params.get('state');
   const flow=key==='workflow';
-  const selector=flow||key==='fields'?'<select aria-label="事项类型" id="configType">'+flowTypes.map(x=>'<option value="'+x.code+'" '+(t===x?'selected':'')+'>'+x.name+'</option>').join('')+'</select>':'';
   let body='';
   const msg={loading:'正在加载…',error:'配置读取失败',network:'网络连接失败',empty:'暂无配置'}[state]||(!flow&&state==='permission'?'无权查看'+label:'');
   if(msg)body='<div class="flow-empty">'+msg+(state==='loading'?'':'<a class="btn btn-outline" href="'+(['network','error'].includes(state)?'#/settings/'+key+'?type='+t.code:'#/workbench')+'">'+(['network','error'].includes(state)?'重试':'返回')+'</a>')+'</div>';
@@ -1740,16 +1797,18 @@ function pmConfig(params,entry){
       '<input id="configFilter" aria-label="搜索配置" placeholder="搜索名称或编码" value="'+(state==='invalid'?'项目'.repeat(41):'')+'"><div class="flow-scroll"><table class="config-table"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
       Array.from({length:state==='dense'?20:1},()=>rows.map(row=>'<tr>'+row.map((x,i)=>'<td>'+(state==='long'&&!i?x.repeat(15):x)+'</td>').join('')+'</tr>').join('')).join('')+'</tbody></table><div id="filterMsg" role="status"></div></div>';
   }
-  if(key==='fields')return fieldLayout(t,state,selector,body);
-  return '<section class="pm-config"><div class="flow-head"><h1>'+label+'</h1>'+selector+'</div>'+body+'</section>';
+  if(key==='fields')return fieldLayout(t,state,body);
+  if(flow)return '<section class="pm-config">'+typeHeading(t,key,msg?'':bindingButton('状态',state))+body+'</section>';
+  return '<section class="pm-config"><div class="flow-head"><h1>'+label+'</h1></div>'+body+'</section>';
 }
 function bindConfig(params){
   bindFieldLayout(params);
-  const select=document.getElementById('configType');
-  if(select)select.onchange=()=>go({type:select.value});
   const filter=document.getElementById('configFilter');
   if(filter){
+    const types=location.hash.startsWith('#/settings/issue-types');
+    if(types&&!filter.value)filter.value=typeSearch;
     filter.oninput=()=>{
+      if(types)typeSearch=filter.value;
       const q=filter.value.trim().toLowerCase();
       let found=0;
       document.querySelectorAll('.config-table tbody tr').forEach(row=>{
@@ -1797,7 +1856,10 @@ function sidebar(params){
       TYPES.filter(t=>t.code!=='all').map(typeItem).join('')+
     '</div>'+
     '<div class="nav-group"><div class="nav-label">配置</div>'+
-      projectSettings.map(([key,label,glyph])=>'<a class="nav-item '+(path==='#/settings/'+key?'active':'')+'" href="#/settings/'+key+'?type='+flowType(params).code+(params.get('theme')==='dark'?'&theme=dark':'')+'">'+icon(glyph)+'<span>'+label+'</span></a>').join('')+
+      projectSettings.filter(([key])=>key==='issue-types'||key==='members').map(([key,label,glyph])=>'<a class="nav-item '+((path==='#/settings/'+key||(key==='issue-types'&&['#/settings/fields','#/settings/workflow'].includes(path)))?'active':'')+'" href="#/settings/'+key+'?type='+flowType(params).code+(params.get('theme')==='dark'?'&theme=dark':'')+'">'+icon(glyph)+'<span>'+label+'</span></a>').join('')+
+    '</div>'+
+    '<div class="nav-group"><div class="nav-label">全局设置</div>'+
+      dictionaries.map(([key,label,glyph])=>'<a class="nav-item '+(path==='#/global/'+key?'active':'')+'" href="#/global/'+key+(params.get('theme')==='dark'?'?theme=dark':'')+'">'+icon(glyph)+'<span>'+label+'管理</span></a>').join('')+
     '</div>'+
     '<div class="nav-group"><div class="nav-label">更多</div>'+
       '<a class="nav-item" data-action="toast" data-msg="报表原型待建">'+icon('list')+'<span>报表</span></a>'+
@@ -1856,7 +1918,7 @@ function renderOverview(){
     '</div></section>'+
     '<aside class="ov-side"><section class="ov-panel"><h2>覆盖情况</h2>'+stat('模块页面','10 / 10',100,'green')+stat('交互弹层','13 / 13',100,'green')+stat('设计待建','4 项',55,'amber')+'<div class="ov-note">待建：看板列映射、迭代燃尽、工时、自动化规则。已有工作台与事项类型两个专题原型，可从原型资产进入。</div></section>'+
     '<section class="ov-panel"><h2>原型资产</h2><div class="ov-assets">'+asset('模块原型规格','prototype-spec.json')+asset('模块说明与画板','README.md')+asset('工作台改版原型','../../../superpowers/features/20261019-pm-workbench-redesign/prototype/index.html')+asset('事项类型原型','../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html')+asset('列表配置与批量设计','../../../superpowers/features/20261019-pm-list-config-bulk/design.md')+asset('PM 设计文档','../../../pm/pm-design.md')+asset('PM 接口文档','../../../pm/pm-api.md')+'</div></section></aside></div>'+
-    '<div class="ov-lists"><section class="ov-panel"><h2>页面<span class="hint">10 个</span></h2><div class="ov-chips">'+chip('P00','原型总览','#/overview')+chip('P01','工作项列表','#/workbench')+chip('P02','类型筛选','#/workbench?type=bug')+chip('P03','事项类型','#/settings/issue-types')+chip('P04','视图与搜索','#/settings/views')+chip('P05','批量操作配置','#/settings/bulk-actions')+projectSettings.map(([key,name],i)=>chip('P'+String(i+7).padStart(2,'0'),name,'#/settings/'+key)).join('')+'</div></section>'+
+    '<div class="ov-lists"><section class="ov-panel"><h2>页面<span class="hint">12 个</span></h2><div class="ov-chips">'+chip('P00','原型总览','#/overview')+chip('P01','工作项列表','#/workbench')+chip('P02','类型筛选','#/workbench?type=bug')+chip('P03','事项类型','#/settings/issue-types')+chip('P04','视图与搜索','#/settings/views')+chip('P05','批量操作配置','#/settings/bulk-actions')+chip('P11','全局字段管理','#/global/fields')+chip('P12','全局状态管理','#/global/statuses')+projectSettings.map(([key,name],i)=>chip('P'+String(i+7).padStart(2,'0'),name,'#/settings/'+key)).join('')+'</div></section>'+
     '<section class="ov-panel"><h2>弹层 / 抽屉<span class="hint">12 个</span></h2><div class="ov-chips">'+chip('P06','事项详情弹窗','#/workbench?detail=1')+''+chip('O01','视图配置','#/workbench?overlay=view-config')+chip('O02','批量编辑','#/workbench?state=selected&overlay=bulk-edit')+chip('O03','导入','#/workbench?overlay=import&step=upload')+chip('O04','导出','#/workbench?overlay=export')+chip('O06','动作编辑','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit')+chip('O07','筛选','#/workbench?overlay=filter')+chip('O08','删除','#/workbench?state=selected&overlay=delete&enabledActions=delete')+chip('O09','事项预览','#/workbench?overlay=preview&id=1')+chip('O10','状态流转','#/workbench?detail=1&overlay=transition')+chip('O11','放弃修改','#/workbench?detail=1&edit=1&overlay=discard')+chip('O12','删除事项','#/workbench?detail=1&overlay=delete&enabledActions=delete')+'</div></section>'+
     '<section class="ov-panel"><h2>设计已定 · 原型待建<span class="hint">4 项</span></h2><div class="ov-chips">'+chip('X01','看板列映射','../../../pm/pm-evolution-roadmap.md','todo')+chip('X02','迭代燃尽','../../../pm/pm-evolution-roadmap.md','todo')+chip('X03','工时与容量','../../../pm/pm-evolution-roadmap.md','todo')+chip('X04','自动化规则','../../../pm/pm-evolution-roadmap.md','todo')+'</div></section></div>'+
   '</div></div>';
@@ -2123,9 +2185,9 @@ function inlineEditor(field,v,item){
   const head='<div class="inline-pop-head"><span>更新'+label+'</span><span>'+(field==='status'?'工作流校验':'即时保存')+'</span></div>';
   if(field==='status'){
     const allowed=allowedTargets(v);
-    return '<div class="inline-pop" role="menu">'+head+Object.entries(STATUS).map(([k,d])=>{
+    return '<div class="inline-pop" role="menu">'+head+Object.entries(workflowStatuses(v)).map(([k,d])=>{
       const isCurrent=k===v.s, ok=isCurrent||allowed.includes(k);
-      return '<button class="inline-opt '+(isCurrent?'on':'')+'" data-action="apply-inline" data-field="status" data-value="'+k+'" '+(ok?'':'disabled')+'>'+statusPill(k)+'<span class="hint">'+(isCurrent?'当前':ok?'可流转':'工作流不允许')+'</span>'+(isCurrent?icon('checkCircle'):'')+'</button>';
+      return '<button class="inline-opt '+(isCurrent?'on':'')+'" data-action="apply-inline" data-field="status" data-value="'+k+'" '+(ok?'':'disabled')+'>'+statusPill(k,workflowStatuses(v))+'<span class="hint">'+(isCurrent?'当前':ok?'可流转':'工作流不允许')+'</span>'+(isCurrent?icon('checkCircle'):'')+'</button>';
     }).join('')+'<div class="inline-note">只展示当前工作流允许的目标状态；流转会校验必填字段与后置函数。</div></div>';
   }
   if(field==='priority'){
@@ -2224,7 +2286,7 @@ function detailPage(params){
     return '<div class="detail-page"><div class="detail-empty"><div class="state-icon" style="color:var(--destructive);background:var(--st-blocked-bg)">'+icon('alert')+'</div><h3 class="state-title">事项加载失败</h3><p class="state-desc">服务返回 HTTP 500。事项数据没有丢失，请稍后重试；若持续失败，请联系项目管理员并提供请求编号 req_a91f2c。</p><div class="state-actions"><button class="btn btn-primary" data-action="retry-detail">'+icon('refresh')+'重试</button><button class="btn btn-outline" data-action="close-detail">返回工作项</button></div></div></div>';
   }
   const allowedStatuses=[v.s].concat(allowedTargets(v));
-  const statusOptions=Object.entries(STATUS).filter(([k])=>allowedStatuses.includes(k)).map(([k,d])=>'<option value="'+k+'" '+(k===v.s?'selected':'')+'>'+d.label+'</option>').join('');
+  const statusOptions=Object.entries(workflowStatuses(v)).filter(([k])=>allowedStatuses.includes(k)).map(([k,d])=>'<option value="'+k+'" '+(k===v.s?'selected':'')+'>'+esc(d.label)+'</option>').join('');
   const priorityOptions=Object.entries(PRIORITY).map(([k,d])=>'<option value="'+k+'" '+(k===v.p?'selected':'')+'>'+d.label+'</option>').join('');
   const assigneeOptions=(OPTIONS.assignee||[]).map(o=>'<option value="'+o.v+'" '+(o.v===v.a?'selected':'')+'>'+o.l+'</option>').join('');
   const iterationOptions=(OPTIONS.iteration||[]).map(o=>({...o,l:iterationName(o.v)})).map(o=>'<option value="'+o.v+'" '+(o.v===v.it?'selected':'')+'>'+o.l+'</option>').join('');
@@ -2243,7 +2305,7 @@ function detailPage(params){
   const readProps=
     parentProperty(params,v,edit,permission,parentOptions,pop('parent'))+
     '<div class="prop-section">基本信息</div>'+
-    detailPropRow('状态','status',statusPill(v.s),'<select id="dStatus" class="select prop-select">'+statusOptions+'</select>',edit,permission,pop('status'))+
+    detailPropRow('状态','status',statusPill(v.s,workflowStatuses(v)),'<select id="dStatus" class="select prop-select">'+statusOptions+'</select>',edit,permission,pop('status'))+
     detailPropRow('优先级','priority',priorityPill(v.p),'<select id="dPriority" class="select prop-select">'+priorityOptions+'</select>',edit,permission,pop('priority'))+
     detailPropRow('类型','type','<span class="type-cell">'+typeIcon(v.ty)+TYPE_META[v.ty].label+'</span>','<select id="dType" class="select prop-select">'+typeOptions+'</select>',edit,permission,pop('type'))+
     detailPropRow('负责人','assignee','<span class="assignee">'+avatar(v.a,1)+'<span class="name">'+esc(v.a)+'</span></span>','<select id="dAssignee" class="select prop-select">'+assigneeOptions+'</select>',edit,permission,pop('assignee'))+
@@ -2279,7 +2341,7 @@ function detailPage(params){
     readonly+
     '<div class="detail-head">'+titleHtml+
       '<div class="detail-actions">'+(edit||permission?'':'<button class="btn btn-outline" data-action="open-transition">'+icon('workflow')+'状态流转</button><button class="btn btn-primary" data-action="enter-edit" data-focus="title">'+icon('pencil')+'完整编辑</button>')+(edit||permission?'':'<button class="icon-btn" data-action="delete-detail" aria-label="删除事项">'+icon('trash')+'</button>')+'</div></div>'+
-    '<div class="detail-meta">'+statusPill(v.s)+priorityPill(v.p)+'<span class="date">风险</span>'+riskPill(v.risk)+'<span class="date">更新于 '+esc(item.updated)+'</span><span class="date">·</span><span class="date">'+esc(sprint)+'</span></div>'+
+    '<div class="detail-meta">'+statusPill(v.s,workflowStatuses(v))+priorityPill(v.p)+'<span class="date">风险</span>'+riskPill(v.risk)+'<span class="date">更新于 '+esc(item.updated)+'</span><span class="date">·</span><span class="date">'+esc(sprint)+'</span></div>'+
     errorBox+
     tabBar+
     '<div class="detail-grid"><div class="detail-main">'+
@@ -2392,6 +2454,7 @@ function bindCreate(){
   };
 }
 function overlayHtml(){
+  if(currentParams().get('overlay')==='bind')return '';
   const params=currentParams(),overlay=params.get('overlay');
   if(overlay==='create')return createDialog(params);
   if(!overlay)return '';
@@ -2660,8 +2723,8 @@ function filterDialog(params){
 function transitionDialog(params){
   const item=detailItem(params);const v=detailValues(params,item);
   const allowed=allowedTargets(v);
-  return '<div class="backdrop" data-action="close-overlay"><div class="dialog sm" data-stop="1" role="dialog" aria-label="状态流转"><div class="dialog-head"><div class="info-icon">'+icon('workflow')+'</div><div><h2 class="dialog-title">状态流转</h2><div class="dialog-sub">当前状态：'+STATUS[v.s].label+' · 只展示工作流允许的目标状态</div></div><button class="close-x" data-action="close-overlay">'+icon('x')+'</button></div><div class="dialog-body">'+
-    allowed.map((s,i)=>'<label class="radio-card '+(i===0?'on':'')+'" style="margin-bottom:7px"><input type="radio" name="toStatus" value="'+s+'" '+(i===0?'checked':'')+'><span><b>'+STATUS[s].label+'</b><div class="field-help">流转后会记录到活动日志，并触发对应工作流规则。</div></span></label>').join('')+
+  return '<div class="backdrop" data-action="close-overlay"><div class="dialog sm" data-stop="1" role="dialog" aria-label="状态流转"><div class="dialog-head"><div class="info-icon">'+icon('workflow')+'</div><div><h2 class="dialog-title">状态流转</h2><div class="dialog-sub">当前状态：'+workflowStatuses(v)[v.s]?.label+' · 只展示工作流允许的目标状态</div></div><button class="close-x" data-action="close-overlay">'+icon('x')+'</button></div><div class="dialog-body">'+
+    allowed.map((s,i)=>'<label class="radio-card '+(i===0?'on':'')+'" style="margin-bottom:7px"><input type="radio" name="toStatus" value="'+s+'" '+(i===0?'checked':'')+'><span><b>'+esc(workflowStatuses(v)[s].label)+'</b><div class="field-help">流转后会记录到活动日志，并触发对应工作流规则。</div></span></label>').join('')+
     '<div class="error-box" style="border-color:var(--border);background:var(--muted);color:var(--muted-foreground);margin:10px 0 0">'+icon('info')+'<span>状态流转会校验必填字段与后置函数；失败时保留当前状态并提示原因。</span></div></div>'+
     '<div class="dialog-foot"><div class="spacer"></div><button class="btn btn-outline" data-action="close-overlay">取消</button><button class="btn btn-primary" data-action="confirm-transition">'+icon('checkCircle')+'确认流转</button></div></div></div>';
 }
@@ -2700,6 +2763,234 @@ function actionEditDialog(params){
 }
 
 /* ================= 渲染 ================= */
+const dictionaries=[
+  ['fields','字段','sliders',['单行文本','多行文本','单选列表','多选列表','整数','小数','日期','单选用户','多选用户']],
+  ['statuses','状态','workflow',['待处理','进行中','已完成']]
+];
+const catalogs=new Map();
+function globalSettings(params,[key,label,,types]){
+  const field=key==='fields', state=params.get('state'), q=params.get('q')||'';
+  const profile=['long','dense','empty'].includes(state)?state:'default';
+  const bucket=key+profile;
+  if(!catalogs.has(bucket)){
+    const seeds=field?[
+      ['标签',3,'标记工作项的业务特征','性能优化\n体验改进'],['状态',2,'由工作流控制','待处理\n进行中\n已完成'],['预计工时',5,'预计投入的小时数'],['负责人',7,'当前处理人'],['实际工时',5,'实际投入的小时数'],['迭代',2,'所属迭代','十二月迭代\n一月迭代'],['参与者',8,'参与协作的成员'],['计划完成时间',6,'计划交付日期'],['影响范围',2,'评估变更影响','单个服务\n多个服务'],['验收说明',1,'记录验收标准'],['上线窗口',6,'计划上线日期']
+    ]:[
+      ['待处理',0,'等待分配或排期'],['进行中',1,'已开始处理'],['已完成',2,'已通过验收'],['已关闭',2,'工作项已关闭'],['待评审',0,'等待产品评审'],['开发中',1,'正在开发'],['待验证',1,'等待测试回归'],['待发布',1,'等待发布窗口']
+    ];
+    const fixed=field?8:4;
+    if(state==='dense')for(let i=1;i<=80;i++)seeds.push([(field?'交付批次 ':'发布审核 ')+i,0,'跨团队交付']);
+    if(state==='long')seeds[fixed][0]='跨区域多租户交付平台生产环境上线前安全与合规评审'+label;
+    const rows=seeds.map(([name,t,desc,options=''],i)=>({id:i+1,name,type:types[t],desc,options,system:i<fixed,refs:i<fixed?7:i===fixed?2:0,author:i<fixed?'系统管理员':'林晓雨',date:i<fixed?'—':'2026-12-18'}));
+    catalogs.set(bucket,state==='empty'?[]:rows);
+  }
+  const rows=catalogs.get(bucket);
+  const matches=rows.filter(r=>r.name.toLowerCase().includes(q.toLowerCase()));
+  const pages=Math.max(1,Math.ceil(matches.length/10));
+  const page=Math.min(pages,Math.max(1,parseInt(params.get('page'))||1));
+  const denied=state==='permission';
+  const rowsHtml=matches.slice((page-1)*10,page*10).map(r=>`<tr>
+    <td><button class="dict-name" title="${esc(r.name)}" data-op="detail" data-row="${r.id}">${esc(r.name)}</button></td>
+    <td>${field?esc(r.type):'<span class="dict-stage stage'+types.indexOf(r.type)+'">'+r.type+'</span>'}</td>
+    <td>${esc(r.author)}</td><td>${r.date}</td><td title="${esc(r.desc)}">${esc(r.desc)||'—'}</td>
+    <td>${r.system?'<span class="dict-tag">系统内置</span>':`<button class="btn btn-sm btn-ghost" data-op="edit" data-row="${r.id}">编辑</button><button class="btn btn-sm btn-ghost" data-op="delete" data-row="${r.id}" ${r.refs?'disabled title="已有引用，无法删除"':''}>删除</button>`}</td></tr>`).join('');
+  const message={loading:'正在加载…',error:'加载失败，请重试',permission:'暂无权限，请联系组织管理员'}[state];
+  const html=`<section class="content dict">
+    <div class="dict-bar"><div><h1>工作项${label}</h1><small>管理当前组织下各项目共用的${label}定义</small></div>
+    ${message?'':`<form id="dict-search"><input class="input" type="search" aria-label="搜索名称" placeholder="输入${label}名称，回车查询" value="${esc(q)}"><button aria-label="搜索">${icon('search')}</button></form>
+    <button class="btn btn-primary" data-op="new">${icon('plus')}新建${label}</button>`}</div>
+    ${message?`<div class="dict-empty">${message} ${state==='error'?'<button class="btn btn-outline" data-op="reset">重试</button>':''}</div>`:`
+    <div class="dict-table"><table><thead><tr><th style="width:24%">${label}名</th><th style="width:15%">${field?'类型':'所属阶段'}</th><th style="width:14%">创建人</th><th style="width:15%">创建时间</th><th>描述</th><th style="width:120px">操作</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+    ${matches.length?'':`<div class="dict-empty">${q?'未找到匹配项 <button class="btn btn-outline" data-op="reset">清空搜索</button>':'暂无工作项'+label}</div>`}</div>
+    <div class="dict-bar dict-pages">共 ${matches.length} 条<button class="btn btn-outline" data-op="prev" ${page===1?'disabled':''}>上一页</button>${page} / ${pages}<button class="btn btn-outline" data-op="next" ${page===pages?'disabled':''}>下一页</button></div>`}
+    <dialog class="dict-dialog"></dialog></section>`;
+  function bind(){
+    if(message&&state!=='error')return;
+    const root=document.querySelector('.dict'), search=root.querySelector('#dict-search');
+    if(search){
+      const query=()=>go({q:search.querySelector('input').value.trim(),page:null});
+      search.onsubmit=e=>{e.preventDefault();query()};
+      search.querySelector('input').onsearch=query;
+    }
+    root.onclick=e=>{
+      const b=e.target.closest('[data-op]');
+      if(!b)return;
+      const op=b.dataset.op;
+      if(op==='reset')return go({state:profile==='empty'?'empty':null,q:null,page:null,overlay:null});
+      if(op==='prev'||op==='next')return go({page:page+(op==='prev'?-1:1)});
+      go({overlay:op,row:b.dataset.row});
+    };
+    if(message||denied)return;
+    const op=state==='invalid'?'new':params.get('overlay');
+    if(!['new','detail','edit','delete'].includes(op))return;
+    const item=op==='new'?null:params.has('row')?rows.find(r=>r.id===Number(params.get('row'))):op==='detail'?rows[0]:rows.find(r=>!r.system&&!r.refs);
+    const del=op==='delete', view=op==='detail';
+    if(op!=='new'&&(!item||(!view&&item.system)||(del&&item.refs)))return;
+    const dialog=root.querySelector('dialog');
+    const close=(extra={})=>go({overlay:null,row:null,state:profile==='default'?null:profile,...extra});
+    dialog.oncancel=e=>{e.preventDefault();close()};
+    dialog.innerHTML=`<form><h2>${del?'删除':view?'查看':item?'编辑':'新建'}${label}</h2>
+      ${del?`<p>确定删除${label}「${esc(item.name)}」？删除后无法恢复。</p>`:`
+      <label>${label}名称 *<input class="input" name="title" maxlength="40" value="${esc(item?.name)}" placeholder="请输入${label}名称" ${view?'readonly':''}></label>
+      <label>${field?'字段类型':'所属阶段'} *<select class="select" name="kind" ${item?'disabled':''}>${types.map(t=>'<option '+(item?.type===t?'selected':'')+'>'+t+'</option>').join('')}</select></label>
+      <label id="dict-options">列表选项 *<textarea name="optionsText" class="textarea" placeholder="每行一个选项" ${view?'readonly':''}>${esc(item?.options)}</textarea></label>
+      <label>描述<textarea class="textarea" name="description" maxlength="200" ${view?'readonly':''}>${esc(item?.desc)}</textarea></label>
+      ${item?'<small>已被 '+item.refs+' 个'+(field?'事项类型':'工作流')+'引用'+(item.system?' · 系统内置，只读':'')+'</small>':''}`}
+      <div role="alert">${state==='invalid'?'请输入'+label+'名称':''}</div>
+      <footer><button class="btn btn-outline" type="button">${view?'关闭':'取消'}</button>${view?'':'<button class="btn '+(del?'btn-danger':'btn-primary')+'">'+(del?'确认删除':'保存')+'</button>'}</footer></form>`;
+    const form=dialog.querySelector('form'), inputs=form.elements;
+    form.querySelector('[type=button]').onclick=()=>close();
+    if(!del){
+      inputs.kind.onchange=()=>{dialog.querySelector('#dict-options').hidden=!inputs.kind.value.endsWith('列表')};
+      inputs.kind.onchange();
+    }
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(view)return;
+      if(del)rows.splice(rows.indexOf(item),1);
+      else{
+        const name=inputs.title.value.trim(),type=inputs.kind.value;
+        const choices=inputs.optionsText.value.split('\n').map(x=>x.trim()).filter(Boolean);
+        const list=type.endsWith('列表');
+        const error=!name?'请输入'+label+'名称':rows.some(r=>r!==item&&r.name.toLowerCase()===name.toLowerCase())?label+'名称已存在':list&&(!choices.length||new Set(choices).size!==choices.length)?'请填写不重复的列表选项':'';
+        if(error){dialog.querySelector('[role=alert]').textContent=error;return}
+        const values={name,type,options:list?choices.join('\n'):'',desc:inputs.description.value.trim()};
+        if(item)Object.assign(item,values);
+        else rows.unshift({...values,id:Math.max(0,...rows.map(r=>r.id))+1,author:'陈思远',date:'2026-12-27',refs:0});
+      }
+      close(del?{}:{q:null,page:null});
+      toast(label+(del?'已删除':'已保存'));
+    };
+    dialog.showModal();
+  }
+  return {html,bind};
+}
+
+function bindingButton(label,state){
+  return '<button class="btn btn-outline" id="bindGlobal" '+(state==='permission'?'disabled':'')+'>'+icon('plus')+'绑定全局'+label+'</button>';
+}
+function projectBinding(params){
+  const trigger=document.querySelector('#bindGlobal');
+  if(!trigger||trigger.disabled)return;
+  const fields=currentPath()==='#/settings/fields', kind=fields?'fields':'statuses';
+  const type=flowType(params), noun=fields?'字段':'状态', scene=params.get('binding');
+  const fieldRows=fields?fieldSets.get(fieldSetKey(type,params.get('state'))).rows:null;
+  const model=fields?null:flowModel(type.code,params.get('state'));
+  const keys=()=>fields?fieldRows.map(r=>r[1]):Object.keys(model.names);
+  const names=()=>fields?fieldRows.map(r=>r[0]):Object.values(model.names);
+  const globalKey=r=>'global_'+r.id;
+  const navigate=updates=>go({binding:null,overlay:null,release:null,...updates});
+  trigger.onclick=()=>navigate({overlay:'bind'});
+  document.querySelectorAll('[data-release]').forEach(b=>b.onclick=()=>navigate({overlay:'bind',release:b.dataset.release}));
+  if(params.get('overlay')!=='bind')return;
+
+  // Reuse the global catalog so edits and reference counts survive navigation.
+  if(!catalogs.has(kind+'default'))globalSettings(new URLSearchParams(),dictionaries.find(d=>d[0]===kind));
+  const items=catalogs.get(kind+'default').filter(r=>!r.system);
+  const attach=(r,from,to)=>{
+    const key=globalKey(r);
+    if(fields)fieldRows.splice(7,0,[r.name,key,r.type,0,1,0,0,1,'',{...r}]);
+    else{
+      model.names[key]=r.name;
+      model.saved[from].push(key);
+      model.saved[key]=[to];
+      (model.bindings??={})[key]={from,to,stage:r.type};
+    }
+    r.refs++;
+  };
+  const seed=items[0];
+  if(['bound','unbind','blocked'].includes(scene)&&seed&&!keys().includes(globalKey(seed))){
+    attach(seed,'in_progress','review');
+    render();return;
+  }
+  if(scene==='bound')return;
+  const release=params.get('release')||(['unbind','blocked'].includes(scene)&&seed?globalKey(seed):'');
+  const dialog=document.createElement('dialog');
+  dialog.className='dict-dialog binding';
+  document.querySelector('.pm-config').append(dialog);
+  const title=(release?'解除绑定':'绑定全局'+noun);
+  dialog.setAttribute('aria-label',title);
+  const finish=msg=>{
+    navigate({});
+    if(msg)toast(msg);
+  };
+  dialog.oncancel=e=>{e.preventDefault();finish()};
+  const frame=(body,action='',disabled=false)=>{
+    dialog.innerHTML=`<form><h2>${title}</h2><small>云原生交付平台　/　${esc(type.name)}</small>
+      ${body}<div role="alert"></div><footer><button type="button" class="btn btn-outline">${action?'取消':'关闭'}</button>
+      ${action?`<button class="btn ${release?'btn-danger':'btn-primary'}" ${disabled?'disabled':''}>${action}</button>`:''}</footer></form>`;
+    dialog.querySelector('footer button').onclick=()=>finish();
+    dialog.showModal();
+  };
+  if(scene==='permission'){frame('<p>当前项目只读，请联系项目管理员绑定。</p>');return}
+  if(release){
+    const r=items.find(row=>globalKey(row)===release);
+    if(!r||!keys().includes(release)){frame('<p>绑定已失效，请刷新配置。</p>');return}
+    let blocked=scene==='blocked'?(fields?'已有 8 条工作项填写该字段，请先处理已有数据。':'仍有 3 条工作项处于该状态，请先流转。'):'';
+    const index=keys().indexOf(release);
+    let next;
+    if(model){
+      const {from,to}=model.bindings[release];
+      const incoming=keys().filter(k=>model.saved[k].includes(release));
+      const outgoing=model.saved[release];
+      next=Object.fromEntries(keys().filter(k=>k!==release).map(k=>[k,model.saved[k].filter(t=>t!==release)]));
+      if(incoming.some(k=>k!==from)||outgoing.some(k=>k!==to)||flowIssue(Object.fromEntries(Object.keys(next).map(k=>[k,model.names[k]])),next))
+        blocked='该状态存在其他流转依赖或解除后会造成路径中断，请先调整工作流。';
+    }
+    frame(`<p>确定从「${esc(type.name)}」解除「${esc(names()[index])}」的绑定？</p><p>${fields?'当前类型的显示配置和默认值将被移除。':'同时移除绑定时添加的两个流转方向。'}全局定义和其他类型不受影响。</p>`,'确认解除',!!blocked);
+    dialog.querySelector('[role=alert]').textContent=blocked;
+    dialog.querySelector('form').onsubmit=e=>{
+      e.preventDefault();
+      if(blocked)return;
+      if(fields)fieldRows.splice(index,1);
+      else{delete model.names[release];delete model.bindings[release];model.saved=next;model.issue=''}
+      r.refs--;
+      finish('已解除绑定');
+    };
+    return;
+  }
+  if(scene==='loading'){frame('<p>正在加载全局定义…</p>');return}
+  if(scene==='error'){
+    frame('<p>读取全局定义失败，请重试。</p>','重试');
+    dialog.querySelector('form').onsubmit=e=>{e.preventDefault();navigate({overlay:'bind'})};return;
+  }
+  const candidates=scene==='empty'?[]:items.slice();
+  if(scene==='dense')for(let i=1;i<=80;i++)candidates.push({id:100+i,name:'跨团队交付'+noun+' '+i,type:fields?'单行文本':'进行中',desc:'跨团队交付',refs:0,options:''});
+  if(scene==='long'&&seed)candidates[0]={...seed,name:'跨区域多租户交付平台生产环境上线前安全与合规评审'+noun};
+  const reason=r=>keys().includes(globalKey(r))?'已绑定':names().some(n=>n.toLowerCase()===r.name.toLowerCase())?'同名冲突':'';
+  const route=(key,text,initial)=>`<label>${text}<select class="select" name="${key}">${keys().map(k=>`<option value="${k}" ${k===initial?'selected':''}>${esc(model.names[k])}</option>`).join('')}</select></label>`;
+  frame(`<p>${fields?'绑定后默认在新建时显示，可单独调整项目内的字段配置。':'选择前后状态，新增两个流转方向，保留当前工作流。'}</p>
+    <input type="search" aria-label="搜索全局定义" placeholder="搜索全局${noun}名称" class="input">
+    <div class="binding-list"></div>
+    ${fields?'':`<div class="binding-route">${route('from','从此状态进入','in_progress')}${route('to','流转至','review')}</div>`}`,'确认绑定',!candidates.length);
+  const form=dialog.querySelector('form'), search=form.querySelector('input'), alert=form.querySelector('[role=alert]');
+  const show=()=>{
+    const hits=candidates.filter(r=>r.name.toLowerCase().includes(search.value.trim().toLowerCase()));
+    form.querySelector('.binding-list').innerHTML=hits.map(r=>`<label class="binding-item">
+      <input type="radio" name="choice" value="${r.id}" ${reason(r)?'disabled':''}>
+      <span>${esc(r.name)}<small>${esc([r.desc,r.options?.split('\n').join('、')].filter(Boolean).join(' · '))}</small></span>
+      <span class="dict-tag">${reason(r)||esc(r.type)}</span></label>`).join('')||
+      '<p>'+(candidates.length?'无匹配结果，请调整搜索词。':'暂无自定义'+noun+'，请联系组织管理员创建。')+'</p>';
+    form.querySelector('.btn-primary').disabled=!hits.some(r=>!reason(r));
+    alert.textContent='';
+  };
+  show();search.oninput=show;
+  if(scene==='invalid')alert.textContent='请选择一个全局'+noun;
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const data=new FormData(form), row=candidates.find(r=>String(r.id)===data.get('choice'));
+    if(!row||reason(row)){alert.textContent='请选择一个全局'+noun;return}
+    if(!fields&&data.get('from')===data.get('to')){alert.textContent='请选择不同的前后状态';return}
+    if(!items.includes(row)){
+      const source=items.find(r=>r.id===row.id);
+      if(source)row.name=source.name;
+      else catalogs.get(kind+'default').push(row);
+    }
+    attach(items.find(r=>r.id===row.id)||row,data.get('from'),data.get('to'));
+    finish('已绑定「'+row.name+'」');
+  };
+}
+
 function render(){
   const params=currentParams();
   document.documentElement.classList.toggle('dark',params.get('theme')==='dark');
@@ -2707,7 +2998,10 @@ function render(){
   const path=currentPath();
   let html;
   const entry=projectSettings.find(([key])=>path==='#/settings/'+key);
-  if(entry)html=shell(pmConfig(params,entry),['项目管理','云原生交付平台','配置',entry[1]]);
+  const dictionary=dictionaries.find(([key])=>path==='#/global/'+key);
+  const settings=dictionary&&globalSettings(params,dictionary);
+  if(settings)html=shell(settings.html,['项目管理','全局设置',dictionary[1]+'管理']);
+  else if(entry)html=shell(pmConfig(params,entry),['项目管理','云原生交付平台','配置',...(['fields','workflow'].includes(entry[0])?['事项类型',flowType(params).name]:[entry[1]])]);
   else if(path==='#/workbench'){
     const di=detailItem(params);
     html=shell(workbench(params),di?['项目管理','云原生交付平台','工作项',di.key]:['项目管理','云原生交付平台','工作项']);
@@ -2716,11 +3010,12 @@ function render(){
   else if(path==='#/settings/bulk-actions')html=shell(settingsActions(params),['项目管理','云原生交付平台','设置','批量操作']);
   else html=renderOverview();
   document.getElementById('app').innerHTML=html;
-  document.getElementById('overlayRoot').innerHTML=(path==='#/workbench'?detailModal(params):'')+overlayHtml();
+  document.getElementById('overlayRoot').innerHTML=settings?'':(path==='#/workbench'?detailModal(params):'')+overlayHtml();
   document.querySelector('.parent-menu')?.scrollIntoView({block:'nearest'});
   bindCreate();
-  renderProtoNav(!entry);
-  if(entry)bindConfig(params);
+  renderProtoNav(!settings&&!entry);
+  if(settings)settings.bind();
+  if(entry){bindConfig(params);projectBinding(params)}
   const menu=params.get('menu');
   if(menu==='values'||menu==='calendar'){
     const trigger=document.querySelector('.value-trigger[data-id="'+(menu==='values'?'p1':'p3')+'"]');
@@ -2963,9 +3258,9 @@ document.addEventListener('click',(e)=>{
       if(field==='status'){
         const allowed=allowedTargets(v);
         if(!allowed.includes(value)){toast('该状态流转不被工作流允许');break;}
-        logActivity(item,'将状态从「'+STATUS[v.s].label+'」改为「'+STATUS[value].label+'」');
+        logActivity(item,'将状态从「'+workflowStatuses(v)[v.s]?.label+'」改为「'+workflowStatuses(v)[value]?.label+'」');
         go({s:value,inline:null});
-        toast('状态已更新为「'+STATUS[value].label+'」，已写入操作记录');
+        toast('状态已更新为「'+workflowStatuses(v)[value]?.label+'」，已写入操作记录');
       }else if(field==='priority'){
         logActivity(item,'将优先级从「'+PRIORITY[v.p].label+'」改为「'+PRIORITY[value].label+'」');
         go({p:value,inline:null});toast('优先级已更新为「'+PRIORITY[value].label+'」，已写入操作记录');
@@ -3064,7 +3359,7 @@ document.addEventListener('click',(e)=>{
       const changes=[];
       if(next.n!==old.n)changes.push('将标题更新为「'+next.n+'」');
       if(next.d!==old.d)changes.push('更新了描述');
-      if(next.s!==old.s)changes.push('将状态从「'+STATUS[old.s].label+'」改为「'+STATUS[next.s].label+'」');
+      if(next.s!==old.s)changes.push('将状态从「'+workflowStatuses(old)[old.s]?.label+'」改为「'+workflowStatuses(old)[next.s]?.label+'」');
       if(next.p!==old.p)changes.push('将优先级从「'+PRIORITY[old.p].label+'」改为「'+PRIORITY[next.p].label+'」');
       if(next.a!==old.a)changes.push('将负责人从「'+old.a+'」改为「'+next.a+'」');
       const oldDue=old.end_time==='今天'?'2026-10-19':old.end_time;
@@ -3092,9 +3387,9 @@ document.addEventListener('click',(e)=>{
       if(!picked){toast('请选择目标状态');break;}
       const qp=currentParams();const item=detailItem(qp);const v=detailValues(qp,item);
       if(!allowedTargets(v).includes(picked.value)){toast('该流转已暂停');break;}
-      logActivity(item,'将状态从「'+STATUS[v.s].label+'」改为「'+STATUS[picked.value].label+'」');
+      logActivity(item,'将状态从「'+workflowStatuses(v)[v.s]?.label+'」改为「'+workflowStatuses(v)[picked.value]?.label+'」');
       go({s:picked.value,overlay:null});
-      toast('状态已更新为「'+STATUS[picked.value].label+'」，已写入操作记录');
+      toast('状态已更新为「'+workflowStatuses(v)[picked.value]?.label+'」，已写入操作记录');
       break;
     }
     case 'submit-comment':{
@@ -3192,7 +3487,7 @@ document.addEventListener('keydown',(e)=>{
     return;
   }
   if(e.key==='Escape'){
-    if(document.querySelector(':popover-open'))return;
+    if(document.querySelector('.dict-dialog[open],:popover-open'))return;
     if(currentParams().get('inline')){go({inline:null});return;}
     if(currentParams().get('overlay')){go({overlay:null});return;}
     const i=document.getElementById('itemSearch');if(i&&document.activeElement===i&&i.value)i.form.querySelector('[data-action=clear-search]').click();

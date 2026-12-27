@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, FolderKanban, Loader2, SlidersHorizontal, Settings2, RefreshCw, Users } from 'lucide-react'
+import { ChevronDown, FolderKanban, Loader2, SlidersHorizontal, Workflow, Settings2, RefreshCw, Users } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
@@ -78,6 +78,23 @@ export function AppSidebar({ isAdmin }: { isAdmin: boolean }) {
               </SidebarGroupContent>
             </SidebarGroup>
           ))
+        )}
+        {scope === 'pm' && (
+          <SidebarGroup>
+            <SidebarGroupLabel className={groupLabelClass}>全局设置</SidebarGroupLabel>
+            <SidebarMenu>
+              {[
+                { label: '字段管理', Icon: SlidersHorizontal, to: '/pm/global/fields' },
+                { label: '状态管理', Icon: Workflow, to: '/pm/global/statuses' },
+              ].map(({ label, Icon, to }) => (
+                <SidebarMenuItem key={to}>
+                  <SidebarMenuButton asChild isActive={pathname === to} tooltip={label} className={activeIconClass}>
+                    <Link to={to}><Icon /><span>{label}</span></Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
         )}
       </SidebarContent>
       <SidebarRail />

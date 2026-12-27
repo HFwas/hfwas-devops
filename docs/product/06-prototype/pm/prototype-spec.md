@@ -1,7 +1,7 @@
 # PM 模块总原型规格（人读版）
 
 > 日期：2026-12-27
-> 版本：v1.36
+> 版本：v1.37
 > 机器可读版本：[prototype-spec.json](./prototype-spec.json)
 > 功能设计：[20261019-pm-list-config-bulk/design.md](../../../superpowers/features/20261019-pm-list-config-bulk/design.md)
 > 关联原型：[工作台改版](../../../superpowers/features/20261019-pm-workbench-redesign/prototype/index.html)、[事项类型](../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html)
@@ -40,12 +40,31 @@
 | v1.27 | 2026-12-26 | P01 v1.24 常驻字段搜索和表头过滤 |
 | v1.28 | 2026-12-26 | P01 v1.25 过滤条件整行展示与值选择面板 |
 | v1.29 | 2026-12-26 | 用户确认冻结工作项列表 v1.25 |
+| v1.30 | 2026-12-26 | v1.26 事项类型下钻与双页签 |
+| v1.31 | 2026-12-26 | 用户通过 v1.26 事项类型下钻评审 |
 | v1.32 | 2026-12-27 | P01 新建工作项双栏弹窗待评审 |
 | v1.33 | 2026-12-27 | 记录 v1.27 冻结 |
+| v1.34 | 2026-12-27 | 增加 v1.28 全局字段与状态管理，待评审 |
 | v1.35 | 2026-12-27 | P06 v1.29 父事项跳转、迭代名称与直接子工作项列表，待评审 |
 | v1.36 | 2026-12-27 | 用户确认冻结 P06 v1.29，进入开发 |
+| v1.37 | 2026-12-27 | P08、P09 增加项目绑定全局定义 v1.30，待评审 |
 
 ---
+
+## v1.30 项目侧绑定（待评审，未冻结）
+
+[绑定全局字段](./index.html#/settings/fields?type=task&overlay=bind) · [绑定全局状态](./index.html#/settings/workflow?type=task&overlay=bind) · [功能设计](../../../superpowers/features/20261227-pm-project-binding/design.md)
+
+事项类型下搜索并选择全局自定义项。字段沿用项目开关，状态选择前后节点。已绑定和重名项禁选。ASSUMPTION：绑定保留快照；引用中禁止全局删除，有数据或流转依赖时禁止解除。
+
+画板 131–156，每页依次为 default、picker、empty、loading、error、permission、invalid、dense、long、dark、bound、unbind、blocked。默认去掉 overlay，选择器使用 overlay=bind，暗色加 theme=dark，其他场景加 binding=场景名。支持 capture=1。待产品、前端、测试评审。
+
+
+## v1.28 全局设置（待评审，未冻结）
+
+[字段管理](./index.html#/global/fields) 与 [状态管理](./index.html#/global/statuses) 共用名称搜索、分页和详情。ASSUMPTION：系统项只读，已引用项不可删除，编辑保留类型或阶段。字段列表选项按行维护。状态分待处理、进行中、已完成。刷新恢复样例。
+
+画板见 shots/ 下 P11、P12 各 13 张。默认页可加 ?capture=1，异常与数据场景用 state=empty/loading/error/permission/invalid/dense/long，暗色用 theme=dark，弹窗用 overlay=new/edit/detail/delete。等待产品、前端、测试评审。
 
 ## P01 v1.25 已冻结（本节优先于旧版基线）
 
@@ -362,6 +381,12 @@ A2，1440×900 @2x，沿用 DataTable、Switch，对应 Input、Select、Textare
 ## P01 过滤条件 v1.25（已冻结）
 
 字段、操作符和值共用一行边框，点击整个值区域可选值。枚举与负责人支持关键词搜索、单选及多选确认。截止时间支持年月切换、今天、明天与闭区间，反向选取自动按日期排序。沿用模拟今天 2026-10-19。清空后须补值或移除条件。面板使用 Popover、Command 和 Calendar 语义。
+
+## v1.26 事项类型下钻（已冻结）
+项目配置侧栏保留事项类型、成员与权限。P07 每行的字段配置和工作流分别进入 P08 和 P09。详情首行显示返回箭头与固定类型名，第二行仅有字段、工作流两个页签，右侧操作仅在字段页显示。切换保留类型，返回恢复本次列表搜索。
+从 `#/settings/issue-types` 进入，直达示例 `#/settings/workflow?type=test_case`。画板沿用 shots 下 P07–P09 全部状态。本节替代旧版平级导航和类型下拉规则。
+
+2026-12-26 用户通过 v1.26，基于 8022f802 工作区冻结，index.html SHA256 c555fb557b81f0acf4c09a49cbb3c251c3d4e42940559ada73a6a2f8471082ea。
 
 ## P01 新建工作项 · v1.27 已冻结
 
