@@ -1,6 +1,6 @@
 import { useProjectTypes } from '@/modules/pm/pages/useProjectTypes'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, FolderKanban, Loader2, SlidersHorizontal, Workflow, Users } from 'lucide-react'
+import { Bolt, ChevronDown, FolderKanban, Loader2, SlidersHorizontal, Workflow, Users } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
@@ -201,6 +201,7 @@ function ProjectMenu({ projectId, pathname }: { projectId: string; pathname: str
             {[
               { label: '事项类型', Icon: SlidersHorizontal, to: `${base}/issue-types?type=${encodeURIComponent(typeCode)}` },
               { label: '成员与权限', Icon: Users, to: `${base}/members?type=${encodeURIComponent(typeCode)}` },
+              { label: '自动化规则', Icon: Bolt, to: `${base}/automation` },
             ].map(({ label, Icon, to }) => (
               <SidebarMenuItem key={label}>
                 <SidebarMenuButton asChild isActive={pathname === to.split('?')[0] || (inTypeSettings && label === '事项类型')} tooltip={label} className={activeIconClass}>

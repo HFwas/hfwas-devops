@@ -6,6 +6,9 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
+    {"key":"automationRuleId","value":""},
+    {"key":"automationVersion","value":"0"},
+    {"key":"automationRunId","value":""},
     {"key":"globalFieldId","value":""},
     {"key":"globalStatusId","value":""},
     {"key":"fieldId","value":"2136394215945621505"},
@@ -35,6 +38,1596 @@
     }
   ],
   "item": [
+    {
+      "name": "PM 自动化规则 v1.31",
+      "description": "项目内独立规则，执行前校验版本/权限；试运行不写入。更新、启停、归档前从规则列表获取当前 version。",
+      "item": [
+        {
+          "name": "meta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/automation/meta",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/meta",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\"\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 0, \"msg\": null, \"data\": {\"writable\": true, \"currentUserId\": \"1\", \"types\": [], \"users\": []}}"
+            },
+            {
+              "name": "业务校验失败",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/meta",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\"\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 10002, \"msg\": \"参数、版本或状态无效\", \"data\": null}"
+            },
+            {
+              "name": "无权访问",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/meta",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\"\n}"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 11002, \"msg\": \"无权访问\", \"data\": null}"
+            }
+          ]
+        },
+        {
+          "name": "rules/page",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/automation/rules/page",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"pageNo\": 1,\n  \"pageSize\": 10\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/page",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"pageNo\": 1,\n  \"pageSize\": 10\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 0, \"msg\": null, \"data\": {\"records\": [], \"total\": 0, \"current\": 1, \"size\": 10, \"writable\": true}}"
+            },
+            {
+              "name": "业务校验失败",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/page",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"pageNo\": 1,\n  \"pageSize\": 10\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 10002, \"msg\": \"参数、版本或状态无效\", \"data\": null}"
+            },
+            {
+              "name": "无权访问",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/page",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"pageNo\": 1,\n  \"pageSize\": 10\n}"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 11002, \"msg\": \"无权访问\", \"data\": null}"
+            }
+          ]
+        },
+        {
+          "name": "rules/save-draft",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/automation/rules/save-draft",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/save-draft",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 0, \"msg\": null, \"data\": \"123456789012345678\"}"
+            },
+            {
+              "name": "业务校验失败",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/save-draft",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 10002, \"msg\": \"参数、版本或状态无效\", \"data\": null}"
+            },
+            {
+              "name": "无权访问",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/save-draft",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 11002, \"msg\": \"无权访问\", \"data\": null}"
+            }
+          ]
+        },
+        {
+          "name": "rules/validate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/automation/rules/validate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/validate",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 0, \"msg\": null, \"data\": null}"
+            },
+            {
+              "name": "业务校验失败",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/validate",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 10002, \"msg\": \"参数、版本或状态无效\", \"data\": null}"
+            },
+            {
+              "name": "无权访问",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/validate",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 11002, \"msg\": \"无权访问\", \"data\": null}"
+            }
+          ]
+        },
+        {
+          "name": "rules/publish",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/automation/rules/publish",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/publish",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 0, \"msg\": null, \"data\": \"123456789012345678\"}"
+            },
+            {
+              "name": "业务校验失败",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/publish",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 10002, \"msg\": \"参数、版本或状态无效\", \"data\": null}"
+            },
+            {
+              "name": "无权访问",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/publish",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 11002, \"msg\": \"无权访问\", \"data\": null}"
+            }
+          ]
+        },
+        {
+          "name": "rules/toggle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/automation/rules/toggle",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRuleId}}\",\n  \"version\": \"{{automationVersion}}\",\n  \"enabled\": false\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/toggle",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRuleId}}\",\n  \"version\": \"{{automationVersion}}\",\n  \"enabled\": false\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 0, \"msg\": null, \"data\": null}"
+            },
+            {
+              "name": "业务校验失败",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/toggle",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRuleId}}\",\n  \"version\": \"{{automationVersion}}\",\n  \"enabled\": false\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 10002, \"msg\": \"参数、版本或状态无效\", \"data\": null}"
+            },
+            {
+              "name": "无权访问",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/toggle",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRuleId}}\",\n  \"version\": \"{{automationVersion}}\",\n  \"enabled\": false\n}"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 11002, \"msg\": \"无权访问\", \"data\": null}"
+            }
+          ]
+        },
+        {
+          "name": "rules/copy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/automation/rules/copy",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRuleId}}\",\n  \"version\": \"{{automationVersion}}\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/copy",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRuleId}}\",\n  \"version\": \"{{automationVersion}}\"\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 0, \"msg\": null, \"data\": \"123456789012345679\"}"
+            },
+            {
+              "name": "业务校验失败",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/copy",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRuleId}}\",\n  \"version\": \"{{automationVersion}}\"\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 10002, \"msg\": \"参数、版本或状态无效\", \"data\": null}"
+            },
+            {
+              "name": "无权访问",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/copy",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRuleId}}\",\n  \"version\": \"{{automationVersion}}\"\n}"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 11002, \"msg\": \"无权访问\", \"data\": null}"
+            }
+          ]
+        },
+        {
+          "name": "rules/archive",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/automation/rules/archive",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRuleId}}\",\n  \"version\": \"{{automationVersion}}\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/archive",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRuleId}}\",\n  \"version\": \"{{automationVersion}}\"\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 0, \"msg\": null, \"data\": null}"
+            },
+            {
+              "name": "业务校验失败",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/archive",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRuleId}}\",\n  \"version\": \"{{automationVersion}}\"\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 10002, \"msg\": \"参数、版本或状态无效\", \"data\": null}"
+            },
+            {
+              "name": "无权访问",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/archive",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRuleId}}\",\n  \"version\": \"{{automationVersion}}\"\n}"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 11002, \"msg\": \"无权访问\", \"data\": null}"
+            }
+          ]
+        },
+        {
+          "name": "rules/dry-run",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/automation/rules/dry-run",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"itemId\": \"{{workItemId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/dry-run",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"itemId\": \"{{workItemId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 0, \"msg\": null, \"data\": {\"matched\": true, \"actions\": [{\"type\": \"field\", \"field\": \"priority\", \"value\": \"high\"}], \"message\": \"仅预览，不写入\"}}"
+            },
+            {
+              "name": "业务校验失败",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/dry-run",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"itemId\": \"{{workItemId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 10002, \"msg\": \"参数、版本或状态无效\", \"data\": null}"
+            },
+            {
+              "name": "无权访问",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/rules/dry-run",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"itemId\": \"{{workItemId}}\",\n  \"config\": {\n    \"name\": \"创建任务自动化\",\n    \"description\": \"测试\",\n    \"types\": [\n      \"task\"\n    ],\n    \"trigger\": \"created\",\n    \"triggerField\": \"priority\",\n    \"from\": \"\",\n    \"to\": \"\",\n    \"logic\": \"AND\",\n    \"conditions\": [],\n    \"actions\": [\n      {\n        \"type\": \"field\",\n        \"field\": \"priority\",\n        \"value\": \"high\"\n      }\n    ]\n  }\n}"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 11002, \"msg\": \"无权访问\", \"data\": null}"
+            }
+          ]
+        },
+        {
+          "name": "runs/page",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/automation/runs/page",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"days\": 7\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/runs/page",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"days\": 7\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 0, \"msg\": null, \"data\": {\"records\": [], \"total\": 0, \"current\": 1, \"size\": 10, \"writable\": true}}"
+            },
+            {
+              "name": "业务校验失败",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/runs/page",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"days\": 7\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 10002, \"msg\": \"参数、版本或状态无效\", \"data\": null}"
+            },
+            {
+              "name": "无权访问",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/runs/page",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"days\": 7\n}"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 11002, \"msg\": \"无权访问\", \"data\": null}"
+            }
+          ]
+        },
+        {
+          "name": "runs/detail",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/automation/runs/detail",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRunId}}\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/runs/detail",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRunId}}\"\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 0, \"msg\": null, \"data\": {\"id\": \"123456789012345679\", \"status\": \"success\", \"revision\": 1, \"steps\": []}}"
+            },
+            {
+              "name": "业务校验失败",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/runs/detail",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRunId}}\"\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 10002, \"msg\": \"参数、版本或状态无效\", \"data\": null}"
+            },
+            {
+              "name": "无权访问",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/runs/detail",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRunId}}\"\n}"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 11002, \"msg\": \"无权访问\", \"data\": null}"
+            }
+          ]
+        },
+        {
+          "name": "runs/retry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "X-Tenant-Id",
+                "value": "{{tenantId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pm/automation/runs/retry",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRunId}}\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "成功",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/runs/retry",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRunId}}\"\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 0, \"msg\": null, \"data\": null}"
+            },
+            {
+              "name": "业务校验失败",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/runs/retry",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRunId}}\"\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 10002, \"msg\": \"参数、版本或状态无效\", \"data\": null}"
+            },
+            {
+              "name": "无权访问",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "X-Tenant-Id",
+                    "value": "{{tenantId}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/pm/automation/runs/retry",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"projectId\": \"{{projectId}}\",\n  \"id\": \"{{automationRunId}}\"\n}"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\"code\": 11002, \"msg\": \"无权访问\", \"data\": null}"
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "项目绑定 v1.30",
       "description": "POST /pm/project-bindings/{kind}/{operation}，kind 为 fields 或 statuses，无查询参数。Authorization: Bearer {{token}}、Content-Type: application/json 必填，X-Tenant-Id: {{tenantId}} 可选，默认登录租户，须与项目一致。X-Request-Id 可选，省略时自动生成。需有项目访问权，且为平台管理员、有效租户管理员、项目创建者或项目 admin/owner。\n\nJSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已启用的非空事项类型编码）。list 返回当前租户自定义项，unavailable 为 null、已绑定或同名冲突。bind、unbind 还需正整数 ID 字符串 definitionId。仅状态 bind 必填 fromStatus、toStatus，取当前流程中两个不同状态编码。保留原方向并增加两个方向。字段复用本项目第一次绑定的快照，候选显示快照名称、描述及列表选项，快照名或现名冲突均禁选。全局 list 的 refs 为数字。\n\n400 表示缺少项目或类型，401 表示未登录，403 表示无管理权限，404 表示定义不在当前租户或分类中。HTTP 200 时检查 code，10002 表示禁用类型、重复绑定、同名、非法方向、存量数据或规则依赖等业务校验失败。\n项目字段 definitions/available 过滤 global_ 加数字编码。definitions/save、delete、add-to-type、remove-from-type 禁止直接维护该编码。项目工作流 workflow/save、reset 禁止覆盖已绑定状态，save 也禁止伪造此编码。方向开关仍可用。沿用原接口鉴权和请求格式。",

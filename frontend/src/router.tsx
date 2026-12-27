@@ -48,6 +48,7 @@ import { GlobalSettingsPage } from '@/modules/pm/pages/GlobalSettingsPage'
 import { BoardPage } from '@/modules/pm/pages/BoardPage'
 import { WorkItemListPage } from '@/modules/pm/pages/WorkItemListPage'
 import { SettingsPage } from '@/modules/pm/pages/SettingsPage'
+import { AutomationRulePage } from '@/modules/pm/pages/AutomationRulePage'
 import { WorkflowPage } from '@/modules/pm/pages/WorkflowPage'
 import { UserListPage } from '@/modules/user/pages/UserListPage'
 import { UserSettingsPage } from '@/modules/user/pages/UserSettingsPage'
@@ -84,6 +85,7 @@ export const router = createBrowserRouter([
           { path: 'pm/projects/:projectId/board/:typeCode', element: <BoardPage /> },
           { path: 'pm/projects/:projectId/settings/issue-types', element: <SettingsPage section="issue-types" /> },
           { path: 'pm/projects/:projectId/settings/fields/:typeCode', element: <SettingsPage section="fields" /> },
+          { path: 'pm/projects/:projectId/settings/automation', element: <AutomationRulePage /> },
           { path: 'pm/projects/:projectId/settings/members', element: <SettingsPage section="members" /> },
           { path: 'pm/projects/:projectId/settings/workflow/:typeCode', element: <WorkflowPage /> },
           { path: 'pipeline/pipelines', element: <PipelineListPage /> },

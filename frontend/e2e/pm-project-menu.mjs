@@ -75,6 +75,8 @@ async function run(name, label, route, fn, round) {
     if(path==='pm/projects/1') return ok(project)
     if(path==='pm/projects/1/access-context') return ok({projectId:'1',projectName:project.name,tenantId:'1'})
     if(path==='pm/projects/issue-types/list') return ok(types)
+    if(path==='pm/automation/meta') return ok({writable:true,currentUserId:'1',types:[],users:[]})
+    if(path==='pm/automation/rules/page') return ok({...listing([],q),writable:true})
     if(path==='pm/work-items/page') return ok(listing(rows.filter(x=>!q.typeCode||q.typeCode===x.typeCode),q))
     if(['pm/fields/definitions/list','pm/fields/definitions/catalog'].includes(path)) return ok(projectFields)
     if(path==='pm/status/workflow/options') return ok(workflow)
@@ -137,7 +139,7 @@ async function run(name, label, route, fn, round) {
 const cases = [
   ['00-menu-inventory','项目菜单完整性',root+'/items/all',async({page})=>{
     const actual=await menu(page).locator('a').evaluateAll(links=>links.map(a=>new URL(a.href).pathname).sort())
-    const expected=['/pm/projects',root+'/items/all',...enabled.map(t=>root+'/items/'+t.code),root+'/settings/issue-types',root+'/settings/members','/pm/global/fields','/pm/global/statuses'].sort()
+    const expected=['/pm/projects',root+'/items/all',...enabled.map(t=>root+'/items/'+t.code),root+'/settings/issue-types',root+'/settings/members',root+'/settings/automation','/pm/global/fields','/pm/global/statuses'].sort()
     assert.deepEqual(actual,expected,'侧栏新增或缺漏菜单，请同步维护测试')
     await expect(menuLink(page,root+'/items/disabled')).toHaveCount(0)
     await expect(menuLink(page,root+'/items/all')).toContainText(String(enabled.length))
@@ -208,6 +210,9 @@ const cases = [
       await expect(matrix).toBeVisible()
     }],
   ]),
+  ['settings-automation','自动化规则',root+'/settings/automation',async({page,clickMenu,shot})=>{
+    await clickMenu(root+'/settings/automation');await expect(heading(page,'自动化规则')).toBeVisible();await expect(main(page).getByText('暂无自动化规则')).toBeVisible();await shot('automation-empty')
+  }],
   ['settings-members','成员与权限',root+'/settings/members',async({page,clickMenu,shot})=>{
     await clickMenu(root+'/settings/members')
     await expect(heading(page,'成员与权限')).toBeVisible()

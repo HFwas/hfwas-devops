@@ -1,7 +1,7 @@
 # PM 模块总原型规格（人读版）
 
 > 日期：2026-12-27
-> 版本：v1.38
+> 版本：v1.40
 > 机器可读版本：[prototype-spec.json](./prototype-spec.json)
 > 功能设计：[20261019-pm-list-config-bulk/design.md](../../../superpowers/features/20261019-pm-list-config-bulk/design.md)
 > 关联原型：[工作台改版](../../../superpowers/features/20261019-pm-workbench-redesign/prototype/index.html)、[事项类型](../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html)
@@ -49,8 +49,26 @@
 | v1.36 | 2026-12-27 | 用户确认冻结 P06 v1.29，进入开发 |
 | v1.37 | 2026-12-27 | P08、P09 增加项目绑定全局定义 v1.30，待评审 |
 | v1.38 | 2026-12-27 | 同步 P08、P09 项目绑定与 P11、P12 全局设置冻结记录 |
+| v1.39 | 2026-12-27 | 项目独立自动化规则，包含启停、草稿、发布、试运行、日志与详情 |
+| v1.40 | 2026-12-27 | 用户明确要求按 v1.31 原型修改业务代码，冻结 v1.31 |
 
 ---
+
+## v1.31 自动化规则（已冻结）
+
+[规则列表](./index.html#/settings/automation) · [新建](./index.html#/settings/automation?overlay=new) · [编辑](./index.html#/settings/automation?overlay=edit&aid=101) · [编辑动作](./index.html#/settings/automation?overlay=edit&aid=101&scroll=bottom) · [执行日志](./index.html#/settings/automation?atab=logs) · [运行详情](./index.html#/settings/automation?atab=logs&overlay=run&aid=1007) · [功能设计](../../../superpowers/features/20261227-pm-automation/design.md)
+
+P13 独立项目规则列表：名称、适用类型和触发器、启用状态/发布版本、最近执行、负责人/更新时间、操作。搜索、事项类型/状态/事件筛选、分页；新建/编辑采用四区表单（基本信息、当、如果、那么），支持 AND/OR 平面条件、顺序动作、草稿、试运行、确认发布、启停、复制、归档与未保存确认。P14 执行日志独立页签：筛选规则、事件、运行状态、工作项/运行编号、相对时间范围，详情右侧抽屉展示固定版本、触发/执行身份、耗时、步骤及脱敏错误；失败步骤仅在可重试且规则开启时操作。均为 mock 演示，不调用业务接口；刷新恢复样例。嵌套条件、多种字段、完整权限及后台执行属于后续服务实现契约。
+
+| 画板 | 场景 | Hash 参数（相对 #/settings/automation） |
+|---|---|---|
+| 157–166 | P13 默认、空、加载、失败、网络、无权限、只读、密集、长文本、暗色 | 空、state=empty/loading/error/network/permission/readonly/dense/long、theme=dark |
+| 167–175 | 新建、编辑、校验、发布确认、试运行、停用、启用、归档、放弃 | overlay=new/edit；state=invalid；review=publish/trial/discard；overlay=disable/enable/archive |
+| 176–184 | P14 默认、空、加载、失败、网络、无权限、密集、长文本、暗色 | atab=logs + 共用 state/theme |
+| 185–190 | 部分成功、成功、失败、跳过、运行中、只读详情 | atab=logs&overlay=run&aid=1007/1006/1004/1005/1002；只读加 state=readonly |
+| 191–192 | 动作配置、启停失败 | overlay=edit&aid=101&scroll=bottom；state=toggle-error |
+
+统一截图 1440×900 @2x，capture=1。P13/P14 是新增评审范围，旧页面冻结记录不变；用户已确认进入生产实现；冻结基线为当前工作区 v1.31，尚未提交 Git。
 
 ## v1.30 项目侧绑定（已冻结）
 

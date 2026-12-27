@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PM 模块总原型 · v1.30</title>
+<title>PM 模块总原型 · v1.31</title>
 <style>
 :root{
   --background:oklch(1 0 0);--foreground:oklch(.141 .005 285.823);
@@ -853,6 +853,100 @@ body .fd-switch:disabled{opacity:.52;cursor:not-allowed}
 .binding-route{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .binding-route label{min-width:0;margin-bottom:0}
 .flow-grid button[data-release],.fd-table button[data-release]{color:var(--primary);font-size:12px;padding:4px}
+
+/* P13/P14 · PM 自动化规则：沿用控制台 token / table / form / switch */
+.auto-page{gap:16px;min-height:0;padding:24px 28px}
+.auto-page .page-title{font-size:19px}
+.auto-page .views-row{margin:0}
+.auto-page .toolbar{gap:8px;flex-wrap:wrap}
+.auto-search{display:flex;align-items:center;gap:7px;width:min(280px,100%);border:1px solid var(--input);border-radius:6px;padding:0 10px;height:34px;background:var(--card);color:var(--muted-foreground)}
+.auto-search input{width:100%;border:0;background:transparent;outline:none;font-size:12.5px}
+.auto-search:focus-within{border-color:var(--ring);box-shadow:0 0 0 2px color-mix(in oklch,var(--ring) 15%,transparent)}
+.auto-filter{width:auto;min-width:132px;height:34px}
+.auto-table-wrap{border:1px solid var(--border);border-radius:var(--radius);overflow:auto;min-height:180px;max-height:calc(100dvh - 285px)}
+.auto-table{min-width:1000px;table-layout:fixed}
+.auto-table th{height:40px;position:sticky;top:0;z-index:1}
+.auto-table :is(td,th){padding-inline:14px}
+.auto-table td{height:67px;padding-block:9px;border-bottom:1px solid var(--border);vertical-align:middle;overflow:hidden}
+.auto-table tr:last-child td{border-bottom:0}
+.auto-primary-text{font-weight:600;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+button.auto-primary-text:hover,.auto-link:hover{text-decoration:underline;text-underline-offset:3px;color:var(--primary)}
+.auto-muted{color:var(--muted-foreground);font-size:11.5px;line-height:1.5}
+.auto-sub{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auto-tags,.auto-inline{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.auto-tag{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:5px;padding:2px 6px;white-space:nowrap;font-size:11px;color:var(--muted-foreground)}
+.auto-state{display:inline-flex;align-items:center;gap:5px;border-radius:5px;font-size:11.5px;padding:3px 7px;white-space:nowrap}
+.auto-state:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.auto-on{color:var(--st-done);background:var(--st-done-bg)}
+.auto-off{color:var(--muted-foreground);background:var(--muted)}
+.auto-running{color:var(--st-progress);background:var(--st-progress-bg)}
+.auto-warn{color:var(--st-review);background:var(--st-review-bg)}
+.auto-bad{color:var(--st-blocked);background:var(--st-blocked-bg)}
+.auto-link{color:var(--primary);text-align:left}
+.auto-table .btn{padding:0 5px;font-size:12px}
+.auto-cell-actions{display:flex;gap:3px;align-items:center;white-space:nowrap}
+.auto-cell-actions button{color:var(--primary)}
+.auto-cell-actions button[disabled]{color:var(--muted-foreground)}
+.auto-toggle{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.auto-pager{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:12px;color:var(--muted-foreground)}
+.auto-empty{min-height:300px;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;color:var(--muted-foreground);padding:24px}
+.auto-empty>svg{width:36px;height:36px;color:var(--muted-foreground)}
+.auto-empty h3{margin:0;color:var(--foreground);font-size:15px}
+.auto-info{display:flex;align-items:flex-start;gap:9px;padding:12px 14px;border:1px solid var(--border);background:var(--muted);border-radius:6px;color:var(--muted-foreground);font-size:12px}
+.auto-info svg{margin-top:2px}
+.auto-dialog{border:1px solid var(--border);border-radius:10px;background:var(--background);color:var(--foreground);width:min(960px,96vw);max-height:94dvh;padding:0;margin:auto;box-shadow:0 15px 50px oklch(0 0 0 / .2);overflow:hidden}
+.auto-dialog[open]{display:flex;flex-direction:column}
+.auto-dialog::backdrop{background:color-mix(in oklch,var(--foreground) 30%,transparent)}
+.auto-dlg-head,.auto-dlg-foot{padding:17px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-shrink:0}
+.auto-dlg-head h2{margin:0;font-size:17px;font-weight:650}
+.auto-dlg-head p{margin:4px 0 0}
+.auto-dlg-body{padding:12px 20px;overflow:auto;min-height:0;flex:1}
+.auto-dlg-foot{border-bottom:0;border-top:1px solid var(--border);justify-content:flex-end;background:var(--background)}
+.auto-dlg-foot .auto-muted{margin-right:auto}
+.auto-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.auto-form-grid label,.auto-field{display:grid;gap:5px;font-size:12px;font-weight:550;min-width:0}
+.auto-form-grid label>span,.auto-field>span{font-weight:550}
+.auto-form-grid label.auto-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;font-weight:400;cursor:pointer}
+.auto-form-grid label.auto-tag input{margin:0}
+.auto-form-grid :is(input,select,textarea),.auto-field :is(input,select,textarea){font-weight:400}
+.auto-form-grid .wide{grid-column:1/-1}
+.auto-section{border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:9px;background:var(--card)}
+.auto-section h3{font-size:13px;display:flex;align-items:center;gap:8px;margin:0 0 9px}
+.auto-section h3 .auto-muted{font-weight:400;margin-left:auto}
+.auto-num{display:grid;place-content:center;font-size:11px;width:22px;height:22px;background:var(--st-progress-bg);color:var(--st-progress);border-radius:6px}
+.auto-num+span{font-weight:650}
+.auto-textarea{min-height:42px;height:42px;padding:7px;resize:vertical}
+.auto-field-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:8px;margin:8px 0}
+.auto-action-row{display:grid;grid-template-columns:20px minmax(0,160px) minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:6px;padding:6px;background:var(--muted);border-radius:6px}
+.auto-action-row .input,.auto-action-row .select{background:var(--card)}
+.auto-action-params{display:flex;gap:6px;min-width:0}
+.auto-action-params>*{min-width:0;flex:1}
+.auto-action-row .auto-order{display:flex;gap:2px}
+.auto-order button{height:26px;min-width:25px;padding:4px;border:1px solid var(--border);border-radius:4px;color:var(--muted-foreground);background:var(--card)}
+.auto-order button[disabled]{opacity:.35}
+.auto-dlg-error{font-size:12px;color:var(--destructive);margin:8px 0;display:block}
+.auto-dlg-error:empty{display:none}
+.auto-dialog .invalid{border-color:var(--destructive)}
+.auto-review{margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:6px;background:var(--muted)}
+.auto-review h3{margin:0 0 6px;font-size:13px}
+.auto-review p{margin:5px 0}
+.auto-small-dialog{width:min(460px,95vw)}
+.auto-small-dialog .auto-dlg-body{min-height:125px}
+.auto-run-dialog{width:min(700px,96vw);max-height:100dvh;height:100dvh;max-width:100%;margin:0 0 0 auto;border-radius:0;border-block:0;border-right:0}
+.auto-run-overview{display:grid;grid-template-columns:1fr 1fr;gap:11px 18px;border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:12px 0 18px}
+.auto-run-overview div{min-width:0;overflow-wrap:anywhere}
+.auto-run-overview b{display:block;font-size:12px;margin-top:4px;font-weight:550}
+.auto-step{border:1px solid var(--border);border-radius:6px;margin:8px 0;overflow:hidden}
+.auto-step summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px;min-height:47px}
+.auto-step summary::-webkit-details-marker{display:none}
+.auto-step summary:before{content:'›';color:var(--muted-foreground)}
+.auto-step[open] summary:before{transform:rotate(90deg)}
+.auto-step summary strong{flex:1;font-weight:550}
+.auto-step>div{padding:12px;border-top:1px solid var(--border);font-size:12px;background:var(--muted);overflow-wrap:anywhere}
+.auto-step pre{white-space:pre-wrap;margin:5px 0;font-size:11.5px}
+.auto-run-detail-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:800px){.auto-page{padding:16px}.auto-form-grid{grid-template-columns:1fr}.auto-action-row,.auto-field-row{grid-template-columns:1fr}.auto-action-row .auto-order{justify-content:flex-end}.auto-dlg-foot{flex-wrap:wrap}.auto-table-wrap{max-height:65vh}}
+
 </style>
 </head>
 <body>
@@ -1857,6 +1951,7 @@ function sidebar(params){
     '</div>'+
     '<div class="nav-group"><div class="nav-label">配置</div>'+
       projectSettings.filter(([key])=>key==='issue-types'||key==='members').map(([key,label,glyph])=>'<a class="nav-item '+((path==='#/settings/'+key||(key==='issue-types'&&['#/settings/fields','#/settings/workflow'].includes(path)))?'active':'')+'" href="#/settings/'+key+'?type='+flowType(params).code+(params.get('theme')==='dark'?'&theme=dark':'')+'">'+icon(glyph)+'<span>'+label+'</span></a>').join('')+
+      '<a class="nav-item '+(path===AUTO_PATH?'active':'')+'" href="'+autoHref(params)+'">'+icon('bolt')+'<span>自动化规则</span></a>'+
     '</div>'+
     '<div class="nav-group"><div class="nav-label">全局设置</div>'+
       dictionaries.map(([key,label,glyph])=>'<a class="nav-item '+(path==='#/global/'+key?'active':'')+'" href="#/global/'+key+(params.get('theme')==='dark'?'?theme=dark':'')+'">'+icon(glyph)+'<span>'+label+'管理</span></a>').join('')+
@@ -1906,7 +2001,7 @@ function renderOverview(){
   const lane=(label,sub,nodes)=>'<div class="ov-lane"><div class="ov-lane-label"><b>'+label+'</b>'+sub+'</div>'+nodes+'</div>';
   const content='<div class="content"><div class="ov-board">'+
     '<div class="ov-head"><div><h1 class="ov-title">项目管理原型总览</h1><div class="ov-sub">PM 模块唯一原型入口：项目类型、配置驱动的列表与搜索、批量编辑、导入导出与治理配置都在这里收敛。功能目录只引用，不复制页面。</div></div>'+
-    '<div class="ov-meta"><span class="ov-pill">原型 <b>'+esc(prototypeVersion)+'</b></span><span class="ov-pill"><b>10</b> 个页面</span><span class="ov-pill"><b>12</b> 个弹层/抽屉</span><span class="ov-pill">A2 · 1440×900</span></div></div>'+
+    '<div class="ov-meta"><span class="ov-pill">原型 <b>'+esc(prototypeVersion)+'</b></span><span class="ov-pill"><b>15</b> 个页面</span><span class="ov-pill"><b>15</b> 个弹层/抽屉</span><span class="ov-pill">A2 · 1440×900</span></div></div>'+
     '<div class="ov-stages">'+stage('01','项目与类型','项目启用类型、左侧导航与数量')+stage('02','视图与详情','全字段内联更新、操作记录分页、Markdown 详情')+stage('03','批量处理','批量编辑、导入、导出、删除')+stage('04','治理与扩展','权限、上限、确认与审计')+'</div>'+
     '<div class="ov-grid"><section class="ov-panel"><h2>核心流程<span class="hint">点击节点进入页面</span></h2><div class="ov-lanes">'+
       lane('项目与类型','列表 → 详情 → 类型',ovNode('P01','工作项列表','#/workbench','左侧类型导航','#/workbench')+arrow+ovNode('P06','事项详情','#/workbench?detail=1','字段编辑 / 评论','#/workbench?detail=1')+arrow+ovNode('P02','类型筛选','#/workbench?type=bug','缺陷 / 任务 / 自定义','#/workbench?type=bug')+arrow+ovNode('P03','事项类型','事项类型原型','项目启用方案','#/settings/issue-types'))+
@@ -1914,13 +2009,14 @@ function renderOverview(){
       lane('批量处理','选中 → 配置 → 执行',ovNode('O02','批量编辑','#/workbench?state=selected&overlay=bulk-edit','字段白名单与预览','#/workbench?state=selected&overlay=bulk-edit')+arrow+ovNode('O03','导入事项','#/workbench?overlay=import','上传 / 映射 / 校验','#/workbench?overlay=import')+arrow+ovNode('O04','导出事项','#/workbench?overlay=export','范围与字段集','#/workbench?overlay=export'))+
       lane('项目配置','类型 → 字段 → 流转',projectSettings.map(([key,label],i)=>ovNode('P'+String(i+7).padStart(2,'0'),label,'#/settings/'+key,['项目启用类型','按类型查看','启用或暂停流转','租户成员与角色'][i],'#/settings/'+key+'?type=task')).join(arrow))+
       lane('治理','动作 → 权限 → 审计',ovNode('P05','批量操作配置','#/settings/bulk-actions','启停 / 角色 / 上限','#/settings/bulk-actions')+arrow+ovNode('O06','动作编辑','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit','字段与确认','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit'))+
+      lane('自动化','配置 → 执行日志',ovNode('P13','自动化规则','#/settings/automation','创建 / 启停 / 版本','#/settings/automation')+arrow+ovNode('P14','执行日志','#/settings/automation?atab=logs','运行记录 / 步骤详情','#/settings/automation?atab=logs'))+
       lane('详情与协作','查看 → 编辑 → 流转',ovNode('P06','事项详情','#/workbench?detail=5','父事项 / 迭代 / 子工作项','#/workbench?detail=5')+arrow+ovNode('O10','状态流转','#/workbench?detail=1&overlay=transition','工作流校验','#/workbench?detail=1&overlay=transition')+arrow+ovNode('O11','放弃修改','#/workbench?detail=1&edit=1&overlay=discard','未保存确认','#/workbench?detail=1&edit=1&overlay=discard'))+
     '</div></section>'+
-    '<aside class="ov-side"><section class="ov-panel"><h2>覆盖情况</h2>'+stat('模块页面','10 / 10',100,'green')+stat('交互弹层','13 / 13',100,'green')+stat('设计待建','4 项',55,'amber')+'<div class="ov-note">待建：看板列映射、迭代燃尽、工时、自动化规则。已有工作台与事项类型两个专题原型，可从原型资产进入。</div></section>'+
+    '<aside class="ov-side"><section class="ov-panel"><h2>覆盖情况</h2>'+stat('模块页面','15 / 15',100,'green')+stat('交互弹层','15 / 15',100,'green')+stat('设计待建','3 项',55,'amber')+'<div class="ov-note">待建：看板列映射、迭代燃尽、工时。已有工作台与事项类型两个专题原型，可从原型资产进入。</div></section>'+
     '<section class="ov-panel"><h2>原型资产</h2><div class="ov-assets">'+asset('模块原型规格','prototype-spec.json')+asset('模块说明与画板','README.md')+asset('工作台改版原型','../../../superpowers/features/20261019-pm-workbench-redesign/prototype/index.html')+asset('事项类型原型','../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html')+asset('列表配置与批量设计','../../../superpowers/features/20261019-pm-list-config-bulk/design.md')+asset('PM 设计文档','../../../pm/pm-design.md')+asset('PM 接口文档','../../../pm/pm-api.md')+'</div></section></aside></div>'+
-    '<div class="ov-lists"><section class="ov-panel"><h2>页面<span class="hint">12 个</span></h2><div class="ov-chips">'+chip('P00','原型总览','#/overview')+chip('P01','工作项列表','#/workbench')+chip('P02','类型筛选','#/workbench?type=bug')+chip('P03','事项类型','#/settings/issue-types')+chip('P04','视图与搜索','#/settings/views')+chip('P05','批量操作配置','#/settings/bulk-actions')+chip('P11','全局字段管理','#/global/fields')+chip('P12','全局状态管理','#/global/statuses')+projectSettings.map(([key,name],i)=>chip('P'+String(i+7).padStart(2,'0'),name,'#/settings/'+key)).join('')+'</div></section>'+
-    '<section class="ov-panel"><h2>弹层 / 抽屉<span class="hint">12 个</span></h2><div class="ov-chips">'+chip('P06','事项详情弹窗','#/workbench?detail=1')+''+chip('O01','视图配置','#/workbench?overlay=view-config')+chip('O02','批量编辑','#/workbench?state=selected&overlay=bulk-edit')+chip('O03','导入','#/workbench?overlay=import&step=upload')+chip('O04','导出','#/workbench?overlay=export')+chip('O06','动作编辑','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit')+chip('O07','筛选','#/workbench?overlay=filter')+chip('O08','删除','#/workbench?state=selected&overlay=delete&enabledActions=delete')+chip('O09','事项预览','#/workbench?overlay=preview&id=1')+chip('O10','状态流转','#/workbench?detail=1&overlay=transition')+chip('O11','放弃修改','#/workbench?detail=1&edit=1&overlay=discard')+chip('O12','删除事项','#/workbench?detail=1&overlay=delete&enabledActions=delete')+'</div></section>'+
-    '<section class="ov-panel"><h2>设计已定 · 原型待建<span class="hint">4 项</span></h2><div class="ov-chips">'+chip('X01','看板列映射','../../../pm/pm-evolution-roadmap.md','todo')+chip('X02','迭代燃尽','../../../pm/pm-evolution-roadmap.md','todo')+chip('X03','工时与容量','../../../pm/pm-evolution-roadmap.md','todo')+chip('X04','自动化规则','../../../pm/pm-evolution-roadmap.md','todo')+'</div></section></div>'+
+    '<div class="ov-lists"><section class="ov-panel"><h2>页面<span class="hint">15 个</span></h2><div class="ov-chips">'+chip('P00','原型总览','#/overview')+chip('P01','工作项列表','#/workbench')+chip('P02','类型筛选','#/workbench?type=bug')+chip('P03','事项类型','#/settings/issue-types')+chip('P04','视图与搜索','#/settings/views')+chip('P05','批量操作配置','#/settings/bulk-actions')+chip('P11','全局字段管理','#/global/fields')+chip('P12','全局状态管理','#/global/statuses')+chip('P13','自动化规则','#/settings/automation')+chip('P14','执行日志','#/settings/automation?atab=logs')+projectSettings.map(([key,name],i)=>chip('P'+String(i+7).padStart(2,'0'),name,'#/settings/'+key)).join('')+'</div></section>'+
+    '<section class="ov-panel"><h2>弹层 / 抽屉<span class="hint">15 个</span></h2><div class="ov-chips">'+chip('P06','事项详情弹窗','#/workbench?detail=1')+''+chip('O01','视图配置','#/workbench?overlay=view-config')+chip('O02','批量编辑','#/workbench?state=selected&overlay=bulk-edit')+chip('O03','导入','#/workbench?overlay=import&step=upload')+chip('O04','导出','#/workbench?overlay=export')+chip('O06','动作编辑','#/settings/bulk-actions?overlay=action-edit&code=bulk-edit')+chip('O07','筛选','#/workbench?overlay=filter')+chip('O08','删除','#/workbench?state=selected&overlay=delete&enabledActions=delete')+chip('O09','事项预览','#/workbench?overlay=preview&id=1')+chip('O10','状态流转','#/workbench?detail=1&overlay=transition')+chip('O11','放弃修改','#/workbench?detail=1&edit=1&overlay=discard')+chip('O12','删除事项','#/workbench?detail=1&overlay=delete&enabledActions=delete')+chip('O13','规则编辑','#/settings/automation?overlay=edit&aid=101')+chip('O14','规则停用','#/settings/automation?overlay=disable&aid=101')+chip('O15','运行详情','#/settings/automation?atab=logs&overlay=run&aid=1007')+'</div></section>'+
+    '<section class="ov-panel"><h2>设计已定 · 原型待建<span class="hint">3 项</span></h2><div class="ov-chips">'+chip('X01','看板列映射','../../../pm/pm-evolution-roadmap.md','todo')+chip('X02','迭代燃尽','../../../pm/pm-evolution-roadmap.md','todo')+chip('X03','工时与容量','../../../pm/pm-evolution-roadmap.md','todo')+'</div></section></div>'+
   '</div></div>';
   return shell(content,['项目管理','原型总览']);
 }
@@ -2991,16 +3087,196 @@ function projectBinding(params){
   };
 }
 
+
+/* ================= P13/P14 · 项目自动化（仅本地演示模型） ================= */
+const AUTO_PATH='#/settings/automation';
+const AUTO_EVENTS={created:'工作项创建',field:'字段变化',status:'状态变化'};
+const AUTO_TYPES={bug:'缺陷',task:'任务',requirement:'需求',iteration:'迭代',test_case:'测试用例',story:'用户故事',tech_debt:'技术债'};
+const AUTO_FIELDS={priority:'优先级',assignee:'负责人',title:'标题',module:'模块',status:'状态'};
+const AUTO_OPS={eq:'等于',ne:'不等于',contains:'包含',empty:'为空',notempty:'不为空'};
+const AUTO_ACTIONS={assign:'指派负责人',field:'设置字段',transition:'流转状态',notify:'发送通知'};
+const AUTO_STATUS={enabled:['已启用','auto-on'],disabled:['已停用','auto-off'],draft:['草稿','auto-off'],archived:['已归档','auto-off'],success:['成功','auto-on'],skipped:['已跳过','auto-off'],running:['运行中','auto-running'],queued:['排队中','auto-running'],retry:['等待重试','auto-warn'],failed:['失败','auto-bad'],partial:['部分成功','auto-warn']};
+const AUTO_MEMBERS={chen:'陈思远',lin:'林晓雨',wang:'王嘉明'};
+const AUTO_PRIO={high:'高',medium:'中',low:'低'};
+const AUTO_STATES={open:'待处理',in_progress:'进行中',done:'已完成',closed:'已关闭'};
+const autoStore=new Map();
+function autoSeed(profile){
+  const conf=(types,trigger,conditions,actions)=>({types,trigger,triggerField:'priority',from:'open',to:'in_progress',logic:'AND',conditions,actions,owner:'chen'});
+  const rows=[
+    {id:101,name:'高优先级缺陷自动指派',desc:'缺陷创建后，自动分配处理人并通知。',status:'enabled',revision:2,updated:'12-27 15:18',recent:1007,config:conf(['bug'],'created',[{field:'priority',op:'eq',value:'high'},{field:'assignee',op:'empty',value:''}],[{type:'assign',value:'lin'},{type:'notify',value:'assignee',text:'请处理高优先级缺陷 {itemKey}'}])},
+    {id:102,name:'任务完成后通知负责人',desc:'工作项完成时通知责任人进行确认。',status:'enabled',revision:1,updated:'12-26 18:35',recent:1006,config:conf(['task'],'status',[],[{type:'notify',value:'assignee',text:'任务 {itemKey} 已完成'}])},
+    {id:103,name:'优先级变更时提醒项目管理员',desc:'高优先级任务进入待处理队列时提醒。',status:'disabled',revision:3,updated:'12-26 14:20',recent:1005,config:conf(['task','bug'],'field',[{field:'priority',op:'eq',value:'high'}],[{type:'notify',value:'owner',text:'{itemKey} 优先级已变更'}])},
+    {id:104,name:'新需求补充默认负责人',desc:'未分配的需求由产品负责人跟进。',status:'draft',revision:0,updated:'12-27 10:20',recent:null,config:conf(['requirement'],'created',[{field:'assignee',op:'empty',value:''}],[{type:'assign',value:'chen'}])},
+    {id:105,name:'状态变更后更新工作项字段',desc:'在允许的流转完成后设置属性。',status:'enabled',revision:1,updated:'12-25 09:40',recent:1004,config:conf(['task'],'status',[],[{type:'field',field:'priority',value:'medium'}])}
+  ];
+  rows[1].config.to='done'; rows[4].config.to='done';rows[1].hasDraft=true;
+  const runs=[
+    {id:1007,rule:101,name:rows[0].name,item:'BUG-23',trigger:'created',rev:2,status:'partial',at:'12-27 15:21:08',duration:'61ms',reason:'通知服务暂不可用，重试耗尽',retryable:true,steps:[['触发 · 工作项创建','success','2ms','事件 evt-1007，创建人 王嘉明'],['条件 · 优先级为高 / 负责人为空','success','1ms','高 = 高；负责人为空。全部条件满足'],['动作 1 · 指派负责人','success','13ms','未分配 → 林晓雨；工作项版本 1 → 2'],['动作 2 · 发送通知','failed','45ms','NOTIFY_UNAVAILABLE · 已尝试 3 次，指派结果已保留']]},
+    {id:1006,rule:102,name:rows[1].name,item:'TASK-88',trigger:'status',rev:1,status:'success',at:'12-27 15:19:32',duration:'32ms',reason:'已完成，通知已入队',steps:[['触发 · 状态变化','success','2ms','进行中 → 已完成'],['条件 · 无附加条件','success','1ms','通过'],['动作 · 发送通知','success','29ms','通知任务已入队；不代表实际送达']]},
+    {id:1005,rule:103,name:rows[2].name,item:'TASK-91',trigger:'field',rev:3,status:'skipped',at:'12-26 14:18:22',duration:'4ms',reason:'RULE_DISABLED · 规则关闭后终止',steps:[['触发 · 字段变化','success','2ms','优先级发生变化'],['规则检查','skipped','2ms','规则已停用，未开始动作']]},
+    {id:1004,rule:105,name:rows[4].name,item:'TASK-59',trigger:'status',rev:1,status:'failed',at:'12-26 10:02:12',duration:'18ms',reason:'WORKFLOW_NOT_ALLOWED · 状态规则不允许',retryable:false,steps:[['触发 · 状态变化','success','2ms','收到状态变化'],['条件 · 检查配置','success','1ms','通过'],['动作 · 设置字段','failed','15ms','字段引用失效，需修正规则后重新触发']]},
+    {id:1003,rule:101,name:rows[0].name,item:'BUG-21',trigger:'created',rev:2,status:'skipped',at:'12-26 09:20:15',duration:'3ms',reason:'CONDITION_NOT_MATCHED · 优先级不是高',steps:[['触发 · 工作项创建','success','2ms','收到事件'],['条件 · 优先级为高','skipped','1ms','中 ≠ 高，未执行动作']]},
+    {id:1002,rule:102,name:rows[1].name,item:'TASK-57',trigger:'status',rev:1,status:'running',at:'12-26 09:15:02',duration:'—',reason:'正在执行通知动作',steps:[['触发 · 状态变化','success','2ms','事件已接收'],['动作 · 发送通知','running','—','等待结果']]},
+    {id:1001,rule:101,name:rows[0].name,item:'BUG-18',trigger:'created',rev:1,status:'success',at:'12-25 09:41:00',duration:'25ms',reason:'已自动指派',steps:[['触发 · 工作项创建','success','2ms','创建事件'],['动作 · 指派','success','23ms','未分配 → 林晓雨']]}
+  ];
+  runs.push({...structuredClone(runs[6]),id:1000,at:'12-10 09:41:00',item:'BUG-10'});
+  if(profile==='empty')return {rows:[],runs:[],next:200};
+  if(profile==='long'){rows[0].name='跨区域多租户云原生交付平台严重生产缺陷安全合规评审与负责人自动指派规则';rows[0].desc='涉及企业级项目、多个系统模块和研发协同的长描述验收场景';runs[0].name=rows[0].name}
+  if(profile==='dense')for(let i=0;i<80;i++){rows.push({...structuredClone(rows[i%5]),id:200+i,name:'交付协作规则 '+(i+1),recent:null});runs.push({...structuredClone(runs[i%7]),id:2000+i,item:'TASK-'+(200+i)})}
+  return {rows,runs,next:3000};
+}
+function autoOpt(map,value){return Object.entries(map).map(([k,v])=>'<option value="'+esc(k)+'" '+(k===value?'selected':'')+'>'+esc(v)+'</option>').join('')}
+function autoBadge(code){const d=AUTO_STATUS[code]||AUTO_STATUS.draft;return '<span class="auto-state '+d[1]+'">'+d[0]+'</span>'}
+function autoHref(p,delta={}){const q=new URLSearchParams();['theme','capture'].forEach(k=>{if(p.get(k))q.set(k,p.get(k))});Object.entries(delta).forEach(([k,v])=>{if(v!=null&&v!=='')q.set(k,v)});return AUTO_PATH+(q.toString()?'?'+q:'')}
+function autoPage(params){
+ const state=params.get('state')||'default', tab=params.get('atab')==='logs'?'logs':'rules', profile=['empty','dense','long'].includes(state)?state:'default';
+ if(!autoStore.has(profile))autoStore.set(profile,autoSeed(profile));
+ const data=autoStore.get(profile), isLog=tab==='logs', ro=state==='readonly', unavailable=['loading','error','network','permission'].includes(state);
+ const q=(params.get('aq')||'').toLowerCase(), f=params.get('af')||'', t=params.get('at')||'', rid=params.get('arule')||'',atype=params.get('atype')||'',period=params.get('aperiod')||'7';
+ const source=isLog?data.runs:data.rows.filter(r=>r.status!=='archived');
+ const results=source.filter(r=>(!q||[r.name,r.desc,r.item,r.id,'RUN-'+r.id,r.reason].some(v=>String(v||'').toLowerCase().includes(q)))&&(!f||r.status===f)&&(!t||(isLog?r.trigger:r.config.trigger)===t)&&(!rid||!isLog||String(r.rule)===rid)&&(!atype||isLog||r.config.types.includes(atype))&&(!isLog||((Date.UTC(2026,11,27)-Date.UTC(2026,Number(r.at.slice(0,2))-1,Number(r.at.slice(3,5))))/86400000<Number(period))));
+ const pages=Math.max(1,Math.ceil(results.length/10)), page=Math.min(pages,Math.max(1,Number(params.get('apage'))||1));
+ const rowHtml=results.slice((page-1)*10,page*10).map(r=>{
+  if(isLog)return '<tr><td><button class="auto-primary-text auto-link" data-ar="run" data-id="'+r.id+'">RUN-'+r.id+'</button><span class="auto-muted auto-sub">'+r.at+'</span></td><td><span class="auto-primary-text" title="'+esc(r.name)+'">'+esc(r.name)+'</span><span class="auto-muted auto-sub">版本 '+r.rev+'</span></td><td><span class="auto-link">'+esc(r.item)+'</span></td><td>'+AUTO_EVENTS[r.trigger]+'</td><td>'+autoBadge(r.status)+'<span class="auto-muted auto-sub" title="'+esc(r.reason)+'">'+esc(r.reason)+'</span></td><td>'+esc(r.duration)+'</td><td><button class="btn btn-sm btn-ghost auto-link" data-ar="run" data-id="'+r.id+'">查看详情</button></td></tr>';
+  const recent=data.runs.find(x=>x.id===r.recent);
+  return '<tr><td><button class="auto-primary-text" data-ar="edit" data-id="'+r.id+'" title="'+esc(r.name)+'">'+esc(r.name)+'</button><span class="auto-muted auto-sub" title="'+esc(r.desc)+'">'+esc(r.desc||'—')+'</span></td><td><div class="auto-tags">'+r.config.types.map(x=>'<span class="auto-tag">'+(AUTO_TYPES[x]||esc(x))+'</span>').join('')+'</div><span class="auto-muted auto-sub">'+AUTO_EVENTS[r.config.trigger]+'</span></td><td><div class="auto-toggle">'+(r.status==='draft'?autoBadge('draft'):'<button class="switch '+(r.status==='enabled'?'on':'')+'" role="switch" aria-label="'+esc(r.name)+' 启用状态" aria-checked="'+(r.status==='enabled')+'" data-ar="toggle" data-id="'+r.id+'" '+(ro?'disabled':'')+'></button>'+autoBadge(r.status))+'</div><span class="auto-muted auto-sub">'+(r.revision?'v'+r.revision:'未发布')+(r.hasDraft?' · 有未发布修改':'')+'</span></td><td>'+(recent?'<button class="auto-link" data-ar="rule-logs" data-id="'+r.id+'">'+autoBadge(recent.status)+'</button><span class="auto-muted auto-sub">'+recent.at+'</span>':'<span class="auto-muted">尚无记录</span>')+'</td><td><div class="auto-inline">'+avatar(AUTO_MEMBERS[r.config.owner]||'陈思远',1,'av-sm')+esc(AUTO_MEMBERS[r.config.owner]||'陈思远')+'</div><span class="auto-muted auto-sub">'+r.updated+'</span></td><td><div class="auto-cell-actions"><button class="btn btn-sm btn-ghost" data-ar="edit" data-id="'+r.id+'">'+(ro?'查看':'编辑')+'</button><button class="btn btn-sm btn-ghost" data-ar="copy" data-id="'+r.id+'" '+(ro?'disabled':'')+'>复制</button><button class="btn btn-sm btn-ghost" data-ar="rule-logs" data-id="'+r.id+'">日志</button><button class="btn btn-sm btn-ghost" data-ar="archive" data-id="'+r.id+'" '+(ro||r.status==='enabled'?'disabled title="请先停用"':'')+'>归档</button></div></td></tr>';
+ }).join('');
+ const msg={loading:['正在加载','正在获取项目自动化配置，请稍候。'],error:['加载失败','无法获取数据，请重试。'],network:['网络连接中断','检查网络后重试，当前配置未变更。'],permission:['暂无权限','请联系项目管理员申请访问权限。']}[state];
+ const headers=isLog?['运行编号 / 触发时间','规则名称','工作项','触发事件','执行状态','耗时','操作']:['规则名称','适用类型 / 触发器','启用状态','最近执行','负责人 / 更新','操作'];
+ const widths=isLog?['16%','23%','10%','11%','22%','7%','11%']:['25%','17%','16%','15%','12%','15%'];
+ const statusOpts=isLog?{queued:'排队中',running:'运行中',retry:'等待重试',success:'成功',skipped:'跳过',failed:'失败',partial:'部分成功'}:{enabled:'启用',disabled:'停用',draft:'草稿'};
+ const head='<div class="page-head"><div><h1 class="page-title">自动化规则</h1><div class="page-desc">仅作用于当前项目的工作项。通过事件、条件与动作，减少重复操作。</div></div>'+(!unavailable&&!ro&&!isLog?'<div class="page-actions"><button class="btn btn-primary" data-ar="new">'+icon('plus')+'新建规则</button></div>':'')+'</div>';
+ const tabs='<div class="views-row"><div class="views"><button class="view-tab '+(!isLog?'active':'')+'" data-ar="tab" data-id="rules">规则列表</button><button class="view-tab '+(isLog?'active':'')+'" data-ar="tab" data-id="logs">执行日志</button></div></div>';
+ const content=unavailable?'<div class="auto-table-wrap"><div class="auto-empty">'+icon(state==='permission'?'lock':state==='loading'?'clock':'alert')+'<h3>'+msg[0]+'</h3><span>'+msg[1]+'</span>'+(['error','network'].includes(state)?'<button class="btn btn-outline" data-ar="reset">重试</button>':'')+'</div></div>':
+ '<form class="toolbar" id="auto-filter-form"><label class="auto-search">'+icon('search')+'<input type="search" name="q" value="'+esc(q)+'" aria-label="搜索'+(isLog?'日志':'规则')+'" placeholder="'+(isLog?'搜索规则、工作项、运行编号':'搜索规则名称')+'"></label><select class="select auto-filter" name="f" aria-label="筛选状态"><option value="">全部状态</option>'+autoOpt(statusOpts,f)+'</select><select class="select auto-filter" name="t" aria-label="筛选触发事件"><option value="">全部触发事件</option>'+autoOpt(AUTO_EVENTS,t)+'</select>'+(isLog?'<select class="select auto-filter" name="r" aria-label="筛选规则"><option value="">全部规则</option>'+autoOpt(Object.fromEntries(data.rows.map(r=>[r.id,r.name])),rid)+'</select><select class="select auto-filter" style="min-width:108px" name="period" aria-label="日志时间范围">'+autoOpt({'7':'最近 7 天','30':'最近 30 天','90':'最近 90 天'},period)+'</select>':'<select class="select auto-filter" name="atype" aria-label="筛选事项类型"><option value="">全部事项类型</option>'+autoOpt(AUTO_TYPES,atype)+'</select>')+'<button class="btn btn-outline" type="submit">查询</button><button class="btn btn-ghost" data-ar="clear" type="button">重置</button><span class="toolbar-spacer"></span><span class="auto-muted">共 '+results.length+' 条</span></form><div class="auto-table-wrap"><table class="auto-table"><thead><tr>'+headers.map((h,i)=>'<th style="width:'+widths[i]+'">'+h+'</th>').join('')+'</tr></thead><tbody>'+rowHtml+'</tbody></table>'+(!results.length?'<div class="auto-empty">'+icon('list')+'<h3>'+(q||f||t||rid?'未找到匹配记录':isLog?'暂无执行日志':'暂无自动化规则')+'</h3><span>'+(isLog?'规则触发后，运行与步骤结果将展示在这里。':'新建一条规则，从工作项创建或状态变化开始。')+'</span>'+(!isLog&&!ro&&!q&&!f&&!t?'<button class="btn btn-primary" data-ar="new">新建规则</button>':'')+'</div>':'')+'</div><div class="auto-pager">共 '+results.length+' 条，10 条/页 <button class="btn btn-outline btn-sm" data-ar="prev" '+(page<=1?'disabled':'')+'>上一页</button> '+page+' / '+pages+' <button class="btn btn-outline btn-sm" data-ar="next" '+(page>=pages?'disabled':'')+'>下一页</button></div>';
+ const html='<section class="content auto-page">'+head+tabs+(state==='toggle-error'?'<div class="auto-info" role="alert" style="color:var(--destructive)">'+icon('info')+'状态更新失败，原状态已保留，请重试。</div>':'')+(ro?'<div class="auto-info">'+icon('info')+'当前为只读模式，请联系项目管理员修改规则。</div>':'')+content+'<dialog id="auto-dialog" class="auto-dialog"></dialog></section>';
+ function bind(){
+  const root=document.querySelector('.auto-page'), dlg=root.querySelector('dialog');
+  const move=(extra={})=>go(extra,AUTO_PATH);
+  const close=()=>move({overlay:null,aid:null,arerr:null,review:null,...(['invalid','toggle-error'].includes(state)?{state:null}:{})});
+  const getItem=id=>data.rows.find(r=>r.id===Number(id));
+  const getRun=id=>data.runs.find(r=>r.id===Number(id));
+  const form=root.querySelector('#auto-filter-form');
+  if(form)form.onsubmit=e=>{e.preventDefault();let v=new FormData(form);move({aq:v.get('q'),af:v.get('f'),at:v.get('t'),arule:v.get('r'),atype:v.get('atype'),aperiod:v.get('period'),apage:1})};
+  root.onclick=e=>{
+   const b=e.target.closest('[data-ar]');if(!b||b.closest('dialog')||b.disabled)return;
+   const op=b.dataset.ar,id=b.dataset.id,item=getItem(id);
+   if(op==='tab')return location.hash=autoHref(params,{atab:id==='logs'?'logs':null});
+   if(op==='reset')return move({state:null,overlay:null});
+   if(op==='clear')return move({aq:null,af:null,at:null,arule:null,atype:null,aperiod:null,apage:null});
+   if(op==='prev'||op==='next')return move({apage:page+(op==='prev'?-1:1)});
+   if(op==='rule-logs')return location.hash=autoHref(params,{atab:'logs',arule:id});
+   if(op==='run')return move({overlay:'run',aid:id});
+   if(!ro&&op==='new')return move({overlay:'new',aid:null});
+   if(op==='edit')return move({overlay:'edit',aid:id});
+   if(ro||!item)return;
+   if(op==='toggle')return move({overlay:item.status==='enabled'?'disable':'enable',aid:id});
+   if(op==='archive')return move({overlay:'archive',aid:id});
+   if(op==='copy'){let n=item.name+'（副本）',j=2;while(data.rows.some(r=>r.name===n))n=item.name+'（副本 '+j+++'）';data.rows.unshift({...structuredClone(item),id:data.next++,name:n,status:'draft',revision:0,hasDraft:false,draftName:null,draftConfig:null,draftDesc:null,recent:null,updated:'刚刚'});render();toast('已复制为未发布草稿');}
+  };
+  if(unavailable)return;
+  let overlay=params.get('overlay');
+  if(state==='invalid'&&!overlay)overlay='new';
+  if(!overlay)return;
+  const item=overlay==='new'?null:getItem(params.get('aid')||101), run=getRun(params.get('aid')||1007);
+  dlg.oncancel=e=>{e.preventDefault();close()};
+  const head=(title,desc='')=>'<div class="auto-dlg-head"><div><h2>'+esc(title)+'</h2>'+(desc?'<p class="auto-muted">'+esc(desc)+'</p>':'')+'</div><button class="icon-btn" data-ad="close" aria-label="关闭">'+icon('x')+'</button></div>';
+  if(overlay==='run'&&run){
+    dlg.classList.add('auto-run-dialog');
+    dlg.innerHTML=head('执行详情','RUN-'+run.id+' · 规则执行记录')+'<div class="auto-dlg-body"><div class="auto-run-detail-title"><h3 style="margin:0;font-size:16px">'+esc(run.name)+'</h3>'+autoBadge(run.status)+'</div><p class="auto-muted">'+esc(run.reason)+'</p><div class="auto-run-overview">'+[['工作项',run.item],['规则版本','v'+run.rev],['触发事件',AUTO_EVENTS[run.trigger]],['触发时间',run.at],['触发人','王嘉明'],['执行身份','项目自动化'],['耗时',run.duration],['追踪 ID','trace-pm-'+run.id]].map(([k,v])=>'<div><span class="auto-muted">'+k+'</span><b>'+esc(v)+'</b></div>').join('')+'</div><h3 style="font-size:13px;margin:0 0 10px">执行步骤</h3>'+run.steps.map((v,i)=>'<details class="auto-step" '+(v[1]==='failed'||v[1]==='skipped'?'open':'')+'><summary><strong>'+(i+1)+'. '+esc(v[0])+'</strong>'+autoBadge(v[1])+'<span class="auto-muted">'+esc(v[2])+'</span></summary><div><span class="auto-muted">执行详情（脱敏）</span><pre>'+esc(v[3])+'</pre></div></details>').join('')+'<div class="auto-info">'+icon('info')+'已完成动作保留；重试不会重新执行成功步骤。</div></div><footer class="auto-dlg-foot"><button class="btn btn-outline" data-ad="close">关闭</button><button class="btn btn-primary" data-ad="retry" '+(!run.retryable||ro||getItem(run.rule)?.status!=='enabled'?'disabled':'')+'>重试失败步骤</button></footer>';
+    dlg.onclick=e=>{const b=e.target.closest('[data-ad]');if(!b)return;if(b.dataset.ad==='close')close();if(b.dataset.ad==='retry'&&!b.disabled){run.status='retry';run.reason='已提交重试任务；成功步骤不重复';run.retryable=false;render();toast('已提交失败步骤重试（演示）')}};
+    dlg.showModal();return;
+  }
+  if(['enable','disable','archive'].includes(overlay)&&item&&!ro){
+   const verb={enable:'启用',disable:'停用',archive:'归档'}[overlay];
+   const desc={enable:'规则通过校验后生效，仅处理启用后的新事件，不补跑停用期间的事件。',disable:'停用后不再接纳新运行及未开始的动作，已经开始或已完成的动作不会被撤销。',archive:'规则将从默认列表隐藏，历史执行记录仍可查询。'}[overlay];
+   dlg.classList.add('auto-small-dialog');dlg.innerHTML=head(verb+'规则')+'<div class="auto-dlg-body"><p><strong>'+esc(item.name)+'</strong></p><div class="auto-info">'+icon('info')+desc+'</div></div><footer class="auto-dlg-foot"><button class="btn btn-outline" data-ad="close">取消</button><button class="btn '+(overlay==='archive'?'btn-danger':'btn-primary')+'" data-ad="confirm">确认'+verb+'</button></footer>';
+   dlg.onclick=e=>{const b=e.target.closest('[data-ad]');if(!b)return;if(b.dataset.ad==='close')close();if(b.dataset.ad==='confirm'){if(params.get('arerr')==='1'){move({overlay:null,aid:null,arerr:null,state:'toggle-error'});return}item.status={enable:'enabled',disable:'disabled',archive:'archived'}[overlay];item.updated='刚刚';close();toast('已'+verb+'规则（演示）')}};dlg.showModal();return;
+  }
+  if(!['new','edit'].includes(overlay)||overlay==='edit'&&!item||ro&&overlay==='new')return;
+  let cfg=overlay==='edit'?structuredClone(item.draftConfig||item.config):{types:['bug'],trigger:'created',triggerField:'priority',from:'open',to:'in_progress',logic:'AND',conditions:[],actions:[{type:'assign',value:'lin'}],owner:'chen'};
+  let name=overlay==='edit'?(item.draftName||item.name):'',desc=overlay==='edit'?(item.draftDesc||item.desc):'',dirty=false,review='',err=state==='invalid'?'请输入规则名称':'',trial='BUG-23';
+  const select=(map,value,attr)=>'<select class="select" '+attr+' '+(ro?'disabled':'')+'>'+autoOpt(map,value)+'</select>';
+  const inp=(v,attr,placeholder='')=>'<input class="input" '+attr+' value="'+esc(v)+'" placeholder="'+esc(placeholder)+'" '+(ro?'readonly':'')+'>';
+  const valuesFor=f=>f==='priority'?AUTO_PRIO:f==='assignee'?AUTO_MEMBERS:f==='status'?AUTO_STATES:f==='module'?{platform:'平台研发',quality:'质量保障',delivery:'交付管理'}:null;
+  const conditionRow=(c,i)=>'<div class="auto-field-row">'+select(AUTO_FIELDS,c.field,'data-c="'+i+'" data-k="field" aria-label="条件 '+(i+1)+' 字段"')+select(AUTO_OPS,c.op,'data-c="'+i+'" data-k="op" aria-label="条件 '+(i+1)+' 运算符"')+(['empty','notempty'].includes(c.op)?'<span class="auto-muted">无需填写值</span>':valuesFor(c.field)?select(valuesFor(c.field),c.value,'data-c="'+i+'" data-k="value" aria-label="条件 '+(i+1)+' 值"'):inp(c.value,'data-c="'+i+'" data-k="value" aria-label="条件 '+(i+1)+' 值"','输入比较值'))+'<button class="icon-btn" data-ad="remove-c" data-i="'+i+'" aria-label="删除条件 '+(i+1)+'" '+(ro?'disabled':'')+'>'+icon('trash')+'</button></div>';
+  const actionRow=(a,i)=>{
+    let v=a.type==='assign'?select(AUTO_MEMBERS,a.value,'data-a="'+i+'" data-k="value" aria-label="动作 '+(i+1)+' 负责人"'):a.type==='transition'?select(AUTO_STATES,a.value,'data-a="'+i+'" data-k="value" aria-label="动作 '+(i+1)+' 目标状态"'):a.type==='notify'?select({assignee:'工作项负责人',owner:'规则负责人'},a.value,'data-a="'+i+'" data-k="value" aria-label="动作 '+(i+1)+' 接收人"')+inp(a.text,'data-a="'+i+'" data-k="text" aria-label="动作 '+(i+1)+' 通知内容"','通知内容'):select({priority:'优先级',title:'标题',module:'模块'},a.field||'priority','data-a="'+i+'" data-k="field" aria-label="动作 '+(i+1)+' 字段"')+(valuesFor(a.field||'priority')?select(valuesFor(a.field||'priority'),a.value,'data-a="'+i+'" data-k="value" aria-label="动作 '+(i+1)+' 值"'):inp(a.value,'data-a="'+i+'" data-k="value" aria-label="动作 '+(i+1)+' 值"','新值'));
+    return '<div class="auto-action-row"><span class="auto-num">'+(i+1)+'</span>'+select(AUTO_ACTIONS,a.type,'data-a="'+i+'" data-k="type" aria-label="动作 '+(i+1)+' 类型"')+'<div class="auto-action-params">'+v+'</div><div class="auto-order"><button data-ad="up" data-i="'+i+'" aria-label="上移动作 '+(i+1)+'" '+(i===0||ro?'disabled':'')+'>↑</button><button data-ad="down" data-i="'+i+'" aria-label="下移动作 '+(i+1)+'" '+(i===cfg.actions.length-1||ro?'disabled':'')+'>↓</button><button data-ad="remove-a" data-i="'+i+'" aria-label="移除动作 '+(i+1)+'" '+(ro?'disabled':'')+'>×</button></div></div>'
+  };
+  function validate(full){
+   if(!name.trim())return '请输入规则名称';
+   if([...name.trim()].length>80)return '规则名称最多 80 个字符';
+   if([...desc].length>500)return '描述最多 500 个字符';
+   if(/[\x00-\x1f\x7f]/.test(name))return '规则名称不能包含控制字符';
+   if(data.rows.some(r=>r.id!==item?.id&&r.name===name.trim()))return '当前项目已存在同名规则';
+   if(!full)return '';
+   if(!cfg.types.length)return '请至少选择一种事项类型';
+   if(cfg.trigger==='status'&&cfg.from===cfg.to)return '来源状态和目标状态不能相同';
+   if(cfg.conditions.some(c=>!['empty','notempty'].includes(c.op)&&!String(c.value||'').trim()))return '请填写所有条件的比较值';
+   if(!cfg.actions.length)return '请至少配置一个执行动作';
+   if(cfg.actions.some(a=>!String(a.value||'').trim()||(a.type==='notify'&&!String(a.text||'').trim())))return '请填写动作必填参数';
+   return '';
+  }
+  function renderEditor(){
+   const scroll=dlg.querySelector('.auto-dlg-body')?.scrollTop||0;
+   dlg.innerHTML=head(overlay==='new'?'新建自动化规则':ro?'查看自动化规则':'编辑自动化规则',overlay==='new'?'新建规则默认保存为草稿，发布后才会执行。':('当前发布版本 '+(item.revision?'v'+item.revision:'未发布')+' · 修改草稿不会影响线上规则'))+
+    '<div class="auto-dlg-body"><div class="auto-section"><h3><span class="auto-num">1</span><span>基本信息</span></h3><div class="auto-form-grid"><label><span>规则名称 <em style="color:var(--destructive)">*</em></span>'+inp(name,'name="ruleName" aria-label="规则名称" '+(err.includes('名称')?'aria-invalid="true"':'') ,'请输入规则名称')+'</label><label><span>规则负责人</span>'+select(AUTO_MEMBERS,cfg.owner,'data-conf="owner" aria-label="规则负责人"')+'</label><label class="wide"><span>描述 <span class="auto-muted" style="float:right;font-weight:400" id="auto-desc-count">'+[...desc].length+' / 500</span></span><textarea class="textarea auto-textarea" name="ruleDesc" aria-label="规则描述" '+(ro?'readonly':'')+' placeholder="选填">'+esc(desc)+'</textarea></label><div class="wide auto-field"><span>适用事项类型 *</span><div class="auto-tags">'+Object.entries(AUTO_TYPES).map(([k,v])=>'<label class="auto-tag"><input type="checkbox" data-type="'+k+'" '+(cfg.types.includes(k)?'checked':'')+' '+(ro?'disabled':'')+' style="accent-color:var(--primary)">'+v+'</label>').join('')+'</div></div></div></div>'+
+    '<div class="auto-section"><h3><span class="auto-num">2</span><span>当 · 触发事件</span><span class="auto-muted">一个规则仅一个触发器</span></h3><div class="auto-form-grid"><label><span>事件类型 *</span>'+select(AUTO_EVENTS,cfg.trigger,'data-conf="trigger" aria-label="事件类型"')+'</label>'+(cfg.trigger==='field'?'<label><span>关注字段</span>'+select({priority:'优先级',assignee:'负责人',title:'标题',module:'模块'},cfg.triggerField,'data-conf="triggerField" aria-label="关注字段"')+'</label>':cfg.trigger==='status'?'<div class="auto-form-grid"><label><span>来源状态</span>'+select(AUTO_STATES,cfg.from,'data-conf="from" aria-label="来源状态"')+'</label><label><span>目标状态</span>'+select(AUTO_STATES,cfg.to,'data-conf="to" aria-label="目标状态"')+'</label></div>':'<div class="auto-info">'+icon('info')+'当适用类型的工作项创建时触发。</div>')+'</div></div>'+
+    '<div class="auto-section"><h3><span class="auto-num">3</span><span>如果 · 执行条件</span><span class="auto-muted">'+cfg.conditions.length+' 条条件</span></h3><div class="auto-inline">'+select({AND:'满足全部条件（AND）',OR:'满足任意条件（OR）'},cfg.logic,'data-conf="logic" aria-label="条件匹配方式" style="width:auto"')+(!ro?'<button class="btn btn-outline btn-sm" data-ad="add-c" '+(cfg.conditions.length>=20?'disabled':'')+'>'+icon('plus')+'添加条件</button>':'')+'</div>'+(cfg.conditions.length?cfg.conditions.map(conditionRow).join(''):'<p class="auto-muted" style="margin:12px 0 0">无附加条件：符合事件与事项类型的工作项均匹配。</p>')+'</div>'+
+    '<div class="auto-section"><h3><span class="auto-num">4</span><span>那么 · 执行动作</span><span class="auto-muted">按顺序执行，失败停止</span></h3>'+cfg.actions.map(actionRow).join('')+(!ro?'<button class="btn btn-outline btn-sm" data-ad="add-a" style="margin-top:10px" '+(cfg.actions.length>=5?'disabled':'')+'>'+icon('plus')+'添加动作</button>':'')+'<p class="auto-muted" style="margin-bottom:0">状态变更仍遵循已有工作流和必填校验。自动化产生的事件默认不触发其他规则。</p></div>'+
+    '<div role="alert" class="auto-dlg-error">'+esc(err)+'</div>'+
+    (review==='publish'?'<div class="auto-review"><h3>确认发布</h3><p>适用类型：'+cfg.types.map(k=>AUTO_TYPES[k]).join('、')+'；触发：'+AUTO_EVENTS[cfg.trigger]+'；共 '+cfg.actions.length+' 个动作。</p><p class="auto-muted">'+(item?.status==='disabled'?'仅更新已发布版本，规则保持停用。':'发布后新规则将生效，历史版本及执行记录保留。')+'</p><div class="auto-inline"><button class="btn btn-outline btn-sm" data-ad="cancel-review">返回修改</button><button class="btn btn-primary btn-sm" data-ad="confirm-publish">确认发布</button></div></div>':review==='trial'?'<div class="auto-review"><h3>试运行 · 不写入工作项</h3><div class="auto-inline"><label>样例工作项 '+select({'BUG-23':'BUG-23 · 高优先级（未分配）','BUG-24':'BUG-24 · 中优先级（未分配）'},trial,'data-trial="1" aria-label="试运行工作项" style="width:auto"')+'</label>'+autoBadge(cfg.types.includes('bug')&&(!cfg.conditions.length||(cfg.logic==='AND'?cfg.conditions.every(testCondition):cfg.conditions.some(testCondition)))?'success':'skipped')+'</div><p class="auto-muted">示例事件快照，仅预览条件及预计动作；不会创建真实运行或发送通知。</p><div class="auto-tags">'+cfg.actions.map(a=>'<span class="auto-tag">'+AUTO_ACTIONS[a.type]+'</span>').join('')+'</div><button class="btn btn-outline btn-sm" data-ad="cancel-review" style="margin-top:10px">关闭试运行</button></div>':review==='discard'?'<div class="auto-review"><h3>放弃未保存修改？</h3><p>当前编辑内容不会保存，已发布规则保持不变。</p><div class="auto-inline"><button class="btn btn-outline btn-sm" data-ad="cancel-review">继续编辑</button><button class="btn btn-danger btn-sm" data-ad="discard">放弃修改</button></div></div>':'')+'</div>'+
+    '<footer class="auto-dlg-foot"><span class="auto-muted">'+(ro?'只读模式':'执行身份：项目自动化')+'</span><button class="btn btn-outline" data-ad="close">'+(ro?'关闭':'取消')+'</button>'+(!ro?'<button class="btn btn-outline" data-ad="trial">试运行</button><button class="btn btn-outline" data-ad="save">保存草稿</button><button class="btn btn-primary" data-ad="publish">'+(item?.revision?'更新并发布':'发布规则')+'</button>':'')+'</footer>';
+   const body=dlg.querySelector('.auto-dlg-body');body.scrollTop=scroll;
+   if(review||err)body.scrollTop=body.scrollHeight;
+  }
+  function testCondition(c){const v={priority:trial==='BUG-23'?'high':'medium',assignee:'',title:'登录异常',module:'platform',status:'open'}[c.field]||'';return c.op==='empty'?!v:c.op==='notempty'?!!v:c.op==='eq'?v===c.value:c.op==='ne'?v!==c.value:String(v).includes(c.value)}
+  function change(e){const x=e.target;if(x.name==='ruleName'){name=x.value;dirty=true}else if(x.name==='ruleDesc'){desc=x.value;dirty=true;dlg.querySelector('#auto-desc-count').textContent=[...desc].length+' / 500'}else if(x.dataset.type){cfg.types=x.checked?[...cfg.types,x.dataset.type]:cfg.types.filter(t=>t!==x.dataset.type);dirty=true}else if(x.dataset.conf){cfg[x.dataset.conf]=x.value;dirty=true;renderEditor()}else if(x.dataset.c!=null){let c=cfg.conditions[Number(x.dataset.c)];c[x.dataset.k]=x.value;dirty=true;if(x.dataset.k==='field'){c.value=Object.keys(valuesFor(c.field)||{})[0]||'';renderEditor()}else if(x.dataset.k==='op')renderEditor()}else if(x.dataset.a!=null){let a=cfg.actions[Number(x.dataset.a)];a[x.dataset.k]=x.value;dirty=true;if(x.dataset.k==='type'){cfg.actions[Number(x.dataset.a)]=x.value==='assign'?{type:'assign',value:'lin'}:x.value==='notify'?{type:'notify',value:'assignee',text:''}:x.value==='transition'?{type:'transition',value:'in_progress'}:{type:'field',field:'priority',value:'high'};renderEditor()}else if(x.dataset.k==='field'){a.value=Object.keys(valuesFor(a.field)||{})[0]||'';renderEditor()}}else if(x.dataset.trial){trial=x.value;renderEditor()}}
+  dlg.oninput=e=>{if(['INPUT','TEXTAREA'].includes(e.target.tagName)&&e.target.type!=='checkbox')change(e)};dlg.onchange=e=>{if(e.target.tagName==='SELECT'||e.target.type==='checkbox')change(e)};
+  function save(publish){
+   err=validate(publish);if(err){review='';renderEditor();return}
+   const r=overlay==='edit'?item:{id:data.next++,name:name.trim(),desc:desc.trim(),status:'draft',revision:0,recent:null};
+   if(publish||!r.revision){Object.assign(r,{name:name.trim(),desc:desc.trim(),config:structuredClone(cfg),hasDraft:false,draftConfig:null,draftName:null,draftDesc:null})}
+   else Object.assign(r,{hasDraft:true,draftConfig:structuredClone(cfg),draftName:name.trim(),draftDesc:desc.trim()});
+   if(publish){r.revision++;if(r.status==='draft')r.status='enabled'}
+   r.updated='刚刚';if(overlay==='new')data.rows.unshift(r);
+   dirty=false;close();toast(publish?'已发布规则（演示）':'草稿已保存，线上版本不变');
+  }
+  dlg.onclick=e=>{const b=e.target.closest('[data-ad]');if(!b||b.disabled)return;const op=b.dataset.ad,i=Number(b.dataset.i);
+   if(op==='close'){if(dirty&&!ro){review='discard';renderEditor()}else close();return}if(ro)return;
+   if(op==='discard')return close();
+   if(op==='cancel-review'){review='';err='';renderEditor();return}
+   if(op==='add-c'){cfg.conditions.push({field:'priority',op:'eq',value:'high'});dirty=true}
+   if(op==='remove-c'){cfg.conditions.splice(i,1);dirty=true}
+   if(op==='add-a'){cfg.actions.push({type:'notify',value:'assignee',text:'请处理工作项 {itemKey}'});dirty=true}
+   if(op==='remove-a'){cfg.actions.splice(i,1);dirty=true}
+   if(op==='up'||op==='down'){let j=i+(op==='up'?-1:1);[cfg.actions[i],cfg.actions[j]]=[cfg.actions[j],cfg.actions[i]];dirty=true}
+   if(op==='save')return save(false);
+   if(op==='confirm-publish')return save(true);
+   if(op==='publish'||op==='trial'){err=validate(true);review=err?'':op;renderEditor();return}
+   review='';err='';renderEditor();
+  };
+  dlg.oncancel=e=>{e.preventDefault();if(dirty&&!ro){review='discard';renderEditor()}else close()};
+  if(params.get('review')==='trial'||params.get('review')==='publish'){review=params.get('review');if(!name)name='高优先级缺陷自动指派（示例）'}
+  if(overlay==='edit'&&params.get('review')==='discard'){dirty=true;review='discard'}
+  renderEditor();dlg.showModal();if(review||err||params.get('scroll')==='bottom')dlg.querySelector('.auto-dlg-body').scrollTop=dlg.querySelector('.auto-dlg-body').scrollHeight;
+ }
+ return {html,bind};
+}
+
 function render(){
   const params=currentParams();
   document.documentElement.classList.toggle('dark',params.get('theme')==='dark');
   document.body.classList.toggle('capture',captureMode());
   const path=currentPath();
   let html;
+  const auto=path===AUTO_PATH?autoPage(params):null;
   const entry=projectSettings.find(([key])=>path==='#/settings/'+key);
   const dictionary=dictionaries.find(([key])=>path==='#/global/'+key);
   const settings=dictionary&&globalSettings(params,dictionary);
-  if(settings)html=shell(settings.html,['项目管理','全局设置',dictionary[1]+'管理']);
+  if(auto)html=shell(auto.html,['项目管理','云原生交付平台','配置','自动化规则']);
+  else if(settings)html=shell(settings.html,['项目管理','全局设置',dictionary[1]+'管理']);
   else if(entry)html=shell(pmConfig(params,entry),['项目管理','云原生交付平台','配置',...(['fields','workflow'].includes(entry[0])?['事项类型',flowType(params).name]:[entry[1]])]);
   else if(path==='#/workbench'){
     const di=detailItem(params);
@@ -3010,10 +3286,11 @@ function render(){
   else if(path==='#/settings/bulk-actions')html=shell(settingsActions(params),['项目管理','云原生交付平台','设置','批量操作']);
   else html=renderOverview();
   document.getElementById('app').innerHTML=html;
-  document.getElementById('overlayRoot').innerHTML=settings?'':(path==='#/workbench'?detailModal(params):'')+overlayHtml();
+  document.getElementById('overlayRoot').innerHTML=settings||auto?'':(path==='#/workbench'?detailModal(params):'')+overlayHtml();
   document.querySelector('.parent-menu')?.scrollIntoView({block:'nearest'});
   bindCreate();
   renderProtoNav(!settings&&!entry);
+  if(auto)auto.bind();
   if(settings)settings.bind();
   if(entry){bindConfig(params);projectBinding(params)}
   const menu=params.get('menu');
@@ -3035,7 +3312,7 @@ function renderProtoNav(enabled){
     return;
   }
   const items=[
-    ['总览','#/overview'],['列表','#/workbench'],['分页·第2页','#/workbench?page=2'],['类型·缺陷','#/workbench?type=bug'],['视图配置','#/workbench?overlay=view-config'],['预览','#/workbench?overlay=preview&id=1'],
+    ['总览','#/overview'],['自动化规则','#/settings/automation'],['执行日志','#/settings/automation?atab=logs'],['新建规则','#/settings/automation?overlay=new'],['运行详情','#/settings/automation?atab=logs&overlay=run&aid=1007'],['列表','#/workbench'],['分页·第2页','#/workbench?page=2'],['类型·缺陷','#/workbench?type=bug'],['视图配置','#/workbench?overlay=view-config'],['预览','#/workbench?overlay=preview&id=1'],
     ['批量编辑','#/workbench?state=selected&overlay=bulk-edit'],['批量编辑·错误','#/workbench?state=selected&overlay=bulk-edit&invalid=1'],
     ['导入·上传','#/workbench?overlay=import&step=upload'],['导入·映射','#/workbench?overlay=import&step=mapping'],['导入·校验','#/workbench?overlay=import&step=result'],
     ['导出','#/workbench?overlay=export'],['筛选·高级','#/workbench?overlay=filter'],['筛选·错误','#/workbench?overlay=filter&preset=incomplete&filterInvalid=1'],['已应用筛选','#/workbench?fpreset=advanced'],['删除','#/workbench?state=selected&overlay=delete&enabledActions=delete'],
@@ -3487,7 +3764,7 @@ document.addEventListener('keydown',(e)=>{
     return;
   }
   if(e.key==='Escape'){
-    if(document.querySelector('.dict-dialog[open],:popover-open'))return;
+    if(document.querySelector('.dict-dialog[open],.auto-dialog[open],:popover-open'))return;
     if(currentParams().get('inline')){go({inline:null});return;}
     if(currentParams().get('overlay')){go({overlay:null});return;}
     const i=document.getElementById('itemSearch');if(i&&document.activeElement===i&&i.value)i.form.querySelector('[data-action=clear-search]').click();

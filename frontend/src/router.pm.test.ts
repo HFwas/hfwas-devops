@@ -29,6 +29,9 @@ describe('pm routes', () => {
       path: 'pm/projects/:projectId/board/:typeCode',
       name: 'BoardPage',
     })
+    expect(leafName('/pm/projects/12/settings/automation')).toEqual({
+      path: 'pm/projects/:projectId/settings/automation', name: 'AutomationRulePage',
+    })
     expect(leafName('/pm/projects/12/settings/workflow/task')).toEqual({
       path: 'pm/projects/:projectId/settings/workflow/:typeCode',
       name: 'WorkflowPage',

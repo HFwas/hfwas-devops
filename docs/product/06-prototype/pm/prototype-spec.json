@@ -1,9 +1,10 @@
 {
+  "automation": {"status": "frozen", "version": "1.31", "pages": ["P13", "P14"], "overlays": ["O13", "O14", "O15"], "shots": {"first": 157, "last": 192, "width": 2880, "height": 1800}, "params": {"atab": ["rules", "logs"], "overlay": ["new", "edit", "enable", "disable", "archive", "run"], "aid": "rule or run id", "review": ["publish", "trial", "discard"], "scroll": ["bottom"], "state": ["default", "empty", "loading", "error", "network", "permission", "readonly", "dense", "long", "invalid", "toggle-error"], "aq": "keyword", "af": "status", "at": "trigger", "atype": "item type", "arule": "rule id", "aperiod": [7, 30, 90], "apage": "page"}, "scope": "project-local mock, no production backend", "components": ["DataTable", "ListPageShell", "Pagination", "SearchInput", "FilterBar", "StatusIcon", "Dialog", "Sheet", "Switch", "Tabs", "Select", "Input", "Checkbox", "Textarea", "Badge", "AlertDialog"]},
   "projectBinding": {"pages": ["P08", "P09"], "overlay": "bind", "parameter": "binding", "states": ["default", "picker", "empty", "loading", "error", "permission", "invalid", "dense", "long", "dark", "bound", "unbind", "blocked"], "components": ["Button", "Dialog", "Input", "Select", "ConfirmDialog"], "acceptance": {"picker": "搜索并选择同租户自定义项", "bound": "来源可识别，禁止重复绑定", "unbind": "仅解除当前类型引用", "blocked": "有数据或规则依赖时拦截"}},
   "createDialog": {"route": "#/workbench?overlay=create", "states": ["default", "empty", "loading", "error", "permission", "invalid", "long", "dense", "discard", "dark"], "layout": ["title-editor", "fields"], "actions": ["parent", "continue", "cancel", "create"]},
   "meta": {
     "name": "pm-module-prototype",
-    "version": "1.30",
+    "version": "1.31",
     "date": "2026-12-27",
     "viewport": {
       "width": 1440,
@@ -19,6 +20,7 @@
       "docs/superpowers/features/20261226-pm-type-drilldown/design.md"
     ],
     "status": "frozen",
+    "previousFrozenVersion": "1.30",
     "tech": "React 19 + TypeScript + Vite + Tailwind CSS v4 + shadcn/ui"
   },
   "tokens": {
@@ -73,6 +75,7 @@
       "报表"
     ],
     "settingsNav": [
+      "自动化规则",
       "字段配置",
       "视图与搜索",
       "批量操作",
@@ -308,7 +311,9 @@
         "dark",
         "invalid"
       ]
-    }
+    },
+    {"id": "P13", "name": "自动化规则", "route": "/pm/projects/:projectId/settings/automation", "hash": "#/settings/automation", "states": ["default", "empty", "loading", "error", "network", "permission", "readonly", "dense", "long", "dark", "invalid", "toggle-error"]},
+    {"id": "P14", "name": "执行日志", "route": "/pm/projects/:projectId/settings/automation?tab=logs", "hash": "#/settings/automation?atab=logs", "states": ["default", "empty", "loading", "error", "network", "permission", "dense", "long", "dark", "readonly", "success", "failed", "partial", "skipped", "running"]}
   ],
   "overlays": [
     {
@@ -418,7 +423,10 @@
       "states": [
         "default"
       ]
-    }
+    },
+    {"id": "O13", "name": "规则编辑弹窗", "trigger": "P13.新建/编辑", "hash": "#/settings/automation?overlay=edit&aid=101", "states": ["new", "edit", "invalid", "publish", "trial", "discard", "actions"]},
+    {"id": "O14", "name": "规则启停/归档确认", "trigger": "P13.开关或归档", "hash": "#/settings/automation?overlay=disable&aid=101", "states": ["enable", "disable", "archive", "toggle-error"]},
+    {"id": "O15", "name": "运行详情抽屉", "trigger": "P14.运行编号或查看详情", "hash": "#/settings/automation?atab=logs&overlay=run&aid=1007", "states": ["partial", "success", "failed", "skipped", "running", "readonly"]}
   ],
   "components": [
     {
@@ -673,7 +681,12 @@
       "source": "P01",
       "action": "成员与权限",
       "to": "P10"
-    }
+    },
+    {"from": "P00", "action": "自动化规则", "to": "P13"},
+    {"from": "P13", "action": "执行日志", "to": "P14"},
+    {"from": "P13", "action": "新建或编辑", "to": "O13"},
+    {"from": "P13", "action": "启停或归档", "to": "O14"},
+    {"from": "P14", "action": "查看详情", "to": "O15"}
   ],
   "statusDictionary": {
     "types": [
@@ -1278,7 +1291,16 @@
       "page": "P08",
       "state": "default-invalid",
       "criterion": "无效数字提示，原值不变"
-    }
+    },
+    {"id": "AC-89", "page": "P13", "state": "default", "criterion": "独立规则入口、状态和最近执行"},
+    {"id": "AC-90", "page": "P13", "state": "edit", "criterion": "四区表单、条件动作增删与顺序"},
+    {"id": "AC-91", "page": "P13", "state": "invalid", "criterion": "必填校验及恢复"},
+    {"id": "AC-92", "page": "P13", "state": "publish", "criterion": "草稿与发布版本独立"},
+    {"id": "AC-93", "page": "P13", "state": "trial", "criterion": "无副作用模拟试运行"},
+    {"id": "AC-94", "page": "P13", "state": "disable", "criterion": "停用确认，状态更新失败保留"},
+    {"id": "AC-95", "page": "P14", "state": "partial", "criterion": "执行版本、步骤、失败原因和安全重试"},
+    {"id": "AC-96", "page": "P14", "state": "readonly", "criterion": "只读禁用重试"},
+    {"id": "AC-97", "page": "P14", "state": "dense", "criterion": "筛选分页、长文本与滚动"}
   ],
   "pagination": {
     "sizes": [

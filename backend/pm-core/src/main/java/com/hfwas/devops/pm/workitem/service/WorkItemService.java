@@ -183,7 +183,7 @@ public class WorkItemService {
             writes.validate(item, before, definitions);
         } else {
             writes.persist(before, item, definitions, batchId, true, labels);
-            messages.forEach(AfterCommit::send);
+            if (!com.hfwas.devops.pm.automation.AutomationEventCapture.isExecuting()) messages.forEach(AfterCommit::send);
         }
         var changes = new WorkItemChangeDetector().detect(before, item, definitions).stream()
                 .map(c -> new com.hfwas.devops.pm.workitem.model.BatchFieldChangeVO(

@@ -1,9 +1,9 @@
 # 项目管理（PM）数据字典
 
 > 日期：2026-12-27
-> 版本：v0.9
+> 版本：v0.10
 > 状态：已完成（表级）
-> 数据来源：`backend/db-migration/src/main/resources/db/migration/V1__initial_schema.sql`、`V2__seed_system_data.sql`、`V3__pm_backend_shared_foundation.sql`、V4–V6、V9
+> 数据来源：`backend/db-migration/src/main/resources/db/migration/V1__initial_schema.sql`、`V2__seed_system_data.sql`、`V3__pm_backend_shared_foundation.sql`、V4–V6、V9–V10
 
 ### 变更记录
 
@@ -19,9 +19,11 @@
 | v0.8 | 2026-12-27 | V9 增加租户级字段与状态定义表 pm_global_definition |
 | v0.9 | 2026-12-27 | 补充项目绑定快照，复用 V9，无新增迁移 |
 
+| v0.10 | 2026-12-27 | V10 新增自动化五表，独立四节数据字典 |
+
 ---
 
-共 18 张 `pm_*` 表。
+共 23 张 `pm_*` 表。
 
 ## pm_project
 
@@ -361,3 +363,7 @@ create_by 仅用于关联展示，描述、名称和选项仅授权管理员可�
 ProjectBindingService 在当前租户、项目和类型内写入。pm_field_definition.field_key 和 pm_status_definition.status_code 采用 global_<定义 ID>。字段 applicable_types 为类型编码数组，最后一次解除后逻辑删除副本。字段 config 示例为 `{"globalType":"SELECT","description":"结果","options":[{"label":"内部","value":"内部"}]}`。INTEGER 和 DECIMAL 存为 NUMBER，整数另校验。MULTI_USER 用 MULTI_SELECT 快照本租户有效成员，value 为用户 ID，label 为显示名，按成员个人信息管理。其他列表的 label 与 value 均为原选项文本。
 
 流转 JSON 中新增入口 id 为 global_<定义 ID>:in，出口 id 为 global_<定义 ID>:out:<阶段>。阶段取 TODO、IN_PROGRESS 或 DONE。解除会移除这两个方向，全局定义保留。
+
+## 独立自动化规则（V10）
+
+五张表、索引、ER、枚举和 JSON 结构详见 [pm-automation.md](pm-automation.md)。

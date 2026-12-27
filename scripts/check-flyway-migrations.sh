@@ -10,7 +10,7 @@ if [[ ! -d "$DIR" ]]; then
   exit 1
 fi
 
-mapfile -t FILES < <(find "$DIR" -maxdepth 1 -name 'V*__*.sql' -print | sort)
+mapfile -t FILES < <(find "$DIR" -maxdepth 1 -name 'V*__*.sql' -print | sort -V)
 
 if [[ ${#FILES[@]} -eq 0 ]]; then
   echo "no Flyway migration files found" >&2
@@ -24,7 +24,7 @@ for f in "${FILES[@]}"; do
     echo "invalid migration name: $name" >&2
     exit 1
   fi
-  version="${BASH_REMATCH[1]}"
+  version="$((10#${BASH_REMATCH[1]}))"
   if (( version <= last )); then
     echo "migration versions must be strictly increasing: $name" >&2
     exit 1

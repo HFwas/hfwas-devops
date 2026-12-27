@@ -1,7 +1,7 @@
 # 数据库总览与数据字典
 
 > 日期：2026-12-27
-> 版本：v0.10
+> 版本：v0.11
 > 状态：已完成（表级；MySQL 类型与迁移基线已更新）
 > 数据来源：`backend/db-migration/src/main/resources/db/migration/*.sql`、Flyway、`application.yml`
 
@@ -19,6 +19,8 @@
 | v0.8 | 2026-12-26 | PM pm_type_field_layout.layout_config 增加 defaultValues 映射，沿用现有 JSON，无 DDL 或新迁移 |
 | v0.9 | 2026-12-27 | V9 增加租户级字段与状态定义表 pm_global_definition |
 | v0.10 | 2026-12-27 | 补充项目绑定快照，复用 V9，无新增迁移 |
+
+| v0.11 | 2026-12-27 | V10 增加 PM 独立自动化规则五张表 |
 
 ---
 
@@ -43,8 +45,8 @@ V7__local_login.sql 新增 [sys_auth_session](tables/user.md)，sys_user.auth_so
 | 数据库 | MySQL 8（InnoDB，utf8mb4） |
 | 连接串 | `jdbc:mysql://localhost:3306/hfwas_devops?...`（环境变量 `DB_URL`） |
 | 本地数据 | MySQL `mysql-data` 卷；不再生成 `data/hfwas-devops.db` |
-| 表数量 | 44 张业务表 + `flyway_schema_history` |
-| 迁移记录表 | `flyway_schema_history`（V1 基线、V2 种子、V3 PM 基础迁移；当前 V9） |
+| 表数量 | 49 张业务表 + `flyway_schema_history` |
+| 迁移记录表 | `flyway_schema_history`（V1 基线、V2 种子、V3 PM 基础迁移；当前 V10） |
 | 事务隔离 | MySQL 默认 REPEATABLE READ |
 | 连接池 | Hikari，默认 `maximum-pool-size=20` |
 
@@ -53,7 +55,7 @@ V7__local_login.sql 新增 [sys_auth_session](tables/user.md)，sys_user.auth_so
 | 模块 | 表数 | 权威 schema 文件 | 部署副本 | 字典 |
 |------|------|------------------|----------|------|
 | 用户 / 租户 | 9 | `backend/user-core/src/main/resources/db/user-schema.sql` | `deploy/.../01-user-schema.sql` | [tables/user.md](tables/user.md) |
-| 项目管理 | 18 | `backend/db-migration/.../V1__initial_schema.sql`、`V3__pm_backend_shared_foundation.sql`、`V9__pm_global_definition.sql` | — | [tables/pm.md](tables/pm.md) |
+| 项目管理 | 23 | `backend/db-migration/.../V1__initial_schema.sql`、`V3__pm_backend_shared_foundation.sql`、`V9__pm_global_definition.sql`、`V10__pm_automation.sql` | — | [tables/pm.md](tables/pm.md) |
 | 图片处理 | 1 | `backend/server/src/main/resources/db/image-schema.sql` | `deploy/.../04-image-schema.sql` | [tables/image.md](tables/image.md) |
 | 流水线 | 12 | `backend/server/src/main/resources/db/pipeline-schema.sql` | `deploy/.../05-pipeline-schema.sql` | [tables/pipeline.md](tables/pipeline.md) |
 | 容器 | 2 | `backend/container-core/src/main/resources/db/container-schema.sql` | `deploy/.../06-container-schema.sql` | [tables/container.md](tables/container.md) |
@@ -161,3 +163,5 @@ image_convert_history（独立）
 ## 项目绑定快照
 
 项目绑定沿用 V9 和项目字段、工作流表，见 [PM 字典](tables/pm.md#项目绑定快照)。
+
+V10 建立规则、不可变版本、事件、运行和动作记录五表。见 [PM 自动化数据字典](tables/pm-automation.md)。

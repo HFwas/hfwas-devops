@@ -41,6 +41,9 @@ public class WorkItemActivityService {
     private final CurrentUserAccessor currentUserAccessor;
     private final ProjectService projectService;
     private final ObjectMapper objectMapper = new ObjectMapper();
+    // Optional for isolated unit tests; production pm-core scans the capture component.
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.hfwas.devops.pm.automation.AutomationEventCapture automation;
 
     public List<WorkItemActivityVo> listByWorkItem(Long workItemId) {
         ensureWorkItemExists(workItemId);
@@ -84,6 +87,7 @@ public class WorkItemActivityService {
         row.setItemVersion(item.getVersion());
         row.setFieldName("工作项");
         activityMapper.insert(row);
+        if (automation != null) automation.capture(null, item, java.util.Set.of());
     }
 
     @Transactional
@@ -137,6 +141,8 @@ public class WorkItemActivityService {
             }
             activityMapper.insert(row);
         }
+        if (automation != null) automation.capture(oldItem, newItem, changes.stream()
+                .map(WorkItemFieldChange::getFieldKey).collect(java.util.stream.Collectors.toSet()));
     }
 
     @Transactional

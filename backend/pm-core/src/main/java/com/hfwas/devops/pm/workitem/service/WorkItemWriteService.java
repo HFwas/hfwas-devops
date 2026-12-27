@@ -271,6 +271,8 @@ public class WorkItemWriteService {
         private long currentVersion;
     }
     void notifyAssigneeIfChanged(PmWorkItem old, PmWorkItem item) {
+        // Automation has an explicit, transactional, in-site-only notification action.
+        if (com.hfwas.devops.pm.automation.AutomationEventCapture.isExecuting()) return;
         if (item.getAssigneeId() == null || (old != null && item.getAssigneeId().equals(old.getAssigneeId()))) {
             return;
         }

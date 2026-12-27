@@ -54,9 +54,9 @@ export function resolveBreadcrumbs(pathname: string, context: BreadcrumbContext 
       { label: '看板' },
     ]
   }
-  const section = pathname.match(/^\/pm\/projects\/[^/]+\/settings\/(issue-types|fields|workflow|members)(?:\/|$)/)?.[1]
+  const section = pathname.match(/^\/pm\/projects\/[^/]+\/settings\/(issue-types|fields|workflow|members|automation)(?:\/|$)/)?.[1]
   if (section) {
-    const labels: Record<string,string> = { 'issue-types': '事项类型', fields: '字段配置', workflow: '工作流', members: '成员与权限' }
+    const labels: Record<string,string> = { 'issue-types': '事项类型', fields: '字段配置', workflow: '工作流', members: '成员与权限', automation: '自动化规则' }
     return [
       { label: '项目管理', to: '/pm/projects' },
       ...(context.projectName ? [{ label: context.projectName }] : []),

@@ -1,7 +1,7 @@
 # 原型契约：PM 模块总原型
 
-> 日期：2026-12-26
-> 版本：v0.43
+> 日期：2026-12-27
+> 版本：v0.45
 > 模块：`pm`
 > 关联：[prototype-first-standard.md](../../../frontend/prototype-first-standard.md) v0.2、[prototype-contract-template.md](../../../frontend/prototype-contract-template.md) v0.1
 > 原型版本：v1.21 已冻结，v1.19 已冻结，v1.18 已冻结，v1.17 已冻结，v1.15 已冻结，历史基线 `v1.13`（**已冻结于 2026-10-24 用户确认**）
@@ -54,8 +54,14 @@
 | v0.41 | 2026-12-26 | 用户确认冻结工作项列表 v1.25 |
 | v0.42 | 2026-12-26 | v1.26 事项类型下钻与双页签 |
 | v0.43 | 2026-12-26 | 用户通过 v1.26 事项类型下钻评审 |
+| v0.44 | 2026-12-27 | 新增 P13/P14 v1.31 A2 原型契约，待冻结 |
+| v0.45 | 2026-12-27 | 用户明确要求按 v1.31 原型修改业务代码，冻结 v1.31 |
 
 ---
+
+## P13/P14 v1.31 已冻结
+
+新增配置菜单、规则/日志页签、四区规则编辑弹窗、启停确认和运行详情 Sheet。1440×900 @2x，A2；共享组件按实际 DataTable、SearchInput、FilterBar、Pagination、Button、Dialog、Sheet、Switch、Tabs、Select、Input、Checkbox、Textarea、Badge、AlertDialog 组合。使用相同语义 token，无新私有表格皮肤。禁止直接复制原型 mock 数据与内联 CSS 至生产。详见[功能原型契约](../../../superpowers/features/20261227-pm-automation/prototype-contract.md)，历史基线继续冻结。
 
 ## P01 v1.25 已冻结（本节优先于旧版基线）
 

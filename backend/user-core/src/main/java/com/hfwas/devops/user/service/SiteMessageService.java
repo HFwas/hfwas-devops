@@ -42,13 +42,22 @@ public class SiteMessageService implements SiteMessagePublisher {
     private final MessageNotifyDispatcher notifyDispatcher;
 
     @Override
+    public boolean isSiteEnabled() { return notifyChannelService.isSiteEnabled(); }
+
+    @Override
     @Transactional
     public void sendToUser(Long userId, SiteMessageCommand command) {
+        sendToUserIfEnabled(userId,command);
+    }
+
+    @Override
+    @Transactional
+    public boolean sendToUserIfEnabled(Long userId, SiteMessageCommand command) {
         if (userId == null || command == null || StringUtils.isBlank(command.getTitle())) {
-            return;
+            return false;
         }
         if (!notifyChannelService.isSiteEnabled()) {
-            return;
+            return false;
         }
         SysUserMessage msg = new SysUserMessage();
         msg.setUserId(userId);
@@ -63,6 +72,7 @@ public class SiteMessageService implements SiteMessagePublisher {
         msg.setBizId(command.getBizId());
         msg.setLinkUrl(command.getLinkUrl());
         messageMapper.insert(msg);
+        return true;
     }
 
     @Override

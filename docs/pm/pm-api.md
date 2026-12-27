@@ -1,6 +1,6 @@
 # PM 模块接口文档
 
-> 版本：1.14
+> 版本：1.15
 > 更新日期：2026-12-27
 > 适用范围：hfwas-devops 项目管理（PM）REST API
 
@@ -20,6 +20,8 @@
 | 1.12 | 2026-12-26 | 增加字段默认值写入、字段列表 defaultValue 和布局 defaultValues |
 | 1.13 | 2026-12-27 | 全局工作项字段与状态查询、保存、删除共六个接口 |
 | 1.14 | 2026-12-27 | 新增项目字段和状态绑定六个接口，保护旧入口，明确 refs 为 JSON 数字 |
+
+| 1.15 | 2026-12-27 | 增加 PM 独立自动化规则、元数据、试运行和执行日志接口 |
 
 ---
 
@@ -2069,3 +2071,44 @@ JSON 必填 projectId（十进制雪花 ID 字符串）和 typeCode（项目已�
 |缺少 Authorization|401|`{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-demo-01","success":false}`|
 |不可访问的项目|403|`{"code":20002,"msg":"项目不存在或无权访问","data":null,"requestId":"pm-demo-01","success":false}`|
 |已绑定状态|200|`{"code":10002,"msg":"请先通过绑定入口解除全局状态","data":null,"requestId":"pm-demo-01","success":false}`|
+
+## PM 自动化规则（v1.31）
+
+所有接口为 POST /pm/automation/{path}，JSON 请求。Authorization、X-Tenant-Id 与项目配置保持一致。读使用项目访问权限；写需要平台管理员、项目创建者、项目 admin/owner 或有效租户管理员。ID 一律十进制字符串，版本可传数字或数字字符串。
+
+| Path | 请求字段（均含 projectId） | 成功 data |
+|---|---|---|
+| meta | — | writable、currentUserId、types[{code,name,fields[{key,label,type,writable}],statuses[{value,label}]}]、users[{value,label}] |
+| rules/page | pageNo=1, pageSize=10 (1–100), keyword, status, trigger, typeCode | records、total、current、size、writable；记录含 id/name/status/config/version/ownerId/ownerName/updateTime/revision/hasDraftChanges/publishedConfig/lastStatus/lastTime |
+| rules/save-draft | id 和 version（编辑必填）、ownerId（可选）、config | 规则 ID |
+| rules/validate | config | null（无写入） |
+| rules/publish | id/version（更新必填）、ownerId、config | 规则 ID；新增/草稿启用，已停用保持停用 |
+| rules/toggle | id、version、enabled | null；未发布不能启用；启停使 generation 变化 |
+| rules/copy | id | 新草稿 ID |
+| rules/archive | id、version | null；已启用规则需先停用，保留日志 |
+| rules/dry-run | itemId、config | matched、actions、message（仅当前工作项条件，不模拟过去的触发变化，不写入） |
+| runs/page | pageNo/pageSize、keyword、status、trigger、ruleId、days=7（7/30/90） | records、total、current、size、writable |
+| runs/detail | id | 运行记录、actionTypes、steps[{stepNo,attempt,actionType,status,result,durationMs,createTime}] |
+| runs/retry | id | null；只有可重试失败/部分成功且 generation 一致、规则仍启用才可重试 |
+
+规则状态 draft/enabled/disabled/archived；默认排除 archived，status=all 查询全部。运行状态 queued/running/success/skipped/failed/partial。运行记录含 id/ruleId/itemId/ruleName/revision/triggerType/typeCode/publisherId/publisherName/actorId/status/result/conditionStatus/eventId/itemKey/nextStep/attempts/canRetry/durationMs/createTime/updateTime；canRetry 是布尔或 0/1。
+
+发布示例：
+
+```json
+{
+  "projectId": "9001",
+  "config": {
+    "name": "创建任务后提升优先级",
+    "description": "仅在标题符合条件时执行",
+    "types": ["task"], "trigger": "created", "triggerField": "priority",
+    "from": "", "to": "", "logic": "AND",
+    "conditions": [{"field":"title","op":"contains","value":"交付"}],
+    "actions": [{"type":"field","field":"priority","value":"high"}]
+  }
+}
+```
+
+created/field/status 分别表示创建、指定字段变化、状态变化；status 支持空 from（任意）以及必填 to。条件 AND/OR、eq/ne/contains/empty/notempty，动作 assign（值为有效租户成员 ID）、field（白名单字段及值）、transition（目标状态编码）、notify（assignee/reporter 或有效成员 ID，仅站内信）。规则名 1–80 Unicode 字符、描述 ≤500、条件 ≤20、动作 1–5（草稿可不完整），禁止控制字符，禁止使用任意脚本、SQL、URL。字段/状态按项目实际绑定校验，执行使用已有工作项接口与乐观锁。
+
+成功：`{"code":0,"msg":null,"data":"2137184239523983362"}`。业务校验失败：`{"code":10002,"msg":"规则名称必填，最多80字符且不能含控制字符","data":null}`。无权限沿用项目/租户权限错误（HTTP 403 或业务 code，未登录 HTTP 401）。失效版本、跨项目 ID、不可重试、非法字段均拒绝，不改变已生效版本。配置修改审计复用 sys_oper_log，执行步骤独立记录。已发布规则列表展示在线版本配置；config 为草稿，publishedConfig 为不可变在线版本。自动化动作的隐式指派及流转通知不外发；显式 notify 在站内通道未启用时失败并可重试。
