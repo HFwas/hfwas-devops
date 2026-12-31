@@ -1,10 +1,10 @@
 # 项目管理模块设计文档
 
-> 日期：2026-12-27
-> 版本：v2.10
-> 状态：原型 v1.11 已冻结；阶段 1 已交付；阶段 2A（列表工作台 + 批量弹层）已交付并通过独立校验
-> 视觉基线：[PM 模块总原型](../product/06-prototype/pm/README.md) v1.9
-> 接口基线：[pm-api.md](./pm-api.md) v1.4
+> 日期：2026-12-28
+> 版本：v2.11
+> 状态：项目概览 P15 已冻结，阶段 1 和阶段 2A 已交付
+> 视觉基线：[PM 模块总原型](../product/06-prototype/pm/README.md) v1.32
+> 接口基线：[pm-api.md](./pm-api.md) v1.16
 > 适用范围：hfwas-devops 项目管理（PM）子系统
 
 ### 变更记录
@@ -23,6 +23,7 @@
 | v2.8 | 2026-10-22 | 阶段 2A 独立校验通过；记录本地即时预览、全部工作项启用类型限定、批量版本字符串兼容与后续阶段范围 |
 | v2.9 | 2026-12-27 | V9 增加租户级字段与状态定义表 pm_global_definition |
 | v2.10 | 2026-12-27 | 补充项目绑定快照，复用 V9，无新增迁移 |
+| v2.11 | 2026-12-28 | 项目默认进入概览，明确项目编辑权限、动态与统计口径及公告存储位置 |
 
 ---
 
@@ -32,13 +33,14 @@ PM 设计内容分散在多个目录。**本文件是模块级权威入口**，�
 
 | 主题 | 权威文档 | 版本 | 说明 |
 |------|----------|------|------|
-| 模块级设计（本文） | `docs/pm/pm-design.md` | v2.0 | 领域模型、信息架构、跨功能规则、接口/数据缺口、实施顺序 |
-| 视觉与交互基线 | [PM 模块总原型](../product/06-prototype/pm/README.md) | v1.9（评审通过，待签字冻结） | 页面、弹层、状态、画板；唯一 PM 原型入口 |
-| 原型契约 | [prototype-contract.md](../product/06-prototype/pm/prototype-contract.md) | v0.12 | A2 对齐、必须一致项、允许差异、组件对账 |
+| 模块级设计（本文） | `docs/pm/pm-design.md` | v2.11 | 领域模型、信息架构、跨功能规则、接口/数据缺口、实施顺序 |
+| 视觉与交互基线 | [PM 模块总原型](../product/06-prototype/pm/README.md) | v1.32 | 页面、弹层、状态、画板，唯一 PM 原型入口 |
+| 原型契约 | [prototype-contract.md](../product/06-prototype/pm/prototype-contract.md) | v0.46 | A2 对齐、必须一致项、允许差异、组件对账 |
+| 项目概览 | [功能设计](../superpowers/features/20261228-pm-project-overview/design.md) | v0.1 | 项目资料、动态、公告、统计和租户成员 |
 | 列表配置 / 批量 / 详情 | [20261019-pm-list-config-bulk/design.md](../superpowers/features/20261019-pm-list-config-bulk/design.md) | v0.8 | 本模块最细的行为设计 |
 | 列表工作台与共享组件 | [20261019-pm-workbench-redesign/design.md](../superpowers/features/20261019-pm-workbench-redesign/design.md) | v0.1 | 列表骨架、组件职责与列表交互 |
 | 事项类型管理 | [20261019-pm-work-item-types/design.md](../superpowers/features/20261019-pm-work-item-types/design.md) | v0.1 | 类型 CRUD、模板、字段布局、项目启用范围 |
-| HTTP 接口 | [pm-api.md](./pm-api.md) + [Postman](./pm-api.postman_collection.json) | v1.4 | 请求/响应、错误码、示例 |
+| HTTP 接口 | [pm-api.md](./pm-api.md) + [Postman](./pm-api.postman_collection.json) | v1.16 | 请求/响应、错误码、示例 |
 | 表结构 | [V1__initial_schema.sql](../../backend/db-migration/src/main/resources/db/migration/V1__initial_schema.sql)、[PM 数据字典](../product/03-database/tables/pm.md) | — | MySQL 基线中的 `pm_*` 表 |
 | 产品功能概览 | [modules/pm.md](../product/02-features/modules/pm.md) | v0.1 | 面向产品的功能清单，细节以本文件为准 |
 | 竞品与演进 | [pm-jira-comparison.md](./pm-jira-comparison.md)、[pm-evolution-roadmap.md](./pm-evolution-roadmap.md) | — | 背景参考，不作为验收依据 |
@@ -95,7 +97,7 @@ PM 设计内容分散在多个目录。**本文件是模块级权威入口**，�
 
 ### 1.4 范围与非目标
 
-本版设计覆盖原型 P00–P06（总览、列表、类型筛选、类型管理、视图设置、批量配置、详情）及其弹层 O01–O12。
+本版设计覆盖原型 P00–P06（原型索引、列表、类型筛选、类型管理、视图设置、批量配置、详情）及其弹层 O01–O12，并增加项目概览 P15 及其弹层 O16–O19。
 
 非目标（后续版本再设计）：
 
@@ -211,16 +213,16 @@ erDiagram
 
 ```text
 PM 模块
-├─ 模块总览                     原型 #/overview
+├─ 原型索引                     原型 #/overview
 ├─ 项目列表                     /pm/projects
 └─ 项目工作台                   /pm/projects/:projectId
-   ├─ 左侧导航（全部项目、项目启用类型、看板、工作流）
+   ├─ 概览（项目默认入口）       /pm/projects/:projectId/overview
    ├─ 工作项（左侧为项目启用类型）
    │  ├─ 全部工作项
    │  ├─ 需求 / 任务 / 缺陷 / 迭代 / 测试用例
    │  ├─ 自定义类型（用户故事、技术债……）
    │  └─ 管理事项类型          /pm/projects/:projectId/settings/types
-   ├─ 事项详情                 /pm/projects/:projectId/items/:typeCode/:itemId
+   ├─ 事项详情弹窗             /pm/projects/:projectId/items/:typeCode?detail=:itemId
    ├─ 看板                     /pm/projects/:projectId/board/:typeCode
    └─ 设置
       ├─ 工作流                /pm/projects/:projectId/settings/workflow/:typeCode
@@ -232,17 +234,27 @@ PM 模块
 
 | ID | 页面 | 生产路由 | 原型 Hash | 状态覆盖 |
 |----|------|----------|-----------|----------|
-| P00 | 模块总览 | `/pm/overview` | `#/overview` | default |
+| P00 | 原型索引 | 仅供原型导航 | `#/overview` | default |
+| P15 | 项目概览 | `/pm/projects/:projectId/overview` | [`#/project-overview`](../product/06-prototype/pm/index.html#/project-overview) | 默认、空、加载、失败、权限、只读、长文本、密集、暗色、编辑、校验、筛选 |
 | P01 | 项目工作项列表 | `/pm/projects/:projectId/items/:typeCode` | `#/workbench` | default / empty / loading / error / permission / dense / long / selected |
 | P02 | 类型筛选 | 同 P01 + `typeCode` | `#/workbench?type=bug` | default |
 | P03 | 事项类型管理 | `/pm/projects/:projectId/settings/types` | 专题原型 | default / empty / loading / error / permission / invalid / dense |
 | P04 | 视图与搜索设置 | `/pm/projects/:projectId/settings/views` | `#/settings/views` | default |
 | P05 | 批量操作配置 | `/pm/projects/:projectId/settings/bulk-actions` | `#/settings/bulk-actions` | default |
-| P06 | 事项详情 | `/pm/projects/:projectId/items/:typeCode/:itemId` | `#/items/1` | default / edit / invalid / permission / comments / activity / loading / error |
+| P06 | 事项详情 | `/pm/projects/:projectId/items/:typeCode?detail=:itemId` | `#/workbench?detail=1` | default / edit / invalid / permission / comments / activity / loading / error |
 
 弹层：O01 视图配置、O02 批量编辑、O03 导入、O04 导出、O05 保存视图、O06 动作编辑、O07 筛选构建器、O08 批量删除、O09 快速预览、O10 状态流转、O11 放弃修改、O12 删除事项。
 
 > 原型 hash 路由只用于演示；生产路由以 React Router 为准。列表状态通过查询参数持久化（§4.9）。
+
+### 3.3 项目概览
+
+项目列表的名称和“进入”都打开 P15。项目侧栏将“概览”排在“全部工作项”前，原列表、看板和设置深链保留。资料卡显示项目状态、创建信息、描述和“租户内可见”。星标按用户、租户、项目保存在本机。
+
+- **动态**合并本项目成功操作的摘要与未删除事项的活动，取最近 100 条。按天分组，支持操作者和来源交叉筛选。每次显示 10 条，点击事项打开 P06。
+- **统计**按全项目未删除事项计算进行中需求、活动缺陷、未完成任务及各自逾期数。排除已完成、已关闭及工作流终态，需求再排除初始态。逾期以截止时间早于当前 UTC 时间为准。点击数字进入该类型列表，“查看更多”进入全部工作项。
+- **项目编辑**要求当前租户匹配。平台管理员、有效租户管理员、创建人和项目 owner/admin 可编辑概览（O16）、快捷切换状态、编辑公告（O17）或确认清空公告（O18）。原保存项目接口更新时执行相同权限检查。
+- **成员**沿用项目所属租户的权限。平台管理员可预览前五人、查看全部或在 O19 选择账号并确认加入整个租户，角色为普通成员。成员接口受限或加载失败不影响其他卡片。
 
 ---
 
@@ -251,7 +263,7 @@ PM 模块
 ### 4.1 信息层级
 
 ```text
-左侧：项目切换 / 模块总览 / 工作项类型（全部 + 启用类型 + 数量）/ 协作 / 配置
+左侧：全部项目 / 概览 / 工作项类型（全部 + 启用类型 + 数量）/ 配置
 页头：当前类型 / 项目 / 视图名 / 总数 / 更新时间       [导入] [导出] [新建]
 视图页签：研发待办 | 我的事项 | 本周到期 | 阻塞风险 | + 保存视图
 工具栏：搜索（N 个字段）| 筛选 | 显示 | 排序 | 密度            共 N 条
@@ -623,6 +635,8 @@ QuerySpec 映射：
 
 | 场景 | 接口 |
 |------|------|
+| 项目概览 | `GET /pm/projects/{id}/overview` 读取，`POST /pm/projects/{id}/overview` 单独更新资料、状态或公告 |
+| 创建与更新项目 | `POST /pm/projects/save`，创建人和概览配置由服务端保护 |
 | 项目启用类型 | `POST /pm/projects/issue-types/list`、`/save` |
 | 工作项分页 | `POST /pm/work-items/page`（QuerySpec） |
 | 工作项详情/保存/删除 | `GET /pm/work-items/{id}`、`POST /pm/work-items/save`、`POST /pm/work-items/delete` |
@@ -690,7 +704,7 @@ QuerySpec 映射：
 
 | 表 | 说明 |
 |----|------|
-| `pm_project` | 项目主表 |
+| `pm_project` | 项目主表，状态与公告复用 [`settings.overview`](../product/03-database/tables/pm.md#pm_project)，无新迁移 |
 | `pm_project_member` | 项目成员 |
 | `pm_work_item_type` | 全局事项类型 |
 | `pm_project_issue_type` | 项目启用类型与顺序 |
@@ -733,7 +747,7 @@ QuerySpec 映射：
 
 ### 9.1 现状
 
-`frontend/src/modules/pm/` 已有项目列表、工作项列表、详情、看板、工作流页面；进入项目后左侧栏切换为项目内菜单。阶段 2A 已将列表页改造为原型工作台：全部工作项哨兵 `items/all`、URL 驱动状态、四个内置视图与已保存视图、视图配置、搜索、两级筛选、排序分页、当前页选择与批量编辑/流转/删除。详情页与类型管理页仍待后续阶段。
+`frontend/src/modules/pm/` 包括项目列表、概览、工作项列表、详情、看板和工作流。进入项目后左侧栏切换为项目内菜单。工作项列表支持全部工作项哨兵 `items/all`、URL 驱动状态、四个内置视图与已保存视图、视图配置、搜索、两级筛选、排序分页、当前页选择与批量编辑/流转/删除。
 
 ### 9.2 目录与组件
 

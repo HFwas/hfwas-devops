@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 
 export interface MetricItem {
   label: string
+  icon?: ReactNode
   value: ReactNode
   hint?: ReactNode
   /** 大号数字。状态句子用 false。 */
@@ -23,8 +24,11 @@ const METRIC_COLUMNS: Record<number, string> = {
 export function OverviewMetricCards({
   items,
   columns = 6,
+  compact = false,
 }: {
   items: MetricItem[]
+  /** 嵌在已有卡片内时用分隔线，避免重复的边框和阴影。 */
+  compact?: boolean
   /** 默认 6 列；页面按实际卡数传入，避免末行留空。 */
   columns?: number
 }) {
@@ -32,11 +36,14 @@ export function OverviewMetricCards({
     <div
       data-slot="overview-metric-cards"
       data-columns={columns}
-      className={cn('grid gap-3', METRIC_COLUMNS[columns] ?? METRIC_COLUMNS[6])}
+      className={compact ? 'grid grid-flow-col auto-cols-fr divide-x text-center'
+        : cn('grid gap-3', METRIC_COLUMNS[columns] ?? METRIC_COLUMNS[6])}
     >
       {items.map((item) => (
-        <div key={item.label} className="min-w-0 overflow-hidden rounded-lg border bg-card px-4 py-3 shadow-sm">
-          <div className="text-xs text-muted-foreground">{item.label}</div>
+        <div key={item.label} className={cn('relative min-w-0 overflow-hidden', !compact && 'rounded-lg border bg-card px-4 py-3 shadow-sm')}>
+          <div className={cn('text-xs text-muted-foreground', compact && 'flex flex-wrap items-center justify-center gap-1')}>
+            {item.icon}{item.label}
+          </div>
           <div
             className={cn(
               'mt-2 min-w-0 tabular-nums',
@@ -45,7 +52,7 @@ export function OverviewMetricCards({
           >
             {item.value}
           </div>
-          {item.hint ? <div className="mt-1 text-xs text-muted-foreground">{item.hint}</div> : null}
+          {item.hint ? <div className={cn('text-xs text-muted-foreground', compact ? 'mt-2' : 'mt-1')}>{item.hint}</div> : null}
         </div>
       ))}
     </div>

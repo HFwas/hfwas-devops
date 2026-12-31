@@ -53,6 +53,7 @@ import { WorkflowPage } from '@/modules/pm/pages/WorkflowPage'
 import { UserListPage } from '@/modules/user/pages/UserListPage'
 import { UserSettingsPage } from '@/modules/user/pages/UserSettingsPage'
 import { ProjectListPage } from '@/modules/pm/pages/ProjectListPage'
+import { ProjectOverviewPage } from '@/modules/pm/pages/ProjectOverviewPage'
 import { RouteScreen } from '@/pages/RouteScreen'
 import { WorkbenchPage } from '@/pages/WorkbenchPage'
 import { useAuthStore } from '@/stores/auth'
@@ -81,6 +82,7 @@ export const router = createBrowserRouter([
           { path: 'pm/global/fields', element: <GlobalSettingsPage kind="fields" /> },
           { path: 'pm/global/statuses', element: <GlobalSettingsPage kind="statuses" /> },
           { path: 'pm/projects', element: <ProjectListPage /> },
+          { path: 'pm/projects/:projectId/overview', element: <ProjectOverviewPage /> },
           { path: 'pm/projects/:projectId/items/:typeCode', element: <WorkItemListPage /> },
           { path: 'pm/projects/:projectId/board/:typeCode', element: <BoardPage /> },
           { path: 'pm/projects/:projectId/settings/issue-types', element: <SettingsPage section="issue-types" /> },

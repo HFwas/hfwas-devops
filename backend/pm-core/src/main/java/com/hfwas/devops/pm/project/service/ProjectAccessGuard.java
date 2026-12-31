@@ -1,5 +1,6 @@
 package com.hfwas.devops.pm.project.service;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.hfwas.devops.common.error.BizException;
 import com.hfwas.devops.common.error.ResultCode;
 import com.hfwas.devops.pm.project.entity.PmProject;
@@ -30,18 +31,40 @@ public class ProjectAccessGuard {
      * Resolves project tenant for deep links: does not require current tenant header to match.
      */
     public ProjectAccessContextVO resolve(Long projectId) {
-        PmProject project = projectMapper.selectById(projectId);
+        PmProject project = requireAccessible(projectMapper.selectById(projectId));
+        ProjectAccessContextVO vo = new ProjectAccessContextVO();
+        vo.setProjectId(project.getId());
+        vo.setProjectName(project.getName());
+        vo.setTenantId(project.getTenantId());
+        return vo;
+    }
+
+    private PmProject requireAccessible(PmProject project) {
         if (project == null || project.getTenantId() == null) {
             throw new BizException(ResultCode.PROJECT_ACCESS_DENIED);
         }
         UserContext ctx = currentUserAccessor.current()
                 .orElseThrow(() -> new BizException(ResultCode.UNAUTHORIZED));
         tenantAccessValidator.assertAccess(ctx.getUserId(), ctx.getRole(), project.getTenantId());
-        ProjectAccessContextVO vo = new ProjectAccessContextVO();
-        vo.setProjectId(project.getId());
-        vo.setProjectName(project.getName());
-        vo.setTenantId(project.getTenantId());
-        return vo;
+        return project;
+    }
+
+    // Overview and writes require the selected tenant, unlike cross-tenant deep links.
+    PmProject currentProject(Long projectId, boolean forUpdate) {
+        PmProject project = requireAccessible(projectMapper.selectOne(Wrappers.<PmProject>lambdaQuery()
+                .eq(PmProject::getId, projectId)
+                .eq(PmProject::getTenantId, currentUserAccessor.currentTenantId())
+                .last(forUpdate, "FOR UPDATE")));
+        if (forUpdate && !canEdit(project)) {
+            throw new BizException(ResultCode.FORBIDDEN, "无权编辑项目");
+        }
+        return project;
+    }
+
+    boolean canEdit(PmProject project) {
+        Long userId = currentUserAccessor.currentUserId();
+        return currentUserAccessor.isAdmin() || userId != null && (userId.equals(project.getCreateBy())
+                || projectMapper.hasManagementRole(project.getId(), project.getTenantId(), userId));
     }
 
     /**

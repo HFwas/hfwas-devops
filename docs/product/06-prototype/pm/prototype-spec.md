@@ -1,7 +1,7 @@
 # PM 模块总原型规格（人读版）
 
-> 日期：2026-12-27
-> 版本：v1.40
+> 日期：2026-12-28
+> 版本：v1.42
 > 机器可读版本：[prototype-spec.json](./prototype-spec.json)
 > 功能设计：[20261019-pm-list-config-bulk/design.md](../../../superpowers/features/20261019-pm-list-config-bulk/design.md)
 > 关联原型：[工作台改版](../../../superpowers/features/20261019-pm-workbench-redesign/prototype/index.html)、[事项类型](../../../superpowers/features/20261019-pm-work-item-types/prototype/index.html)
@@ -51,8 +51,37 @@
 | v1.38 | 2026-12-27 | 同步 P08、P09 项目绑定与 P11、P12 全局设置冻结记录 |
 | v1.39 | 2026-12-27 | 项目独立自动化规则，包含启停、草稿、发布、试运行、日志与详情 |
 | v1.40 | 2026-12-27 | 用户明确要求按 v1.31 原型修改业务代码，冻结 v1.31 |
+| v1.41 | 2026-12-28 | P15 项目概览与 O16–19 进入统一原型 v1.32 |
+| v1.42 | 2026-12-28 | 记录权限态、暗色、字段校验修订及 v1.32 冻结 |
 
 ---
+
+## v1.32 项目概览（已冻结）
+
+2026-12-28，基于 759b0380 工作区冻结 v1.32，未提交。index.html SHA-256 为 27acf8f96c68fe1c7b768098e0ce59b0c57d6581a6ec1546bc4b6e327c8deb7b。独立 agent 代行产品、前端、测试三角色。首评指出无权限信息残留、暗色侧栏对比不足和校验提示位置。修正后三角色复评通过，画板 193–208、1280 长文本、动态筛选、失败重试及取消清空均通过。
+
+[进入 P15](./index.html#/project-overview) · [设计](../../../superpowers/features/20261228-pm-project-overview/design.md) · [A2 契约](../../../superpowers/features/20261228-pm-project-overview/prototype-contract.md)
+
+P00 仍为原型索引。侧栏概览和 P00 节点进入 P15，正式路由 `/pm/projects/:projectId/overview`。1440×900 @2x，顶栏 56，侧栏 256，左右留白 24，卡间距 16，左栏约占 2/3。沿用全局主题和状态语义。状态支持快速选择，星标独立切换。最近 100 条动态按日期分组，每次显示 10 条，操作者和范围组合筛选。事项链接进入 P06，统计进入 P01 和对应类型列表。成员采用租户口径，平台管理员可查看全部或确认邀请。O16–19 分别为资料、公告、清空确认和邀请。原型只在内存中模拟，刷新重置。
+
+| 画板 | P15 参数 | 验收 |
+|---|---|---|
+| [193 default](./shots/193-P15-default.png) | [默认](./index.html#/project-overview) | AC-98 左侧概览高亮，项目资料和动态在左，公告、统计、成员在右 |
+| [194 empty](./shots/194-P15-empty.png) | [state=empty](./index.html#/project-overview?state=empty) | AC-99 暂无描述、公告、动态、成员；统计为零，有编辑与工作项入口 |
+| [195 loading](./shots/195-P15-loading.png) | [state=loading](./index.html#/project-overview?state=loading) | AC-100 展示正在加载项目概览 |
+| [196 error](./shots/196-P15-error.png) | [state=error](./index.html#/project-overview?state=error) | AC-101 加载失败可重试 |
+| [197 network](./shots/197-P15-network.png) | [state=network](./index.html#/project-overview?state=network) | AC-102 网络连接失败可重试 |
+| [198 permission](./shots/198-P15-permission.png) | [state=permission](./index.html#/project-overview?state=permission) | AC-103 无权查看项目，隐藏项目名称与计数，正式页面返回项目列表，原型返回索引 |
+| [199 readonly](./shots/199-P15-readonly.png) | [state=readonly](./index.html#/project-overview?state=readonly) | AC-104 无写入口，成员受限 |
+| [200 dense](./shots/200-P15-dense.png) | [state=dense](./index.html#/project-overview?state=dense) | AC-105 五位数计数、分批显示动态 |
+| [201 long](./shots/201-P15-long.png) | [state=long](./index.html#/project-overview?state=long) | AC-106 长名称、描述与公告可读，无横向溢出 |
+| [202 dark](./shots/202-P15-dark.png) | [theme=dark](./index.html#/project-overview?theme=dark) | AC-107 暗色主题层级清晰 |
+| [203 edit](./shots/203-P15-edit.png) | [overlay=edit](./index.html#/project-overview?overlay=edit) | AC-108 编辑名称、状态及描述后保存 |
+| [204 invalid](./shots/204-P15-invalid.png) | [overlay=edit&state=invalid](./index.html#/project-overview?overlay=edit&state=invalid) | AC-109 空名称显示字段错误和汇总提示 |
+| [205 announcement](./shots/205-P15-announcement.png) | [overlay=announcement](./index.html#/project-overview?overlay=announcement) | AC-110 公告纯文本编辑 |
+| [206 clear](./shots/206-P15-clear.png) | [overlay=clear](./index.html#/project-overview?overlay=clear) | AC-111 清空已有公告需再次确认 |
+| [207 invite](./shots/207-P15-invite.png) | [overlay=invite](./index.html#/project-overview?overlay=invite) | AC-112 搜索、选择账号，明确加入租户后确认 |
+| [208 filtered](./shots/208-P15-filtered.png) | [scope=project&actor=1](./index.html#/project-overview?scope=project&actor=1) | AC-113 操作者与范围交叉筛选，显示匹配动态 |
 
 ## v1.31 自动化规则（已冻结）
 

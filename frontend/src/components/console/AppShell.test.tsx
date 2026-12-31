@@ -234,6 +234,7 @@ describe('AppShell', () => {
     expect(sidebar()).toContain('全部工作项')
     const sidebarLinks = Array.from(container?.querySelectorAll('a') ?? []).map((link) => link.getAttribute('href'))
     expect(sidebarLinks).toContain('/pm/projects/12/items/all')
+    expect(sidebarLinks).toContain('/pm/projects/12/overview')
     expect(sidebar()).toContain('12')
     expect(sidebar()).toContain('需求')
     expect(sidebar()).toContain('任务')

@@ -1,6 +1,5 @@
 import { useProjectTypes } from '@/modules/pm/pages/useProjectTypes'
-import { useQuery } from '@tanstack/react-query'
-import { Bolt, ChevronDown, FolderKanban, Loader2, SlidersHorizontal, Workflow, Users } from 'lucide-react'
+import { Bolt, ChartLine, ChevronDown, FolderKanban, Loader2, SlidersHorizontal, Workflow, Users } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
@@ -21,12 +20,12 @@ import {
   isContainerNavActive,
 } from '@/modules/container/nav'
 import { useContainerCluster } from '@/modules/container/clusterStore'
-import { pmProjectApi } from '@/modules/pm/api'
 import {
   ALL_ITEMS_CODE,
   isProjectItemActive,
   projectContextFromPath,
   projectItemsPath,
+  projectOverviewPath,
   projectTypeIcon,
 } from '@/modules/pm/nav'
 import { isMenuItemActive, menuForScope, resolveShellScope } from '@/shared/console/navigation'
@@ -34,7 +33,11 @@ import { isMenuItemActive, menuForScope, resolveShellScope } from '@/shared/cons
 const groupLabelClass = 'font-semibold uppercase tracking-wide text-muted-foreground'
 const activeIconClass = 'data-[active=true]:[&_svg]:text-sidebar-primary'
 
-export function AppSidebar({ isAdmin }: { isAdmin: boolean }) {
+export function AppSidebar({ isAdmin, projectName, hideProject }: {
+  isAdmin: boolean
+  projectName?: string
+  hideProject?: boolean
+}) {
   const { pathname } = useLocation()
   const scope = resolveShellScope(pathname)
   const project = scope === 'pm' ? projectContextFromPath(pathname) : null
@@ -48,8 +51,8 @@ export function AppSidebar({ isAdmin }: { isAdmin: boolean }) {
       <SidebarContent className="pt-2">
         {scope === 'container' ? (
           <ContainerMenu pathname={pathname} />
-        ) : project ? (
-          <ProjectMenu projectId={project.projectId} pathname={pathname} />
+        ) : project && !hideProject ? (
+          <ProjectMenu projectId={project.projectId} pathname={pathname} name={projectName} />
         ) : (
           menuForScope(scope, { isAdmin }).map((group) => (
             <SidebarGroup key={group.key}>
@@ -103,12 +106,7 @@ export function AppSidebar({ isAdmin }: { isAdmin: boolean }) {
 }
 
 /** 进入项目后，侧栏切换为项目内菜单：项目切换、启用的事项类型及项目配置。 */
-function ProjectMenu({ projectId, pathname }: { projectId: string; pathname: string }) {
-  const projectQuery = useQuery({
-    queryKey: ['pm-project', projectId],
-    queryFn: () => pmProjectApi.getById(projectId),
-    staleTime: 60_000,
-  })
+function ProjectMenu({ projectId, pathname, name }: { projectId: string; pathname: string; name?: string }) {
   const typesQuery = useProjectTypes(projectId)
   const inTypeSettings = pathname.startsWith(`/pm/projects/${projectId}/settings/fields/`) ||
     pathname.startsWith(`/pm/projects/${projectId}/settings/workflow/`)
@@ -120,7 +118,8 @@ function ProjectMenu({ projectId, pathname }: { projectId: string; pathname: str
   const base = `/pm/projects/${projectId}/settings`
   const routeType = projectContextFromPath(pathname)?.typeCode ?? new URLSearchParams(search).get('type')
   const typeCode = routeType && routeType !== ALL_ITEMS_CODE ? routeType : types[0]?.code ?? 'task'
-  const projectName = projectQuery.data?.name?.trim() || '工作项'
+  const projectName = name?.trim() || '工作项'
+  const overview = projectOverviewPath(projectId)
 
   return (
     <>
@@ -146,6 +145,19 @@ function ProjectMenu({ projectId, pathname }: { projectId: string; pathname: str
         </SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === overview || pathname === overview + '/'}
+                tooltip="概览"
+                className={activeIconClass}
+              >
+                <Link to={overview}>
+                  <ChartLine />
+                  <span>概览</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
                 asChild

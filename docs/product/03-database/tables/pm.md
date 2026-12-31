@@ -1,7 +1,7 @@
 # 项目管理（PM）数据字典
 
-> 日期：2026-12-27
-> 版本：v0.10
+> 日期：2026-12-28
+> 版本：v0.11
 > 状态：已完成（表级）
 > 数据来源：`backend/db-migration/src/main/resources/db/migration/V1__initial_schema.sql`、`V2__seed_system_data.sql`、`V3__pm_backend_shared_foundation.sql`、V4–V6、V9–V10
 
@@ -18,8 +18,8 @@
 | v0.7 | 2026-12-26 | 记录布局 defaultValues 字段默认值映射 |
 | v0.8 | 2026-12-27 | V9 增加租户级字段与状态定义表 pm_global_definition |
 | v0.9 | 2026-12-27 | 补充项目绑定快照，复用 V9，无新增迁移 |
-
 | v0.10 | 2026-12-27 | V10 新增自动化五表，独立四节数据字典 |
+| v0.11 | 2026-12-28 | 补全项目主表字典和项目概览的状态、公告 JSON 约定，无新迁移 |
 
 ---
 
@@ -27,7 +27,86 @@
 
 ## pm_project
 
-项目主表。
+### 1. 模块概览与 ER 图
+
+项目概览读取当前租户下的项目，关联创建人、项目授权和工作项。项目动态按项目 ID 取成功操作摘要，事项动态通过所属工作项归集。关联均为逻辑关系。
+
+```mermaid
+erDiagram
+  sys_tenant ||--o{ pm_project : owns
+  sys_user o|--o{ pm_project : creates
+  pm_project ||--o{ pm_project_member : grants
+  pm_project ||--o{ pm_work_item : contains
+  pm_work_item ||--o{ pm_work_item_activity : records
+  pm_project ||--o{ sys_oper_log : project_events
+```
+
+### 2. 表清单
+
+| 序号 | 表名 | 中文名 | 表类型 | 用途 | 写入方 | 预估量级 | 租户字段 | 逻辑删除 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `pm_project` | 项目 | 主档表 | 项目资料、项目状态及公告 | ProjectService、ProjectOverviewService | 千级 | tenant_id | del_flag |
+
+### 3. 数据字典
+
+项目主表由 PM 模块维护，供项目列表、详情、概览和项目权限查询使用。按 `tenant_id` 隔离。常规读取限 `del_flag=0`，删除时标为 1，不由物理外键级联清理。保留期限未定义。租户、创建人、所属工作项、项目角色和活动关联见上图。审计用户标识和用户填写的自由文本可能包含个人信息。
+
+| 序号 | 字段名 | 中文名 | 主/外键 | 索引 | 类型 | 长度/精度 | 空否 | 默认值 | 说明 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | `id` | 项目 ID | PK | 是 | BIGINT | 64 位 | N | — | 雪花 ID，接口以字符串传输 |
+| 2 | `tenant_id` | 租户 ID | 逻辑 FK | 是(UK/IDX) | BIGINT | 64 位 | N | 1 | 关联 sys_tenant.id，创建时取当前租户 |
+| 3 | `code` | 项目编码 | UK(2/2) | 是(UK) | VARCHAR | 64 | N | — | 同一租户下唯一，按 utf8mb4_bin 比较，构成工作项编号前缀 |
+| 4 | `name` | 项目名称 | — | 否 | VARCHAR | 128 | N | — | 去除首尾空白后不能为空 |
+| 5 | `description` | 项目描述 | — | 否 | MEDIUMTEXT | <16 MiB | Y | NULL | [敏感] 概览编辑限制为 2000 个 UTF-16 代码单元 |
+| 6 | `settings` | 项目设置 | — | 否 | MEDIUMTEXT | <16 MiB | Y | NULL | [敏感] JSON 对象，概览使用 overview 子对象 |
+| 7 | `create_by` | 创建人 | 逻辑 FK | 否 | BIGINT | 64 位 | Y | NULL | [敏感] sys_user.id，项目保存由服务端指定 |
+| 8 | `update_by` | 更新人 | 逻辑 FK | 否 | BIGINT | 64 位 | Y | NULL | [敏感] sys_user.id，最近一次修改人 |
+| 9 | `create_time` | 创建时间 | — | 否 | DATETIME | 秒 | Y | CURRENT_TIMESTAMP | 项目创建时间，按 UTC 读取 |
+| 10 | `update_time` | 更新时间 | — | 否 | DATETIME | 秒 | Y | CURRENT_TIMESTAMP | 最近一次项目信息修改时间 |
+| 11 | `del_flag` | 删除标记 | — | 否 | TINYINT | 8 位 | Y | 0 | 0 有效，1 已删除 |
+
+#### 索引与约束
+
+| 索引名 | 类型 | 字段 | 用途 |
+|---|---|---|---|
+| PRIMARY | 主键 | id | 唯一定位项目 |
+| idx_pm_project_tenant_code | 唯一 | tenant_id, code | 约束租户内编码唯一，含逻辑删除的项目 |
+| idx_pm_project_tenant | 普通 | tenant_id | 按租户查询 |
+
+#### 状态枚举
+
+| 枚举名 | 值 | 含义 | 来源与约束 |
+|---|---|---|---|
+| settings.overview.status | planned | 未开始 | 读取时的缺省值 |
+| settings.overview.status | active | 进行中 | 项目概览编辑 |
+| settings.overview.status | completed | 已完成 | 只描述项目状态，不改变工作项状态 |
+
+#### 设置 JSON
+
+```json
+{
+  "overview": {
+    "status": "active",
+    "announcement": "本周五发布前请完成回归测试。"
+  }
+}
+```
+
+| 键 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| overview | object | 否 | 项目概览保留的子对象，通用项目保存接口不能指定或覆盖 |
+| overview.status | string | 否 | 取上表枚举，缺省 planned |
+| overview.announcement | string | 否 | 纯文本，上限 2000 个 UTF-16 代码单元，缺省或清空时显示空公告 |
+
+项目资料使用 name 和 description。状态和公告独立更新，保留 settings 其他键。没有专用 JSON 版本、旧格式兼容或历史回填。动态、统计和本机星标不写入该对象。
+
+#### 敏感字段
+
+创建人、更新人 ID 和描述、公告以明文存储。概览向有权查看项目的用户提供创建人显示名与原文。描述和公告禁止填写密钥。动态仅返回操作摘要和展示所需字段，排除请求 IP、客户端信息及原始日志。
+
+### 4. 迁移与 DDL
+
+项目主表和索引来自 [V1__initial_schema.sql](../../../../backend/db-migration/src/main/resources/db/migration/V1__initial_schema.sql)。统一使用 MySQL 8 和 Flyway，无 embedded/external 差异。本次仅使用现有 JSON 字段，不新增迁移或更新历史行，回退应用无需回滚 DDL。
 
 | 字段 | 说明 |
 |------|------|
@@ -295,7 +374,7 @@ V3 新增/修改：
 
 | 表 | 归属 |
 |----|------|
-| 项目/成员/类型/模块 | `PmProjectService`、`PmProjectModuleService`、`PmProjectIssueTypeService` |
+| 项目/成员/类型/模块 | `ProjectService`、`ProjectOverviewService`、`PmProjectModuleService`、`PmProjectIssueTypeService` |
 | 事项/关联/评论/活动 | `PmWorkItemService`、`PmWorkItemFieldUpdateService`、`PmWorkItemBatchService`、`PmWorkItemCommentService`、`PmWorkItemActivityService` |
 | 批量动作配置 | `BatchActionConfigService` |
 | 字段/布局/方案 | `PmFieldDefinitionService`、`PmFieldLayoutService`、`PmIssueTypeSchemeService` |

@@ -30,6 +30,10 @@ export function projectContextFromPath(pathname: string): ProjectRouteContext | 
   return { projectId, typeCode }
 }
 
+export function projectOverviewPath(projectId: string) {
+  return `/pm/projects/${projectId}/overview`
+}
+
 export function projectItemsPath(projectId: string, typeCode: string) {
   return `/pm/projects/${projectId}/items/${typeCode}`
 }

@@ -1,7 +1,7 @@
 # PM 模块接口文档
 
-> 版本：1.15
-> 更新日期：2026-12-27
+> 版本：1.16
+> 更新日期：2026-12-28
 > 适用范围：hfwas-devops 项目管理（PM）REST API
 
 ### 变更记录
@@ -20,8 +20,8 @@
 | 1.12 | 2026-12-26 | 增加字段默认值写入、字段列表 defaultValue 和布局 defaultValues |
 | 1.13 | 2026-12-27 | 全局工作项字段与状态查询、保存、删除共六个接口 |
 | 1.14 | 2026-12-27 | 新增项目字段和状态绑定六个接口，保护旧入口，明确 refs 为 JSON 数字 |
-
 | 1.15 | 2026-12-27 | 增加 PM 独立自动化规则、元数据、试运行和执行日志接口 |
+| 1.16 | 2026-12-28 | 新增项目概览读取和局部更新，收紧项目更新权限，保护创建人和 settings.overview，补齐三接口请求与响应示例 |
 
 ---
 
@@ -157,6 +157,15 @@ Base path: `/pm/projects`
 
 数据按 **当前租户** 隔离（`tenantId` 由登录上下文 / `X-Tenant-Id` 决定）。
 
+§3.2、§3.7 和 §3.8 共用下列请求头。示例使用租户 1、项目 9001。响应中的 `requestId` 对应请求头 `X-Request-Id`，`success` 为 `code == 0` 的布尔结果。HTTP 200 仍可能表示业务校验失败。
+
+| 请求头 | 必填 | 示例与含义 |
+|---|---|---|
+| `Authorization` | 是 | `Bearer {{token}}`，当前登录令牌 |
+| `X-Tenant-Id` | 否 | `{{tenantId}}`，十进制租户 ID。省略时沿用登录或默认租户，读写已有项目时须与项目匹配 |
+| `X-Request-Id` | 否 | `pm-p15-01`，请求跟踪字符串，省略时服务端生成 |
+| `Content-Type` | POST 必填 | `application/json` |
+
 ### 3.1 项目分页
 
 **POST** `/pm/projects/page`
@@ -198,11 +207,28 @@ Base path: `/pm/projects`
 
 **POST** `/pm/projects/save`
 
-**请求体：** `PmProject`（`id` 为空则创建并绑定当前租户，否则更新）
+已登录用户在当前租户创建项目。更新限平台管理员、项目创建人、项目 owner/admin 或有效租户管理员。请求头见 §3，无路径或查询参数，请求体为 JSON 对象。
 
-**响应 data：** `string` — 项目 ID
+| 字段 | 类型 | 必填 | 约束 |
+|---|---|---|---|
+| id | string | 更新时 | 项目 ID，省略或 null 时创建 |
+| code | string | 是 | 去首尾空白，同租户唯一，数据库列宽 64 |
+| name | string | 是 | 去首尾空白，不能为空，数据库列宽 128 |
+| description | string | 否 | 项目描述，空串可清除 |
+| settings | object | 否 | 按顶层键合并，忽略保留键 overview。修改状态和公告请用 §3.8 |
 
-**常见错误码：** `20003` 编码/名称为空；`20004` 编码重复
+服务端设置所属租户及审计列，忽略客户端的 tenantId、createBy、updateBy、createTime、updateTime 和 delFlag。成功返回项目 ID 字符串。20003 表示必填值为空，20004 表示编码重复，11006 表示租户头无效。鉴权错误见 §3.7。以下输入中的 `{{projectId}}` 取 9001。
+
+| 场景 | 请求输入 | HTTP | 完整响应体 |
+|---|---|---|---|
+| 创建项目 | `{"code":"DEVOPS","name":"云原生交付平台","description":"统一管理应用构建、环境部署与发布审批。"}` | 200 | `{"code":0,"msg":null,"data":"9001","requestId":"pm-p15-01","success":true}` |
+| 更新项目 | `{"id":"{{projectId}}","code":"DEVOPS","name":"云原生交付平台","description":"统一管理应用构建、环境部署与发布审批。","settings":{"calendar":"workdays"}}` | 200 | `{"code":0,"msg":null,"data":"9001","requestId":"pm-p15-02","success":true}` |
+| 租户 ID 无效 | 请求头 X-Tenant-Id=abc，`{"code":"DEVOPS","name":"云原生交付平台","description":"统一管理应用构建、环境部署与发布审批。"}` | 400 | `{"code":11006,"msg":"无效的租户 ID","data":null,"requestId":"pm-p15-03","success":false}` |
+| 缺少名称 | `{"code":"DEVOPS","name":""}` | 200 | `{"code":20003,"msg":"项目编码和名称不能为空","data":null,"requestId":"pm-p15-04","success":false}` |
+| 同租户编码冲突 | 已存在 DEVOPS 编码，`{"code":"DEVOPS","name":"云原生交付平台","description":"统一管理应用构建、环境部署与发布审批。"}` | 200 | `{"code":20004,"msg":"当前租户下项目编码已存在","data":null,"requestId":"pm-p15-05","success":false}` |
+| 未登录 | 移除 Authorization，`{"code":"DEVOPS","name":"云原生交付平台","description":"统一管理应用构建、环境部署与发布审批。"}` | 401 | `{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-p15-06","success":false}` |
+| 仅有读取权限 | 使用只有读取权限的成员令牌，`{"id":"{{projectId}}","code":"DEVOPS","name":"云原生交付平台","description":"统一管理应用构建、环境部署与发布审批。","settings":{"calendar":"workdays"}}` | 403 | `{"code":11002,"msg":"无权编辑项目","data":null,"requestId":"pm-p15-07","success":false}` |
+| 项目不存在 | 当前租户无该项目，`{"code":"DEVOPS","name":"云原生交付平台","description":"统一管理应用构建、环境部署与发布审批。","id":"999999999999999999"}` | 403 | `{"code":20002,"msg":"项目不存在或无权访问","data":null,"requestId":"pm-p15-08","success":false}` |
 
 ---
 
@@ -285,6 +311,130 @@ Base path: `/pm/project-modules`
 **POST** `/pm/project-modules/delete?id={id}`
 
 存在子模块或关联事项时拒绝删除。
+
+---
+
+### 3.7 读取项目概览
+
+**GET** `/pm/projects/{id}/overview`
+
+读取项目资料、公告、全项目统计和最近 100 条动态，要求当前租户与项目匹配且具有项目访问权。请求头见 §3，无查询参数或请求体。路径 `id` 必填，取 Long 范围内的正整数，使用十进制字符串，不能含符号或前导零。
+
+示例请求 `GET /pm/projects/9001/overview`，租户 1，`X-Request-Id: pm-p15-09`。成功返回 HTTP 200。
+
+```json
+{
+  "code": 0,
+  "msg": null,
+  "data": {
+    "id": "9001",
+    "tenantId": "1",
+    "code": "DEVOPS",
+    "name": "云原生交付平台",
+    "description": "统一管理应用构建、环境部署与发布审批。",
+    "createTime": "2026-10-19T00:40:00Z",
+    "creatorName": "陈思远",
+    "status": "active",
+    "announcement": "本周五发布前请完成回归测试。",
+    "writable": true,
+    "metrics": {
+      "requirement": {
+        "count": 8,
+        "overdue": 1
+      },
+      "bug": {
+        "count": 3,
+        "overdue": 0
+      },
+      "task": {
+        "count": 16,
+        "overdue": 2
+      }
+    },
+    "activities": [
+      {
+        "id": "project-42",
+        "actorId": "1",
+        "actorName": "陈思远",
+        "createTime": "2026-12-28T08:42:00Z",
+        "summary": "更新了项目概览",
+        "itemId": null,
+        "itemKey": null,
+        "itemTitle": null
+      },
+      {
+        "id": "item-45",
+        "actorId": "2",
+        "actorName": "林小满",
+        "createTime": "2026-12-28T07:18:00Z",
+        "summary": "创建了工作项",
+        "itemId": "9101",
+        "itemKey": "DEVOPS-2416",
+        "itemTitle": "支持 Helm values 多环境差异化覆盖与预览 diff"
+      }
+    ]
+  },
+  "requestId": "pm-p15-09",
+  "success": true
+}
+```
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| id、tenantId、code、name | string | 项目 ID、租户 ID、项目编码和名称 |
+| description、creatorName、createTime | string 或 null | 描述、创建人显示名、UTC 创建时间 |
+| status、announcement | string | 项目状态和纯文本公告，缺省分别为 planned 和空串 |
+| writable | boolean | 当前用户是否有权按 §3.8 编辑项目。查看和邀请租户成员另需平台管理员资格 |
+| metrics | object | requirement、bug、task 对应进行中需求、活动缺陷和未完成任务。每组有非负整数 count 和 overdue，无匹配时均为 0 |
+| activities | array | 项目成功操作摘要与未删除工作项活动，按时间、来源记录 ID 倒序取最多 100 条 |
+| activities[].id | string | 活动标识，项目来源前缀 project-，事项来源前缀 item- |
+| activities[].actorId、actorName、createTime、summary | string | 操作者 ID（可空）、显示名、UTC 发生时间（可空）、操作摘要。省略请求信息与原始字段值 |
+| activities[].itemId、itemKey、itemTitle | string 或 null | 工作项 ID、展示编号与标题。项目来源的记录三项均为 null |
+
+计数覆盖本项目全部未删除事项，排除 `done`、`closed` 和工作流终态。需求还要排除工作流初始态。若某类型配置了项目工作流，使用该工作流，否则使用系统工作流。逾期数仅含上述范围内有截止时间且 `end_time < UTC_TIMESTAMP()` 的事项。
+
+**失败示例**
+
+以下沿用项目 9001 和正常请求头，仅列变化项。20005 表示路径 ID 不符合约束。项目缺失、已删除或当前租户不匹配时，服务器统一返回 HTTP 403 和 20002。11001 表示未登录或令牌过期，11002 表示有项目读取权但无编辑权。错误码见[错误码设计](../backend/error-code-design.md)。
+
+| 场景 | 请求输入 | HTTP | 完整响应体 |
+|---|---|---|---|
+| 项目 ID 无效 | 路径 id=0 | 400 | `{"code":20005,"msg":"projectId 必须为正整数","data":null,"requestId":"pm-p15-10","success":false}` |
+| 项目不存在 | 路径 id=999999999999999999，当前租户无该项目 | 403 | `{"code":20002,"msg":"项目不存在或无权访问","data":null,"requestId":"pm-p15-11","success":false}` |
+| 未登录 | 移除 Authorization | 401 | `{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-p15-12","success":false}` |
+| 租户不匹配 | 用户可访问租户 2，项目属于租户 1，请求头 X-Tenant-Id=2 | 403 | `{"code":20002,"msg":"项目不存在或无权访问","data":null,"requestId":"pm-p15-13","success":false}` |
+
+---
+
+### 3.8 更新项目概览
+
+**POST** `/pm/projects/{id}/overview`
+
+请求头见 §3，必填路径参数 `id` 与 §3.7 相同，无查询参数。更新限平台管理员、项目创建人、项目 owner/admin 或有效租户管理员。无权限时返回 HTTP 403。成功返回 `data=null`，并记录项目操作摘要。
+
+请求体每次仅接受一组字段。所有传入字段都必须是字符串，不能传 null、额外字段、空对象或混合组。以下长度按 UTF-16 代码单元计。
+
+| 修改组 | 必填字段 | 约束 |
+|---|---|---|
+| 编辑资料 | name、description、status | name 去首尾空白后 1–128，description 最多 2000，空串清除。status 取值同下行 |
+| 快捷改状态 | status | planned 未开始、active 进行中、completed 已完成 |
+| 发布或清空公告 | announcement | 纯文本，最多 2000，空串清除 |
+
+在事务内锁定项目后局部更新，保留其他配置。示例均请求项目 9001，除非输入另有说明。业务字段校验失败返回 HTTP 200 和 10002。超限时 msg 为“项目描述不能超过 2000 个字符”或“公告不能超过 2000 个字符”。其他错误码见 §3.7。
+
+| 场景 | 请求输入 | HTTP | 完整响应体 |
+|---|---|---|---|
+| 编辑资料 | `{"name":"云原生交付平台","description":"统一管理应用构建、环境部署与发布审批。","status":"active"}` | 200 | `{"code":0,"msg":null,"data":null,"requestId":"pm-p15-14","success":true}` |
+| 快捷改状态 | `{"status":"completed"}` | 200 | `{"code":0,"msg":null,"data":null,"requestId":"pm-p15-15","success":true}` |
+| 编辑公告 | `{"announcement":"本周五发布前请完成回归测试。"}` | 200 | `{"code":0,"msg":null,"data":null,"requestId":"pm-p15-16","success":true}` |
+| 清空公告 | `{"announcement":""}` | 200 | `{"code":0,"msg":null,"data":null,"requestId":"pm-p15-17","success":true}` |
+| 项目 ID 无效 | 路径 id=0，`{"status":"active"}` | 400 | `{"code":20005,"msg":"projectId 必须为正整数","data":null,"requestId":"pm-p15-18","success":false}` |
+| 无效状态 | `{"status":"unknown"}` | 200 | `{"code":10002,"msg":"项目状态无效","data":null,"requestId":"pm-p15-19","success":false}` |
+| 名称为空 | `{"name":" ","description":"","status":"active"}` | 200 | `{"code":10002,"msg":"项目名称须为 1–128 个字符","data":null,"requestId":"pm-p15-20","success":false}` |
+| 混合提交 | `{"status":"active","announcement":"发布通知"}` | 200 | `{"code":10002,"msg":"请单独提交项目资料、状态或公告","data":null,"requestId":"pm-p15-21","success":false}` |
+| 未登录 | 移除 Authorization，`{"status":"active"}` | 401 | `{"code":11001,"msg":"未登录或登录已过期","data":null,"requestId":"pm-p15-22","success":false}` |
+| 仅有读取权限 | 使用只有读取权限的成员令牌，`{"status":"active"}` | 403 | `{"code":11002,"msg":"无权编辑项目","data":null,"requestId":"pm-p15-23","success":false}` |
+| 项目不存在 | 路径 id=999999999999999999，当前租户无该项目，`{"status":"active"}` | 403 | `{"code":20002,"msg":"项目不存在或无权访问","data":null,"requestId":"pm-p15-24","success":false}` |
 
 ---
 

@@ -73,6 +73,11 @@ async function run(name, label, route, fn, round) {
     if(path==='user/users/options') return ok([user])
     if(path==='pm/projects/page') return ok(listing([project],q))
     if(path==='pm/projects/1') return ok(project)
+    if(path==='pm/projects/1/overview') return ok({
+      ...project, creatorName:user.displayName, createTime:'2026-12-27T03:00:00Z',
+      status:'active', announcement:'', writable:true, activities:[],
+      metrics:{requirement:{count:0,overdue:0},bug:{count:1,overdue:0},task:{count:1,overdue:0}},
+    })
     if(path==='pm/projects/1/access-context') return ok({projectId:'1',projectName:project.name,tenantId:'1'})
     if(path==='pm/projects/issue-types/list') return ok(types)
     if(path==='pm/automation/meta') return ok({writable:true,currentUserId:'1',types:[],users:[]})
@@ -101,7 +106,11 @@ async function run(name, label, route, fn, round) {
   async function enter() {
     await page.goto('/pm/projects')
     await main(page).getByRole('link',{name:project.name,exact:true}).click()
-    await visiblePath(page,root+'/items/all')
+    await visiblePath(page,root+'/overview')
+    await active(page,root+'/overview')
+    await expect(heading(page,'概览')).toBeVisible()
+    await expect(main(page)).toContainText(project.name)
+    await clickMenu(root+'/items/all')
     await expect(menuLink(page,root+'/items/custom')).toBeVisible()
     await expect(main(page).getByText(rows[0].title,{exact:true})).toBeVisible()
     await expect(main(page).getByRole('table')).not.toHaveAttribute('aria-busy','true')
@@ -137,12 +146,18 @@ async function run(name, label, route, fn, round) {
 }
 
 const cases = [
-  ['00-menu-inventory','项目菜单完整性',root+'/items/all',async({page})=>{
+  ['00-menu-inventory','项目菜单完整性',root+'/items/all',async({page,clickMenu,shot})=>{
     const actual=await menu(page).locator('a').evaluateAll(links=>links.map(a=>new URL(a.href).pathname).sort())
-    const expected=['/pm/projects',root+'/items/all',...enabled.map(t=>root+'/items/'+t.code),root+'/settings/issue-types',root+'/settings/members',root+'/settings/automation','/pm/global/fields','/pm/global/statuses'].sort()
+    const expected=['/pm/projects',root+'/overview',root+'/items/all',...enabled.map(t=>root+'/items/'+t.code),root+'/settings/issue-types',root+'/settings/members',root+'/settings/automation','/pm/global/fields','/pm/global/statuses'].sort()
     assert.deepEqual(actual,expected,'侧栏新增或缺漏菜单，请同步维护测试')
     await expect(menuLink(page,root+'/items/disabled')).toHaveCount(0)
     await expect(menuLink(page,root+'/items/all')).toContainText(String(enabled.length))
+    await clickMenu(root+'/overview')
+    await expect(main(page)).toContainText(project.name)
+    await expect(menuLink(page,root+'/items/all')).toHaveAttribute('data-active','false')
+    await shot('overview')
+    await clickMenu(root+'/items/all')
+    await expect(main(page).getByRole('table')).toBeVisible()
   }],
   ['01-return-projects','全部项目','/pm/projects',async({page})=>{
     await menuLink(page,'/pm/projects').click()

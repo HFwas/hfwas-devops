@@ -48,6 +48,13 @@ export function resolveBreadcrumbs(pathname: string, context: BreadcrumbContext 
       { label: pathname.endsWith('/fields') ? '字段管理' : '状态管理' },
     ]
   }
+  if (/^\/pm\/projects\/\d+\/overview\/?$/.test(pathname)) {
+    return [
+      { label: '项目管理', to: '/pm/projects' },
+      ...(context.projectName ? [{ label: context.projectName }] : []),
+      { label: '概览' },
+    ]
+  }
   if (/^\/pm\/projects\/[^/]+\/board\//.test(pathname)) {
     return [
       { label: '项目管理', to: '/pm/projects' },

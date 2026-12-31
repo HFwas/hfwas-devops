@@ -2,7 +2,7 @@
   "info": {
     "name": "HFWAS PM — P0 project isolation & phase-1 workbench APIs",
     "_postman_id": "hfwas-pm-p0-isolation",
-    "description": "PM 模块接口集合。P0 项目归属校验；阶段 1 单字段更新、批量更新/流转、活动分页、批量动作配置与类型模板。跨租户返回 403 + code=20002。 v1.7 写入前从详情更新 version，导入前预览。",
+    "description": "PM 模块接口集合。v1.16 增加项目概览读取、局部更新和项目保存权限示例。跨租户返回 403 + code=20002。工作项写入前从详情更新 version，导入前预览。",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -38,6 +38,636 @@
     }
   ],
   "item": [
+    {
+      "name": "项目概览与项目保存 v1.16",
+      "description": "Authorization: Bearer {{token}} 必填。X-Tenant-Id: {{tenantId}} 可选，省略时沿用登录或默认租户，须与项目一致。X-Request-Id 可选，缺省由服务端生成。POST 使用 Content-Type: application/json。无查询参数。HTTP 200 时也要检查 code，0 表示成功。 400 表示路径或请求头错误，401 表示未登录，403 表示项目不可访问或缺少管理权限。10002 表示概览字段校验失败，20003 表示编码或名称为空，20004 表示编码冲突。",
+      "item": [
+        {
+          "name": "创建或更新项目",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{token}}"},
+              {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+              {"key": "X-Request-Id", "value": "pm-p15-01"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": "{{baseUrl}}/pm/projects/save",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\":\"DEVOPS\",\"name\":\"云原生交付平台\",\"description\":\"统一管理应用构建、环境部署与发布审批。\"}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "description": "已登录用户在当前租户创建项目。更新限平台管理员、项目创建人、项目 owner/admin 或有效租户管理员。无路径参数。 请求体为 JSON 对象。id 省略或 null 时创建，更新时提供项目 ID 字符串。code、name 均为必填非空字符串，分别对应 VARCHAR(64) 和 VARCHAR(128)。description 为可选字符串，settings 为可选对象，更新按顶层键合并。忽略提交的 settings.overview、租户、审计列和删除标记。成功返回项目 ID 字符串。"
+          },
+          "response": [
+            {
+              "name": "创建项目",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-01"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"code\":\"DEVOPS\",\"name\":\"云原生交付平台\",\"description\":\"统一管理应用构建、环境部署与发布审批。\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-01"}
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":\"9001\",\"requestId\":\"pm-p15-01\",\"success\":true}"
+            },
+            {
+              "name": "更新项目",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-02"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"id\":\"{{projectId}}\",\"code\":\"DEVOPS\",\"name\":\"云原生交付平台\",\"description\":\"统一管理应用构建、环境部署与发布审批。\",\"settings\":{\"calendar\":\"workdays\"}}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-02"}
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":\"9001\",\"requestId\":\"pm-p15-02\",\"success\":true}"
+            },
+            {
+              "name": "租户 ID 无效 · 请求头 X-Tenant-Id=abc",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "abc"},
+                  {"key": "X-Request-Id", "value": "pm-p15-03"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"code\":\"DEVOPS\",\"name\":\"云原生交付平台\",\"description\":\"统一管理应用构建、环境部署与发布审批。\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-03"}
+              ],
+              "body": "{\"code\":11006,\"msg\":\"无效的租户 ID\",\"data\":null,\"requestId\":\"pm-p15-03\",\"success\":false}"
+            },
+            {
+              "name": "缺少名称",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-04"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"code\":\"DEVOPS\",\"name\":\"\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-04"}
+              ],
+              "body": "{\"code\":20003,\"msg\":\"项目编码和名称不能为空\",\"data\":null,\"requestId\":\"pm-p15-04\",\"success\":false}"
+            },
+            {
+              "name": "同租户编码冲突 · 已存在 DEVOPS 编码",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-05"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"code\":\"DEVOPS\",\"name\":\"云原生交付平台\",\"description\":\"统一管理应用构建、环境部署与发布审批。\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-05"}
+              ],
+              "body": "{\"code\":20004,\"msg\":\"当前租户下项目编码已存在\",\"data\":null,\"requestId\":\"pm-p15-05\",\"success\":false}"
+            },
+            {
+              "name": "未登录 · 移除 Authorization",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-06"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"code\":\"DEVOPS\",\"name\":\"云原生交付平台\",\"description\":\"统一管理应用构建、环境部署与发布审批。\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-06"}
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-p15-06\",\"success\":false}"
+            },
+            {
+              "name": "仅有读取权限 · 使用只有读取权限的成员令牌",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-07"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"id\":\"{{projectId}}\",\"code\":\"DEVOPS\",\"name\":\"云原生交付平台\",\"description\":\"统一管理应用构建、环境部署与发布审批。\",\"settings\":{\"calendar\":\"workdays\"}}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-07"}
+              ],
+              "body": "{\"code\":11002,\"msg\":\"无权编辑项目\",\"data\":null,\"requestId\":\"pm-p15-07\",\"success\":false}"
+            },
+            {
+              "name": "项目不存在 · 当前租户无该项目",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-08"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/save",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"code\":\"DEVOPS\",\"name\":\"云原生交付平台\",\"description\":\"统一管理应用构建、环境部署与发布审批。\",\"id\":\"999999999999999999\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-08"}
+              ],
+              "body": "{\"code\":20002,\"msg\":\"项目不存在或无权访问\",\"data\":null,\"requestId\":\"pm-p15-08\",\"success\":false}"
+            }
+          ]
+        },
+        {
+          "name": "读取项目概览",
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{token}}"},
+              {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+              {"key": "X-Request-Id", "value": "pm-p15-09"}
+            ],
+            "url": "{{baseUrl}}/pm/projects/{{projectId}}/overview",
+            "description": "路径 id 必填，正十进制 Long 字符串，不能含符号或前导零。 读取项目资料、公告、全项目统计和最近 100 条动态，要求当前租户与项目匹配且具有项目访问权。无请求体。 id、tenantId 为字符串，createTime 采用 UTC。writable 仅表示概览编辑资格。status 取 planned、active、completed，默认 planned。announcement 默认为空字符串。metrics 为 requirement、bug、task 各自的 count、overdue 数字。只计未删除、排除 done、closed 和终态的事项，需求另排除初始态。逾期指截止时间早于当前 UTC 时间。activities 按时间及来源记录 ID 倒序，仅有事项活动带 itemId、itemKey、itemTitle。"
+          },
+          "response": [
+            {
+              "name": "读取成功",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-09"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/{{projectId}}/overview"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-09"}
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":{\"id\":\"9001\",\"tenantId\":\"1\",\"code\":\"DEVOPS\",\"name\":\"云原生交付平台\",\"description\":\"统一管理应用构建、环境部署与发布审批。\",\"createTime\":\"2026-10-19T00:40:00Z\",\"creatorName\":\"陈思远\",\"status\":\"active\",\"announcement\":\"本周五发布前请完成回归测试。\",\"writable\":true,\"metrics\":{\"requirement\":{\"count\":8,\"overdue\":1},\"bug\":{\"count\":3,\"overdue\":0},\"task\":{\"count\":16,\"overdue\":2}},\"activities\":[{\"id\":\"project-42\",\"actorId\":\"1\",\"actorName\":\"陈思远\",\"createTime\":\"2026-12-28T08:42:00Z\",\"summary\":\"更新了项目概览\",\"itemId\":null,\"itemKey\":null,\"itemTitle\":null},{\"id\":\"item-45\",\"actorId\":\"2\",\"actorName\":\"林小满\",\"createTime\":\"2026-12-28T07:18:00Z\",\"summary\":\"创建了工作项\",\"itemId\":\"9101\",\"itemKey\":\"DEVOPS-2416\",\"itemTitle\":\"支持 Helm values 多环境差异化覆盖与预览 diff\"}]},\"requestId\":\"pm-p15-09\",\"success\":true}"
+            },
+            {
+              "name": "项目 ID 无效 · 路径 id=0",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-10"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/0/overview"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-10"}
+              ],
+              "body": "{\"code\":20005,\"msg\":\"projectId 必须为正整数\",\"data\":null,\"requestId\":\"pm-p15-10\",\"success\":false}"
+            },
+            {
+              "name": "项目不存在 · 路径 id=999999999999999999，当前租户无该项目",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-11"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/999999999999999999/overview"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-11"}
+              ],
+              "body": "{\"code\":20002,\"msg\":\"项目不存在或无权访问\",\"data\":null,\"requestId\":\"pm-p15-11\",\"success\":false}"
+            },
+            {
+              "name": "未登录 · 移除 Authorization",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-12"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/{{projectId}}/overview"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-12"}
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-p15-12\",\"success\":false}"
+            },
+            {
+              "name": "租户不匹配 · 用户可访问租户 2，项目属于租户 1，请求头 X-Tenant-Id=2",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "2"},
+                  {"key": "X-Request-Id", "value": "pm-p15-13"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/{{projectId}}/overview"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-13"}
+              ],
+              "body": "{\"code\":20002,\"msg\":\"项目不存在或无权访问\",\"data\":null,\"requestId\":\"pm-p15-13\",\"success\":false}"
+            }
+          ]
+        },
+        {
+          "name": "更新项目概览",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{token}}"},
+              {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+              {"key": "X-Request-Id", "value": "pm-p15-14"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "url": "{{baseUrl}}/pm/projects/{{projectId}}/overview",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"云原生交付平台\",\"description\":\"统一管理应用构建、环境部署与发布审批。\",\"status\":\"active\"}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "description": "路径 id 必填，正十进制 Long 字符串，不能含符号或前导零。 更新限平台管理员、项目创建人、项目 owner/admin 或有效租户管理员。无权限时返回 HTTP 403。成功返回 data=null，并记录项目操作摘要。 请求体为 JSON 对象，每次只提交一组字符串字段，不能混传或发送 null。资料组 name、description、status 均必填，状态组仅 status，公告组仅 announcement。name 去首尾空白后 1–128，description 和 announcement 各不超过 2000 个 UTF-16 代码单元，空串清除。status 允许 planned（未开始）、active（进行中）、completed（已完成）。"
+          },
+          "response": [
+            {
+              "name": "编辑资料",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-14"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/{{projectId}}/overview",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\":\"云原生交付平台\",\"description\":\"统一管理应用构建、环境部署与发布审批。\",\"status\":\"active\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-14"}
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":null,\"requestId\":\"pm-p15-14\",\"success\":true}"
+            },
+            {
+              "name": "快捷改状态",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-15"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/{{projectId}}/overview",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"status\":\"completed\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-15"}
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":null,\"requestId\":\"pm-p15-15\",\"success\":true}"
+            },
+            {
+              "name": "编辑公告",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-16"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/{{projectId}}/overview",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"announcement\":\"本周五发布前请完成回归测试。\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-16"}
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":null,\"requestId\":\"pm-p15-16\",\"success\":true}"
+            },
+            {
+              "name": "清空公告",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-17"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/{{projectId}}/overview",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"announcement\":\"\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-17"}
+              ],
+              "body": "{\"code\":0,\"msg\":null,\"data\":null,\"requestId\":\"pm-p15-17\",\"success\":true}"
+            },
+            {
+              "name": "项目 ID 无效 · 路径 id=0",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-18"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/0/overview",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"status\":\"active\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-18"}
+              ],
+              "body": "{\"code\":20005,\"msg\":\"projectId 必须为正整数\",\"data\":null,\"requestId\":\"pm-p15-18\",\"success\":false}"
+            },
+            {
+              "name": "无效状态",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-19"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/{{projectId}}/overview",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"status\":\"unknown\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-19"}
+              ],
+              "body": "{\"code\":10002,\"msg\":\"项目状态无效\",\"data\":null,\"requestId\":\"pm-p15-19\",\"success\":false}"
+            },
+            {
+              "name": "名称为空",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-20"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/{{projectId}}/overview",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"name\":\" \",\"description\":\"\",\"status\":\"active\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-20"}
+              ],
+              "body": "{\"code\":10002,\"msg\":\"项目名称须为 1–128 个字符\",\"data\":null,\"requestId\":\"pm-p15-20\",\"success\":false}"
+            },
+            {
+              "name": "混合提交",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-21"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/{{projectId}}/overview",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"status\":\"active\",\"announcement\":\"发布通知\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-21"}
+              ],
+              "body": "{\"code\":10002,\"msg\":\"请单独提交项目资料、状态或公告\",\"data\":null,\"requestId\":\"pm-p15-21\",\"success\":false}"
+            },
+            {
+              "name": "未登录 · 移除 Authorization",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-22"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/{{projectId}}/overview",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"status\":\"active\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-22"}
+              ],
+              "body": "{\"code\":11001,\"msg\":\"未登录或登录已过期\",\"data\":null,\"requestId\":\"pm-p15-22\",\"success\":false}"
+            },
+            {
+              "name": "仅有读取权限 · 使用只有读取权限的成员令牌",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-23"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/{{projectId}}/overview",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"status\":\"active\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-23"}
+              ],
+              "body": "{\"code\":11002,\"msg\":\"无权编辑项目\",\"data\":null,\"requestId\":\"pm-p15-23\",\"success\":false}"
+            },
+            {
+              "name": "项目不存在 · 路径 id=999999999999999999，当前租户无该项目",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {"key": "Authorization", "value": "Bearer {{token}}"},
+                  {"key": "X-Tenant-Id", "value": "{{tenantId}}"},
+                  {"key": "X-Request-Id", "value": "pm-p15-24"},
+                  {"key": "Content-Type", "value": "application/json"}
+                ],
+                "url": "{{baseUrl}}/pm/projects/999999999999999999/overview",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"status\":\"active\"}",
+                  "options": {"raw": {"language": "json"}}
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {"key": "Content-Type", "value": "application/json"},
+                {"key": "X-Request-Id", "value": "pm-p15-24"}
+              ],
+              "body": "{\"code\":20002,\"msg\":\"项目不存在或无权访问\",\"data\":null,\"requestId\":\"pm-p15-24\",\"success\":false}"
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "PM 自动化规则 v1.31",
       "description": "项目内独立规则，执行前校验版本/权限；试运行不写入。更新、启停、归档前从规则列表获取当前 version。",

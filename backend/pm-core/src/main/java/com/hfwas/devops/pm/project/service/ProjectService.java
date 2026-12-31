@@ -17,6 +17,9 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 @Service
 @RequiredArgsConstructor
 public class ProjectService {
@@ -57,6 +60,7 @@ public class ProjectService {
     @org.springframework.transaction.annotation.Transactional
     public Long save(PmProject project) {
         Long tenantId = requireTenantId();
+        PmProject current = project.getId() == null ? null : projectAccessGuard.currentProject(project.getId(), true);
         if (StringUtils.isBlank(project.getCode()) || StringUtils.isBlank(project.getName())) {
             throw new IllegalArgumentException("项目编码和名称不能为空");
         }
@@ -68,19 +72,29 @@ public class ProjectService {
         if (dup != null && dup > 0) {
             throw new IllegalArgumentException("当前租户下项目编码已存在");
         }
-        project.setCode(code);
-        project.setName(project.getName().trim());
-        if (project.getId() == null) {
-            project.setTenantId(tenantId);
-            projectMapper.insert(project);
-            projectMapper.initializeSequence(project.getId());
-            projectIssueTypeService.seedDefaultScheme(project.getId());
-        } else {
-            assertProjectTenant(project.getId(), tenantId);
-            project.setTenantId(tenantId);
-            projectMapper.updateById(project);
+        // Only copy editable fields. Audit columns and the reserved overview block are server-owned.
+        PmProject target = new PmProject();
+        target.setId(project.getId());
+        target.setTenantId(tenantId);
+        target.setCode(code);
+        target.setName(project.getName().trim());
+        target.setDescription(project.getDescription());
+        if (project.getSettings() != null) {
+            Map<String, Object> settings = new LinkedHashMap<>();
+            if (current != null && current.getSettings() != null) settings.putAll(current.getSettings());
+            project.getSettings().forEach((key, value) -> {
+                if (!"overview".equals(key)) settings.put(key, value);
+            });
+            target.setSettings(settings);
         }
-        return project.getId();
+        if (current == null) {
+            projectMapper.insert(target);
+            projectMapper.initializeSequence(target.getId());
+            projectIssueTypeService.seedDefaultScheme(target.getId());
+        } else {
+            projectMapper.updateById(target);
+        }
+        return target.getId();
     }
 
     public PmProject getById(Long id) {

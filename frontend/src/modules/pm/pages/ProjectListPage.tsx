@@ -21,6 +21,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { pmProjectApi } from '@/modules/pm/api'
+import { projectOverviewPath } from '@/modules/pm/nav'
 import type { PmProject } from '@/modules/pm/types'
 import { asId } from '@/modules/pm/utils/id'
 import { DEFAULT_PAGE_SIZE, pageCountOf } from '@/shared/types/pagination'
@@ -105,7 +106,7 @@ export function ProjectListPage() {
             cell: (project) => (
               <Link
                 className="font-medium text-primary hover:underline"
-                to={`/pm/projects/${asId(project.id)}/items/all`}
+                to={projectOverviewPath(asId(project.id))}
               >
                 {project.name}
               </Link>
@@ -132,7 +133,7 @@ export function ProjectListPage() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => void navigate(`/pm/projects/${asId(project.id)}/items/all`)}
+                  onClick={() => void navigate(projectOverviewPath(asId(project.id)))}
                 >
                   进入
                 </Button>

@@ -80,11 +80,17 @@ async function run(name, fn, round) {
         projects = projects.filter(p => p.id !== id)
         return ok(null)
       }
-      const match = path.match(/^pm\/projects\/(\d+)(\/access-context)?$/)
+      const match = path.match(/^pm\/projects\/(\d+)(\/access-context|\/overview)?$/)
       if (match) {
         const p = projects.find(p => p.id === match[1])
+        if (match[2] === '/overview') return ok({
+          ...p, creatorName: user.displayName, createTime: '2026-12-27T03:00:00Z',
+          status: 'planned', announcement: '', writable: true, activities: [],
+          metrics: { requirement: { count: 0, overdue: 0 }, bug: { count: 0, overdue: 0 }, task: { count: 0, overdue: 0 } },
+        })
         return ok(match[2] ? { projectId: p?.id, projectName: p?.name, tenantId: '1' } : p)
       }
+      if (path === 'user/tenants/1/members/page') return ok({ records: [], total: 0, current: 1, size: 5 })
       if (path === 'pm/work-items/page') return ok({ records: [], total: 0, current: 1, size: 10 })
       // 其余外壳读取使用空列表；未定义的写入不允许透传。
       return ok([])
@@ -255,12 +261,20 @@ const cases = [
     await shot(mode)
   }]),
   ['09-navigation', async ({ page, table, row, button, ready, shot }) => {
-    await ready()
-    await table.getByRole('link', { name: seed[0].name }).click()
-    await expect(page).toHaveURL(/\/pm\/projects\/1\/items\/all(?:\?|$)/)
-    await ready()
-    await button('进入', row(seed[1].name)).click()
-    await expect(page).toHaveURL(/\/pm\/projects\/2\/items\/all(?:\?|$)/)
+    for (const [project, entry] of [
+      [seed[0], table.getByRole('link', { name: seed[0].name, exact: true })],
+      [seed[1], button('进入', row(seed[1].name))],
+    ]) {
+      await ready()
+      await entry.click()
+      const path = target + '/' + project.id + '/overview'
+      await expect.poll(() => new URL(page.url()).pathname).toBe(path)
+      await expect(page.getByRole('main')).toContainText(project.name)
+      const breadcrumbs = page.locator('[data-slot="breadcrumb"]')
+      await expect(breadcrumbs).toContainText(project.name)
+      await expect(breadcrumbs).toContainText('概览')
+      await expect(page.locator('[data-slot="sidebar-content"] a[href="' + path + '"]')).toHaveAttribute('data-active', 'true')
+    }
     await shot('entered')
   }],
   ['10-responsive', async ({ page, table, button, dialog, ready, shot }) => {

@@ -17,6 +17,10 @@ function leafName(pathname: string) {
 describe('pm routes', () => {
   it('resolves project pages to the real pages', () => {
     expect(leafName('/pm/projects')).toEqual({ path: 'pm/projects', name: 'ProjectListPage' })
+    expect(leafName('/pm/projects/12/overview')).toEqual({
+      path: 'pm/projects/:projectId/overview',
+      name: 'ProjectOverviewPage',
+    })
     expect(leafName('/pm/projects/12/items/task')).toEqual({
       path: 'pm/projects/:projectId/items/:typeCode',
       name: 'WorkItemListPage',

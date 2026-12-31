@@ -30,6 +30,7 @@ import { Separator } from '@/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { clusterIdFromPath } from '@/modules/container/nav'
 import { pmProjectApi, pmWorkItemApi } from '@/modules/pm/api'
+import { useProjectOverview } from '@/modules/pm/api/overview'
 import { projectContextFromPath } from '@/modules/pm/nav'
 import { resolveActiveProduct } from '@/shared/console/products'
 import { shellSearchCopy } from '@/shared/console/shellSearch'
@@ -56,13 +57,16 @@ export function AppShell() {
   const [actions, setActions] = useState<ReactNode>(null)
   const pmContext = projectContextFromPath(location.pathname)
   const pmProjectId = pmContext?.projectId
-  const pmDetailId = new URLSearchParams(location.search).get('detail')
+  const onOverview = !!useMatch('/pm/projects/:projectId/overview')
+  const overview = useProjectOverview(onOverview ? pmProjectId : undefined)
+  const pmDetailId = onOverview ? null : new URLSearchParams(location.search).get('detail')
   const projectNameQuery = useQuery({
     queryKey: ['pm-project', pmProjectId],
     queryFn: () => pmProjectApi.getById(pmProjectId!),
-    enabled: Boolean(pmProjectId),
+    enabled: Boolean(pmProjectId) && !onOverview,
     staleTime: 60_000,
   })
+  const projectName = onOverview ? (overview.isSuccess ? overview.data.name : undefined) : projectNameQuery.data?.name
   const detailItemQuery = useQuery({
     queryKey: ['pm-work-item', pmDetailId],
     queryFn: () => pmWorkItemApi.getById(pmDetailId!),
@@ -73,7 +77,7 @@ export function AppShell() {
   const types = useProjectTypes(settings?.params.projectId ?? '')
   const crumbs = resolveBreadcrumbs(location.pathname, {
     typeName: types.data?.find(t => t.code === settings?.params.typeCode)?.name ?? settings?.params.typeCode,
-    projectName: projectNameQuery.data?.name,
+    projectName,
     itemKey: detailItemQuery.data?.itemKey,
   })
   const product = resolveActiveProduct(location.pathname)
@@ -161,10 +165,11 @@ export function AppShell() {
               <BreadcrumbList className="flex-nowrap overflow-hidden">
                 {trail.map((crumb, index) => {
                   const current = index === trail.length - 1
+                  const truncateCrumb = onOverview ? !current : current
                   return (
                     <Fragment key={`${crumb.label}-${index}`}>
                       {index > 0 && <BreadcrumbSeparator className="shrink-0" />}
-                      <BreadcrumbItem className={current ? 'min-w-0 shrink' : 'shrink-0'}>
+                      <BreadcrumbItem className={truncateCrumb ? 'min-w-0 shrink' : 'shrink-0'}>
                         {current || !crumb.to ? (
                           <BreadcrumbPage className="block max-w-full truncate" title={crumb.label}>
                             {crumb.label}
@@ -254,7 +259,7 @@ export function AppShell() {
             </div>
         </header>
         <div className="flex min-h-0 flex-1">
-          {!workbench && <AppSidebar isAdmin={isAdmin} />}
+          {!workbench && <AppSidebar isAdmin={isAdmin} projectName={projectName} hideProject={onOverview && !overview.isSuccess} />}
           <SidebarInset className="min-h-0 min-w-0 overflow-auto">
             {workbench ? <Outlet context={{ productSearch, setProductSearch, identity }} /> : (
               <div className="flex flex-1 flex-col gap-4 px-4 py-4 md:gap-6 lg:px-6 has-[>.pm-list]:min-h-0 has-[>.pm-list]:py-2 has-[>.pm-list]:lg:px-5">

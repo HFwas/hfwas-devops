@@ -1,7 +1,7 @@
 # 数据库总览与数据字典
 
-> 日期：2026-12-27
-> 版本：v0.11
+> 日期：2026-12-28
+> 版本：v0.12
 > 状态：已完成（表级；MySQL 类型与迁移基线已更新）
 > 数据来源：`backend/db-migration/src/main/resources/db/migration/*.sql`、Flyway、`application.yml`
 
@@ -19,8 +19,8 @@
 | v0.8 | 2026-12-26 | PM pm_type_field_layout.layout_config 增加 defaultValues 映射，沿用现有 JSON，无 DDL 或新迁移 |
 | v0.9 | 2026-12-27 | V9 增加租户级字段与状态定义表 pm_global_definition |
 | v0.10 | 2026-12-27 | 补充项目绑定快照，复用 V9，无新增迁移 |
-
 | v0.11 | 2026-12-27 | V10 增加 PM 独立自动化规则五张表 |
+| v0.12 | 2026-12-28 | PM 项目概览复用 V1 项目设置 JSON，登记项目状态枚举与公告，无新迁移 |
 
 ---
 
@@ -73,6 +73,8 @@ V7__local_login.sql 新增 [sys_auth_session](tables/user.md)，sys_user.auth_so
 | `15-task-kind-version-visibility.sql` | 任务类型版本可见性 |
 
 ## 3. 初始化机制
+
+项目概览沿用 V1 的 [`pm_project.settings`](tables/pm.md#pm_project)。`overview` 下保存状态和纯文本公告，缺省为未开始和空公告。无新表、列、索引、Flyway 编号或历史回填。
 
 V9 通过 Flyway 新建租户全局工作项定义表，见 [PM 字典](tables/pm.md#全局设置v9)。
 
@@ -139,6 +141,7 @@ image_convert_history（独立）
 |-----------|------|
 | `sys_user.role` | `admin`、`user` |
 | `sys_tenant_member.tenant_role` | `tenant_admin`、`member` |
+| `pm_project.settings.overview.status` | `planned` 未开始、`active` 进行中、`completed` 已完成 |
 | `pipeline_run.status` | `QUEUED`、`RUNNING`、`WAITING_APPROVAL`、`SUCCEEDED`、`FAILED`、`CANCELLED` |
 | `image_convert_history.status` | success/failed（待确认） |
 | `cluster_info.status` | 连接状态（待确认枚举） |

@@ -1,11 +1,12 @@
 {
+  "projectOverview": {"version": "1.32", "profile": "pm-project-overview-v1", "shots": [{"name": "193-P15-default", "query": ""}, {"name": "194-P15-empty", "query": "state=empty"}, {"name": "195-P15-loading", "query": "state=loading"}, {"name": "196-P15-error", "query": "state=error"}, {"name": "197-P15-network", "query": "state=network"}, {"name": "198-P15-permission", "query": "state=permission"}, {"name": "199-P15-readonly", "query": "state=readonly"}, {"name": "200-P15-dense", "query": "state=dense"}, {"name": "201-P15-long", "query": "state=long"}, {"name": "202-P15-dark", "query": "theme=dark"}, {"name": "203-P15-edit", "query": "overlay=edit"}, {"name": "204-P15-invalid", "query": "overlay=edit&state=invalid"}, {"name": "205-P15-announcement", "query": "overlay=announcement"}, {"name": "206-P15-clear", "query": "overlay=clear"}, {"name": "207-P15-invite", "query": "overlay=invite"}, {"name": "208-P15-filtered", "query": "scope=project&actor=1"}], "layout": ["profile / activities", "announcement / metrics / members"], "statuses": ["planned", "active", "completed"], "activityLimit": 100, "step": 10},
   "automation": {"status": "frozen", "version": "1.31", "pages": ["P13", "P14"], "overlays": ["O13", "O14", "O15"], "shots": {"first": 157, "last": 192, "width": 2880, "height": 1800}, "params": {"atab": ["rules", "logs"], "overlay": ["new", "edit", "enable", "disable", "archive", "run"], "aid": "rule or run id", "review": ["publish", "trial", "discard"], "scroll": ["bottom"], "state": ["default", "empty", "loading", "error", "network", "permission", "readonly", "dense", "long", "invalid", "toggle-error"], "aq": "keyword", "af": "status", "at": "trigger", "atype": "item type", "arule": "rule id", "aperiod": [7, 30, 90], "apage": "page"}, "scope": "project-local mock, no production backend", "components": ["DataTable", "ListPageShell", "Pagination", "SearchInput", "FilterBar", "StatusIcon", "Dialog", "Sheet", "Switch", "Tabs", "Select", "Input", "Checkbox", "Textarea", "Badge", "AlertDialog"]},
   "projectBinding": {"pages": ["P08", "P09"], "overlay": "bind", "parameter": "binding", "states": ["default", "picker", "empty", "loading", "error", "permission", "invalid", "dense", "long", "dark", "bound", "unbind", "blocked"], "components": ["Button", "Dialog", "Input", "Select", "ConfirmDialog"], "acceptance": {"picker": "搜索并选择同租户自定义项", "bound": "来源可识别，禁止重复绑定", "unbind": "仅解除当前类型引用", "blocked": "有数据或规则依赖时拦截"}},
   "createDialog": {"route": "#/workbench?overlay=create", "states": ["default", "empty", "loading", "error", "permission", "invalid", "long", "dense", "discard", "dark"], "layout": ["title-editor", "fields"], "actions": ["parent", "continue", "cancel", "create"]},
   "meta": {
     "name": "pm-module-prototype",
-    "version": "1.31",
-    "date": "2026-12-27",
+    "version": "1.32",
+    "date": "2026-12-28",
     "viewport": {
       "width": 1440,
       "height": 900,
@@ -17,10 +18,11 @@
       "docs/pm/pm-api.md",
       "docs/superpowers/features/20261225-pm-settings-menu/design.md",
       "docs/superpowers/features/20261225-pm-field-layout/design.md",
-      "docs/superpowers/features/20261226-pm-type-drilldown/design.md"
+      "docs/superpowers/features/20261226-pm-type-drilldown/design.md",
+      "docs/superpowers/features/20261228-pm-project-overview/design.md"
     ],
     "status": "frozen",
-    "previousFrozenVersion": "1.30",
+    "previousFrozenVersion": "1.31",
     "tech": "React 19 + TypeScript + Vite + Tailwind CSS v4 + shadcn/ui"
   },
   "tokens": {
@@ -69,6 +71,7 @@
     },
     "projectNav": [
       "原型总览",
+      "概览",
       "工作项类型",
       "看板",
       "迭代看板",
@@ -313,7 +316,8 @@
       ]
     },
     {"id": "P13", "name": "自动化规则", "route": "/pm/projects/:projectId/settings/automation", "hash": "#/settings/automation", "states": ["default", "empty", "loading", "error", "network", "permission", "readonly", "dense", "long", "dark", "invalid", "toggle-error"]},
-    {"id": "P14", "name": "执行日志", "route": "/pm/projects/:projectId/settings/automation?tab=logs", "hash": "#/settings/automation?atab=logs", "states": ["default", "empty", "loading", "error", "network", "permission", "dense", "long", "dark", "readonly", "success", "failed", "partial", "skipped", "running"]}
+    {"id": "P14", "name": "执行日志", "route": "/pm/projects/:projectId/settings/automation?tab=logs", "hash": "#/settings/automation?atab=logs", "states": ["default", "empty", "loading", "error", "network", "permission", "dense", "long", "dark", "readonly", "success", "failed", "partial", "skipped", "running"]},
+    {"id": "P15", "name": "项目概览", "route": "/pm/projects/:projectId/overview", "hash": "#/project-overview", "states": ["default", "empty", "loading", "error", "network", "permission", "readonly", "dense", "long", "dark", "edit", "invalid", "announcement", "clear", "invite", "filtered"]}
   ],
   "overlays": [
     {
@@ -426,7 +430,11 @@
     },
     {"id": "O13", "name": "规则编辑弹窗", "trigger": "P13.新建/编辑", "hash": "#/settings/automation?overlay=edit&aid=101", "states": ["new", "edit", "invalid", "publish", "trial", "discard", "actions"]},
     {"id": "O14", "name": "规则启停/归档确认", "trigger": "P13.开关或归档", "hash": "#/settings/automation?overlay=disable&aid=101", "states": ["enable", "disable", "archive", "toggle-error"]},
-    {"id": "O15", "name": "运行详情抽屉", "trigger": "P14.运行编号或查看详情", "hash": "#/settings/automation?atab=logs&overlay=run&aid=1007", "states": ["partial", "success", "failed", "skipped", "running", "readonly"]}
+    {"id": "O15", "name": "运行详情抽屉", "trigger": "P14.运行编号或查看详情", "hash": "#/settings/automation?atab=logs&overlay=run&aid=1007", "states": ["partial", "success", "failed", "skipped", "running", "readonly"]},
+    {"id": "O16", "name": "编辑概览", "trigger": "P15.编辑概览", "hash": "#/project-overview?overlay=edit", "states": ["default", "invalid"]},
+    {"id": "O17", "name": "编辑公告", "trigger": "P15.编辑公告", "hash": "#/project-overview?overlay=announcement", "states": ["default"]},
+    {"id": "O18", "name": "清空公告", "trigger": "P15.清空公告", "hash": "#/project-overview?overlay=clear", "states": ["default"]},
+    {"id": "O19", "name": "邀请成员", "trigger": "P15.邀请成员", "hash": "#/project-overview?overlay=invite", "states": ["default"]}
   ],
   "components": [
     {
@@ -579,7 +587,14 @@
       "usage": [
         "P06"
       ]
-    }
+    },
+    {"name": "PageHeader", "shared": "components/console/PageHeader", "usage": ["P15"]},
+    {"name": "OverviewMetricCards", "shared": "components/console/ResourceOverview", "usage": ["P15"]},
+    {"name": "StatusIcon", "shared": "components/console/StatusIcon", "usage": ["P15"]},
+    {"name": "Dialog", "shared": "components/ui/dialog", "usage": ["P15"]},
+    {"name": "ConfirmDialog", "shared": "components/console/ConfirmDialog", "usage": ["P15"]},
+    {"name": "Select", "shared": "components/ui/select", "usage": ["P15"]},
+    {"name": "Avatar", "shared": "components/ui/avatar", "usage": ["P15"]}
   ],
   "navigation": [
     {"source": "P00", "action": "字段管理", "to": "P11"},
@@ -686,7 +701,15 @@
     {"from": "P13", "action": "执行日志", "to": "P14"},
     {"from": "P13", "action": "新建或编辑", "to": "O13"},
     {"from": "P13", "action": "启停或归档", "to": "O14"},
-    {"from": "P14", "action": "查看详情", "to": "O15"}
+    {"from": "P14", "action": "查看详情", "to": "O15"},
+    {"action": "概览", "from": "P00", "to": "P15"},
+    {"action": "查看更多", "from": "P15", "to": "P01"},
+    {"action": "工作项动态", "from": "P15", "to": "P06"},
+    {"action": "查看全部成员", "from": "P15", "to": "P10"},
+    {"action": "编辑概览", "from": "P15", "to": "O16"},
+    {"action": "编辑公告", "from": "P15", "to": "O17"},
+    {"action": "清空公告", "from": "P15", "to": "O18"},
+    {"action": "邀请成员", "from": "P15", "to": "O19"}
   ],
   "statusDictionary": {
     "types": [
@@ -1300,7 +1323,23 @@
     {"id": "AC-94", "page": "P13", "state": "disable", "criterion": "停用确认，状态更新失败保留"},
     {"id": "AC-95", "page": "P14", "state": "partial", "criterion": "执行版本、步骤、失败原因和安全重试"},
     {"id": "AC-96", "page": "P14", "state": "readonly", "criterion": "只读禁用重试"},
-    {"id": "AC-97", "page": "P14", "state": "dense", "criterion": "筛选分页、长文本与滚动"}
+    {"id": "AC-97", "page": "P14", "state": "dense", "criterion": "筛选分页、长文本与滚动"},
+    {"id": "AC-98", "page": "P15", "state": "default", "criterion": "左侧概览高亮，项目资料和动态在左，公告、统计、成员在右"},
+    {"id": "AC-99", "page": "P15", "state": "empty", "criterion": "暂无描述、公告、动态、成员；统计为零，有编辑与工作项入口"},
+    {"id": "AC-100", "page": "P15", "state": "loading", "criterion": "展示正在加载项目概览"},
+    {"id": "AC-101", "page": "P15", "state": "error", "criterion": "加载失败可重试"},
+    {"id": "AC-102", "page": "P15", "state": "network", "criterion": "网络连接失败可重试"},
+    {"id": "AC-103", "page": "P15", "state": "permission", "criterion": "无权查看项目，隐藏项目名称与计数，正式页面返回项目列表，原型返回索引"},
+    {"id": "AC-104", "page": "P15", "state": "readonly", "criterion": "无写入口，成员受限"},
+    {"id": "AC-105", "page": "P15", "state": "dense", "criterion": "五位数计数、分批显示动态"},
+    {"id": "AC-106", "page": "P15", "state": "long", "criterion": "长名称、描述与公告可读，无横向溢出"},
+    {"id": "AC-107", "page": "P15", "state": "dark", "criterion": "暗色主题层级清晰"},
+    {"id": "AC-108", "page": "P15", "state": "edit", "criterion": "编辑名称、状态及描述后保存"},
+    {"id": "AC-109", "page": "P15", "state": "invalid", "criterion": "空名称显示字段错误和汇总提示"},
+    {"id": "AC-110", "page": "P15", "state": "announcement", "criterion": "公告纯文本编辑"},
+    {"id": "AC-111", "page": "P15", "state": "clear", "criterion": "清空已有公告需再次确认"},
+    {"id": "AC-112", "page": "P15", "state": "invite", "criterion": "搜索、选择账号，明确加入租户后确认"},
+    {"id": "AC-113", "page": "P15", "state": "filtered", "criterion": "操作者与范围交叉筛选，显示匹配动态"}
   ],
   "pagination": {
     "sizes": [
